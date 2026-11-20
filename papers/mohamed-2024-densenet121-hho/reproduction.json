@@ -1,0 +1,1668 @@
+{
+  "paper_id": "e13b83983c37b44c5b555743fffd4d6cec545e4f",
+  "agents": [
+    {
+      "agent_id": "original-reproduction-agent",
+      "model": null,
+      "harness": null,
+      "scope": "Implementation of the reimplementation and execution of all eight retained runs. Audited 2026-11-06: neither the model nor the agent application is recoverable from the committed evidence.",
+      "evidence": [
+        "https://github.com/sign-language-processing/reproduction/commit/aaa7d1a \u2014 introducing commit 'First run' carries no model or agent-application trailer; the same holds for a3cb787 ('Second run') and d8e6fcd ('Fix paper id').",
+        "https://github.com/sign-language-processing/reproduction/pull/39 \u2014 audited 2026-11-06: the body is empty and the two comments and one review discuss only merge permissions, identifying no execution model or application.",
+        "A human account and a branch name do not establish agent identity, so no model has been inferred from either."
+      ]
+    }
+  ],
+  "assignment": {
+    "kind": "direct_user_request",
+    "source": {
+      "sha256": "4ef8ddac3cc8b81f83c3ea677007d083adb7b89de9947f218355b7e43d55a65d"
+    },
+    "request": "Implement this paper (PDF attached); dataset available at Modal volume path datasets/arasl-database-grayscale."
+  },
+  "paper": {
+    "title": "DenseNet121 with Harris Hawks Optimization: A Novel Deep Learning Approach for Arabic Sign Language Recognition",
+    "citation": "S. N. Mohamed, H. Hussein, and M. S. Elgamel, \"DenseNet121 with Harris Hawks Optimization: A Novel Deep Learning Approach for Arabic Sign Language Recognition,\" in 2024 International Conference on Computer and Applications (ICCA), 2024. DOI: 10.1109/ICCA62237.2024.10928112",
+    "url": "https://ieeexplore.ieee.org/document/10928112/",
+    "pdf_sha256": "b0c54b9bdb123ac278d3317418c6fcb888ab99a1b7f8b312aabc2629d008de3c",
+    "accessed_at": "2026-08-30"
+  },
+  "sources": [
+    {
+      "source_id": "paper-pdf",
+      "kind": "paper",
+      "url": "https://ieeexplore.ieee.org/document/10928112/",
+      "revision_or_sha256": "b0c54b9bdb123ac278d3317418c6fcb888ab99a1b7f8b312aabc2629d008de3c",
+      "role": "Target values and disclosed protocol (Table II, Table I, Section III, Discussion)"
+    },
+    {
+      "source_id": "arasl2018-huggingface",
+      "kind": "dataset",
+      "url": "https://huggingface.co/datasets/pain/ArASL_Database_Grayscale",
+      "revision_or_sha256": "114709884276379a01e0722d71cd590c8ad3a05d",
+      "role": "Hugging Face mirror of the paper's cited ArASL2018 corpus, used to populate the shared Modal dataset Volume"
+    },
+    {
+      "source_id": "arasl2018-mendeley-original",
+      "kind": "dataset",
+      "url": "https://data.mendeley.com/datasets/y7pckrw6z2/1",
+      "revision_or_sha256": "not re-downloaded; identity verified indirectly (see datasets[].notes)",
+      "role": "Authoritative original ArASL2018 release cited by the paper's Data in Brief reference"
+    }
+  ],
+  "status": {
+    "pipeline": "complete",
+    "numerical_agreement": "does_not_agree",
+    "numerical_agreement_basis": "Assessed on all 32 in-scope Table II targets (eight systems x accuracy, macro-precision, macro-recall, macro-F1), every one of which produced a comparable value. Absolute differences from the published two-decimal values range from 0.0303 to 7.8154 percentage points; only EfficientNet-B3 test accuracy (-0.0303) falls within the half-unit rounding interval of the paper's printed precision. Because the contract requires does_not_agree when any assessed value disagrees, the record is does_not_agree; no score-matching tolerance is asserted and no statistical significance test was performed. Recorded as a raw observation for later analysis, not as a scientific conclusion: the system ordering is not preserved and the paper's central claim inverts. The paper ties DenseNet121-HHO for best at 99.79% accuracy, while reproduced it is 95.1064% and seventh of eight; HHO lowered accuracy in both pairs (CNN 97.1878% to CNN-HHO 91.0546%; DenseNet121 96.3922% to DenseNet121-HHO 95.1064%) where the paper reports it helping or holding level. The best reproduced system is EfficientNet-B0 at 99.3895%.",
+    "preference_level": 3,
+    "blocker": null
+  },
+  "datasets": [
+    {
+      "dataset_id": "arasl2018-grayscale",
+      "name": "ArASL2018 / Arabic Alphabets Sign Language Dataset",
+      "version_or_subset": "Hugging Face snapshot pain/ArASL_Database_Grayscale (single 'train' split; parquet), revision 114709884276379a01e0722d71cd590c8ad3a05d",
+      "license_or_permission": "CC BY 4.0 (Hugging Face dataset card); underlying corpus is Latif, Mohammad, Alghazo, AlKhalaf & AlKhalaf, \"ArASL: Arabic Alphabets Sign Language Dataset,\" Data in Brief 23:103777, 2019, released 'publicly available and free for all researchers.' Permits this project-cloud training run.",
+      "cloud_processing_allowed": true,
+      "modal_volume": "datasets",
+      "modal_path": "arasl-database-grayscale",
+      "splits": [
+        {
+          "name": "train",
+          "sample_count": 54049,
+          "files": [
+            {
+              "path": "data/train-00000-of-00001-aa6a48ea2f282316.parquet",
+              "sha256": "7c6d9b276f5960bf9fb0efc99c7df3d3854b0690101751f74ab30d68a125d3a3"
+            }
+          ]
+        }
+      ],
+      "notes": "The single 54,049-image/32-class 'train' split is repartitioned into the paper's own 64/16/20 stratified train/validation/test split at run time (Algorithm 1); there is no author-published test split to match. Identity check: exact 54,049 total and exact 32-class label set independently match both the paper's stated dataset size and the Data in Brief description; native per-image resolution is 64x64 grayscale for 53,401/54,049 rows, with 648 rows (1.2%) natively 256x256 or 768x1024 (10 of those RGB) -- consistent with the original corpus's reported per-image dimension variation, and handled by the paper's own resize-to-64x64 preprocessing step rather than being a data-integrity problem. The paper cites two Mendeley listings for what states the same 54,049-image/32-class corpus (refs [18] DOI 10.17632/6y5dwtrdth.1 and [19] Data in Brief 10.1016/j.dib.2019.103777); this Hugging Face mirror's homepage points to the [19] listing (data.mendeley.com/datasets/y7pckrw6z2/1). The Mendeley original was not independently re-downloaded because the mirror's exact sample/class counts and per-image characteristics already establish dataset identity."
+    }
+  ],
+  "metric_definitions": [
+    {
+      "metric_id": "accuracy",
+      "name": "Test accuracy",
+      "direction": "higher_is_better",
+      "implementation": "argmax(softmax output) equality against the integer label, over the held-out test split",
+      "version": "tensorflow 2.17.0 / numpy",
+      "aggregation": "correct predictions / total test examples",
+      "unit_or_scale": "percent"
+    },
+    {
+      "metric_id": "macro-precision",
+      "name": "Macro-averaged precision",
+      "direction": "higher_is_better",
+      "implementation": "sklearn.metrics.precision_recall_fscore_support(average='macro')",
+      "version": "scikit-learn 1.5.2",
+      "aggregation": "unweighted mean of per-class precision over all 32 classes",
+      "unit_or_scale": "percent"
+    },
+    {
+      "metric_id": "macro-recall",
+      "name": "Macro-averaged recall",
+      "direction": "higher_is_better",
+      "implementation": "sklearn.metrics.precision_recall_fscore_support(average='macro')",
+      "version": "scikit-learn 1.5.2",
+      "aggregation": "unweighted mean of per-class recall over all 32 classes",
+      "unit_or_scale": "percent"
+    },
+    {
+      "metric_id": "macro-f1",
+      "name": "Macro-averaged F1",
+      "direction": "higher_is_better",
+      "implementation": "sklearn.metrics.precision_recall_fscore_support(average='macro')",
+      "version": "scikit-learn 1.5.2",
+      "aggregation": "unweighted mean of per-class F1 over all 32 classes",
+      "unit_or_scale": "percent"
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "cnn",
+      "system": "Baseline CNN: 3 Conv(32/64/128, 3x3, ReLU) blocks each with MaxPooling+BatchNorm, Flatten, Dense(512, ReLU), Dropout(0.5), Dense(32, softmax); optimizer not stated in paper, Adam used (documented default)",
+      "dataset_id": "arasl2018-grayscale",
+      "required_seeds": [
+        42
+      ],
+      "checkpoint_rule": "Report the fixed final epoch (30 per Table II); no best-checkpoint selection",
+      "paper_evidence": "Paper \u00a7III.B.1, Fig. 2, Table II CNN row"
+    },
+    {
+      "experiment_id": "cnn-hho",
+      "system": "Baseline CNN architecture with Harris Hawks Optimization tuning learning rate, batch size, conv filter count, and dropout rate to maximize validation accuracy, then a fixed final retrain",
+      "dataset_id": "arasl2018-grayscale",
+      "required_seeds": [
+        42
+      ],
+      "checkpoint_rule": "Report the fixed final epoch (5 per Table II) of the HHO-selected configuration; no best-checkpoint selection",
+      "paper_evidence": "Paper \u00a7III.B.6, Fig. 7, Table II CNN-HHO row"
+    },
+    {
+      "experiment_id": "efficientnet-b0",
+      "system": "ImageNet-pretrained EfficientNet-B0 (frozen backbone), input resized to 224x224x3, GlobalMaxPooling, Dense(256, ReLU), Dropout(0.6), Dense(32, softmax); Adamax, lr=0.001",
+      "dataset_id": "arasl2018-grayscale",
+      "required_seeds": [
+        42
+      ],
+      "checkpoint_rule": "Report the fixed final epoch (70 per Table II); no best-checkpoint selection",
+      "paper_evidence": "Paper \u00a7III.B.2, Figs. 3-4, Table II EfficientNet-B0 row"
+    },
+    {
+      "experiment_id": "efficientnet-b3",
+      "system": "ImageNet-pretrained EfficientNet-B3 (frozen backbone), same head/optimizer recipe as EfficientNet-B0 (paper describes B0 and B3 together)",
+      "dataset_id": "arasl2018-grayscale",
+      "required_seeds": [
+        42
+      ],
+      "checkpoint_rule": "Report the fixed final epoch (84 per Table II); no best-checkpoint selection",
+      "paper_evidence": "Paper \u00a7III.B.2, Table II EfficientNet-B3 row"
+    },
+    {
+      "experiment_id": "resnet50",
+      "system": "ImageNet-pretrained ResNet50 (frozen backbone), Flatten, Dropout, Dense(32, softmax); Adamax",
+      "dataset_id": "arasl2018-grayscale",
+      "required_seeds": [
+        42
+      ],
+      "checkpoint_rule": "Report the fixed final epoch (60 per Table II); no best-checkpoint selection",
+      "paper_evidence": "Paper \u00a7III.B.3, Fig. 5, Table II ResNet50 row"
+    },
+    {
+      "experiment_id": "densenet201",
+      "system": "ImageNet-pretrained DenseNet201 (frozen backbone), Flatten, Dropout(0.8), Dense(32, softmax); Adamax",
+      "dataset_id": "arasl2018-grayscale",
+      "required_seeds": [
+        42
+      ],
+      "checkpoint_rule": "Report the fixed final epoch (150 per Table II); no best-checkpoint selection",
+      "paper_evidence": "Paper \u00a7III.B.4, Table II DenseNet201 row"
+    },
+    {
+      "experiment_id": "densenet121",
+      "system": "ImageNet-pretrained DenseNet121 (frozen backbone), MaxPooling+BatchNorm, Flatten, Dense(512, ReLU), Dropout, Dense(32, softmax [paper states sigmoid; overridden, see deviations]); Adam",
+      "dataset_id": "arasl2018-grayscale",
+      "required_seeds": [
+        42
+      ],
+      "checkpoint_rule": "Report the fixed final epoch (12 per Table II); no best-checkpoint selection",
+      "paper_evidence": "Paper \u00a7III.B.5, Fig. 6, Table II DenseNet121 row"
+    },
+    {
+      "experiment_id": "densenet121-hho",
+      "system": "DenseNet121 architecture (as above) with Harris Hawks Optimization tuning learning rate, batch size, and dropout rate to maximize validation accuracy, then a fixed final retrain",
+      "dataset_id": "arasl2018-grayscale",
+      "required_seeds": [
+        42
+      ],
+      "checkpoint_rule": "Report the fixed final epoch (5 per Table II) of the HHO-selected configuration; no best-checkpoint selection",
+      "paper_evidence": "Paper \u00a7III.B.7, Figs. 8-9, Table II DenseNet121-HHO row; Abstract; Discussion"
+    }
+  ],
+  "targets": [
+    {
+      "target_id": "cnn-test-accuracy",
+      "in_scope": true,
+      "paper_location": "Table II, row \"CNN\", column \"Test Accuracy (%)\"",
+      "experiment_id": "cnn",
+      "metric_id": "accuracy",
+      "split": "Paper-specified stratified 20% test split (Algorithm 1); exact held-out indices are not published, so this attempt's own seed-42 stratified split is used",
+      "original_value": 98.7,
+      "result": {
+        "status": "produced",
+        "reproduced_value": 97.1878,
+        "difference": -1.5122,
+        "run_ids": [
+          "cnn-full"
+        ],
+        "artifact_ids": [
+          "cnn-run-json"
+        ]
+      }
+    },
+    {
+      "target_id": "cnn-precision",
+      "in_scope": true,
+      "paper_location": "Table II, row \"CNN\", column \"Precision (%)\"",
+      "experiment_id": "cnn",
+      "metric_id": "macro-precision",
+      "split": "Paper-specified stratified 20% test split (Algorithm 1); exact held-out indices are not published, so this attempt's own seed-42 stratified split is used",
+      "original_value": 94.05,
+      "result": {
+        "status": "produced",
+        "reproduced_value": 97.2795,
+        "difference": 3.2295,
+        "run_ids": [
+          "cnn-full"
+        ],
+        "artifact_ids": [
+          "cnn-run-json"
+        ]
+      }
+    },
+    {
+      "target_id": "cnn-recall",
+      "in_scope": true,
+      "paper_location": "Table II, row \"CNN\", column \"Recall (%)\"",
+      "experiment_id": "cnn",
+      "metric_id": "macro-recall",
+      "split": "Paper-specified stratified 20% test split (Algorithm 1); exact held-out indices are not published, so this attempt's own seed-42 stratified split is used",
+      "original_value": 91.53,
+      "result": {
+        "status": "produced",
+        "reproduced_value": 97.12,
+        "difference": 5.59,
+        "run_ids": [
+          "cnn-full"
+        ],
+        "artifact_ids": [
+          "cnn-run-json"
+        ]
+      }
+    },
+    {
+      "target_id": "cnn-f1",
+      "in_scope": true,
+      "paper_location": "Table II, row \"CNN\", column \"F1-Score (%)\"",
+      "experiment_id": "cnn",
+      "metric_id": "macro-f1",
+      "split": "Paper-specified stratified 20% test split (Algorithm 1); exact held-out indices are not published, so this attempt's own seed-42 stratified split is used",
+      "original_value": 92.77,
+      "result": {
+        "status": "produced",
+        "reproduced_value": 97.1547,
+        "difference": 4.3847,
+        "run_ids": [
+          "cnn-full"
+        ],
+        "artifact_ids": [
+          "cnn-run-json"
+        ]
+      }
+    },
+    {
+      "target_id": "cnn-hho-test-accuracy",
+      "in_scope": true,
+      "paper_location": "Table II, row \"CNN-HHO\", column \"Test Accuracy (%)\"",
+      "experiment_id": "cnn-hho",
+      "metric_id": "accuracy",
+      "split": "Paper-specified stratified 20% test split (Algorithm 1); exact held-out indices are not published, so this attempt's own seed-42 stratified split is used",
+      "original_value": 98.87,
+      "result": {
+        "status": "produced",
+        "reproduced_value": 91.0546,
+        "difference": -7.8154,
+        "run_ids": [
+          "cnn-hho-full"
+        ],
+        "artifact_ids": [
+          "cnn-hho-run-json"
+        ]
+      }
+    },
+    {
+      "target_id": "cnn-hho-precision",
+      "in_scope": true,
+      "paper_location": "Table II, row \"CNN-HHO\", column \"Precision (%)\"",
+      "experiment_id": "cnn-hho",
+      "metric_id": "macro-precision",
+      "split": "Paper-specified stratified 20% test split (Algorithm 1); exact held-out indices are not published, so this attempt's own seed-42 stratified split is used",
+      "original_value": 95.25,
+      "result": {
+        "status": "produced",
+        "reproduced_value": 91.8051,
+        "difference": -3.4449,
+        "run_ids": [
+          "cnn-hho-full"
+        ],
+        "artifact_ids": [
+          "cnn-hho-run-json"
+        ]
+      }
+    },
+    {
+      "target_id": "cnn-hho-recall",
+      "in_scope": true,
+      "paper_location": "Table II, row \"CNN-HHO\", column \"Recall (%)\"",
+      "experiment_id": "cnn-hho",
+      "metric_id": "macro-recall",
+      "split": "Paper-specified stratified 20% test split (Algorithm 1); exact held-out indices are not published, so this attempt's own seed-42 stratified split is used",
+      "original_value": 93.46,
+      "result": {
+        "status": "produced",
+        "reproduced_value": 91.1595,
+        "difference": -2.3005,
+        "run_ids": [
+          "cnn-hho-full"
+        ],
+        "artifact_ids": [
+          "cnn-hho-run-json"
+        ]
+      }
+    },
+    {
+      "target_id": "cnn-hho-f1",
+      "in_scope": true,
+      "paper_location": "Table II, row \"CNN-HHO\", column \"F1-Score (%)\"",
+      "experiment_id": "cnn-hho",
+      "metric_id": "macro-f1",
+      "split": "Paper-specified stratified 20% test split (Algorithm 1); exact held-out indices are not published, so this attempt's own seed-42 stratified split is used",
+      "original_value": 94.25,
+      "result": {
+        "status": "produced",
+        "reproduced_value": 91.1157,
+        "difference": -3.1343,
+        "run_ids": [
+          "cnn-hho-full"
+        ],
+        "artifact_ids": [
+          "cnn-hho-run-json"
+        ]
+      }
+    },
+    {
+      "target_id": "efficientnet-b0-test-accuracy",
+      "in_scope": true,
+      "paper_location": "Table II, row \"EfficientNet-B0\", column \"Test Accuracy (%)\"",
+      "experiment_id": "efficientnet-b0",
+      "metric_id": "accuracy",
+      "split": "Paper-specified stratified 20% test split (Algorithm 1); exact held-out indices are not published, so this attempt's own seed-42 stratified split is used",
+      "original_value": 99.13,
+      "result": {
+        "status": "produced",
+        "reproduced_value": 99.3895,
+        "difference": 0.2595,
+        "run_ids": [
+          "efficientnet-b0-full"
+        ],
+        "artifact_ids": [
+          "efficientnet-b0-run-json"
+        ]
+      }
+    },
+    {
+      "target_id": "efficientnet-b0-precision",
+      "in_scope": true,
+      "paper_location": "Table II, row \"EfficientNet-B0\", column \"Precision (%)\"",
+      "experiment_id": "efficientnet-b0",
+      "metric_id": "macro-precision",
+      "split": "Paper-specified stratified 20% test split (Algorithm 1); exact held-out indices are not published, so this attempt's own seed-42 stratified split is used",
+      "original_value": 98.54,
+      "result": {
+        "status": "produced",
+        "reproduced_value": 99.4034,
+        "difference": 0.8634,
+        "run_ids": [
+          "efficientnet-b0-full"
+        ],
+        "artifact_ids": [
+          "efficientnet-b0-run-json"
+        ]
+      }
+    },
+    {
+      "target_id": "efficientnet-b0-recall",
+      "in_scope": true,
+      "paper_location": "Table II, row \"EfficientNet-B0\", column \"Recall (%)\"",
+      "experiment_id": "efficientnet-b0",
+      "metric_id": "macro-recall",
+      "split": "Paper-specified stratified 20% test split (Algorithm 1); exact held-out indices are not published, so this attempt's own seed-42 stratified split is used",
+      "original_value": 98.0,
+      "result": {
+        "status": "produced",
+        "reproduced_value": 99.3892,
+        "difference": 1.3892,
+        "run_ids": [
+          "efficientnet-b0-full"
+        ],
+        "artifact_ids": [
+          "efficientnet-b0-run-json"
+        ]
+      }
+    },
+    {
+      "target_id": "efficientnet-b0-f1",
+      "in_scope": true,
+      "paper_location": "Table II, row \"EfficientNet-B0\", column \"F1-Score (%)\"",
+      "experiment_id": "efficientnet-b0",
+      "metric_id": "macro-f1",
+      "split": "Paper-specified stratified 20% test split (Algorithm 1); exact held-out indices are not published, so this attempt's own seed-42 stratified split is used",
+      "original_value": 98.27,
+      "result": {
+        "status": "produced",
+        "reproduced_value": 99.3935,
+        "difference": 1.1235,
+        "run_ids": [
+          "efficientnet-b0-full"
+        ],
+        "artifact_ids": [
+          "efficientnet-b0-run-json"
+        ]
+      }
+    },
+    {
+      "target_id": "efficientnet-b3-test-accuracy",
+      "in_scope": true,
+      "paper_location": "Table II, row \"EfficientNet-B3\", column \"Test Accuracy (%)\"",
+      "experiment_id": "efficientnet-b3",
+      "metric_id": "accuracy",
+      "split": "Paper-specified stratified 20% test split (Algorithm 1); exact held-out indices are not published, so this attempt's own seed-42 stratified split is used",
+      "original_value": 99.17,
+      "result": {
+        "status": "produced",
+        "reproduced_value": 99.1397,
+        "difference": -0.0303,
+        "run_ids": [
+          "efficientnet-b3-full"
+        ],
+        "artifact_ids": [
+          "efficientnet-b3-run-json"
+        ]
+      }
+    },
+    {
+      "target_id": "efficientnet-b3-precision",
+      "in_scope": true,
+      "paper_location": "Table II, row \"EfficientNet-B3\", column \"Precision (%)\"",
+      "experiment_id": "efficientnet-b3",
+      "metric_id": "macro-precision",
+      "split": "Paper-specified stratified 20% test split (Algorithm 1); exact held-out indices are not published, so this attempt's own seed-42 stratified split is used",
+      "original_value": 97.07,
+      "result": {
+        "status": "produced",
+        "reproduced_value": 99.1663,
+        "difference": 2.0963,
+        "run_ids": [
+          "efficientnet-b3-full"
+        ],
+        "artifact_ids": [
+          "efficientnet-b3-run-json"
+        ]
+      }
+    },
+    {
+      "target_id": "efficientnet-b3-recall",
+      "in_scope": true,
+      "paper_location": "Table II, row \"EfficientNet-B3\", column \"Recall (%)\"",
+      "experiment_id": "efficientnet-b3",
+      "metric_id": "macro-recall",
+      "split": "Paper-specified stratified 20% test split (Algorithm 1); exact held-out indices are not published, so this attempt's own seed-42 stratified split is used",
+      "original_value": 96.67,
+      "result": {
+        "status": "produced",
+        "reproduced_value": 99.1712,
+        "difference": 2.5012,
+        "run_ids": [
+          "efficientnet-b3-full"
+        ],
+        "artifact_ids": [
+          "efficientnet-b3-run-json"
+        ]
+      }
+    },
+    {
+      "target_id": "efficientnet-b3-f1",
+      "in_scope": true,
+      "paper_location": "Table II, row \"EfficientNet-B3\", column \"F1-Score (%)\"",
+      "experiment_id": "efficientnet-b3",
+      "metric_id": "macro-f1",
+      "split": "Paper-specified stratified 20% test split (Algorithm 1); exact held-out indices are not published, so this attempt's own seed-42 stratified split is used",
+      "original_value": 96.61,
+      "result": {
+        "status": "produced",
+        "reproduced_value": 99.1649,
+        "difference": 2.5549,
+        "run_ids": [
+          "efficientnet-b3-full"
+        ],
+        "artifact_ids": [
+          "efficientnet-b3-run-json"
+        ]
+      }
+    },
+    {
+      "target_id": "resnet50-test-accuracy",
+      "in_scope": true,
+      "paper_location": "Table II, row \"ResNet50\", column \"Test Accuracy (%)\"",
+      "experiment_id": "resnet50",
+      "metric_id": "accuracy",
+      "split": "Paper-specified stratified 20% test split (Algorithm 1); exact held-out indices are not published, so this attempt's own seed-42 stratified split is used",
+      "original_value": 99.16,
+      "result": {
+        "status": "produced",
+        "reproduced_value": 95.3654,
+        "difference": -3.7946,
+        "run_ids": [
+          "resnet50-full"
+        ],
+        "artifact_ids": [
+          "resnet50-run-json"
+        ]
+      }
+    },
+    {
+      "target_id": "resnet50-precision",
+      "in_scope": true,
+      "paper_location": "Table II, row \"ResNet50\", column \"Precision (%)\"",
+      "experiment_id": "resnet50",
+      "metric_id": "macro-precision",
+      "split": "Paper-specified stratified 20% test split (Algorithm 1); exact held-out indices are not published, so this attempt's own seed-42 stratified split is used",
+      "original_value": 97.68,
+      "result": {
+        "status": "produced",
+        "reproduced_value": 95.4701,
+        "difference": -2.2099,
+        "run_ids": [
+          "resnet50-full"
+        ],
+        "artifact_ids": [
+          "resnet50-run-json"
+        ]
+      }
+    },
+    {
+      "target_id": "resnet50-recall",
+      "in_scope": true,
+      "paper_location": "Table II, row \"ResNet50\", column \"Recall (%)\"",
+      "experiment_id": "resnet50",
+      "metric_id": "macro-recall",
+      "split": "Paper-specified stratified 20% test split (Algorithm 1); exact held-out indices are not published, so this attempt's own seed-42 stratified split is used",
+      "original_value": 96.46,
+      "result": {
+        "status": "produced",
+        "reproduced_value": 95.3762,
+        "difference": -1.0838,
+        "run_ids": [
+          "resnet50-full"
+        ],
+        "artifact_ids": [
+          "resnet50-run-json"
+        ]
+      }
+    },
+    {
+      "target_id": "resnet50-f1",
+      "in_scope": true,
+      "paper_location": "Table II, row \"ResNet50\", column \"F1-Score (%)\"",
+      "experiment_id": "resnet50",
+      "metric_id": "macro-f1",
+      "split": "Paper-specified stratified 20% test split (Algorithm 1); exact held-out indices are not published, so this attempt's own seed-42 stratified split is used",
+      "original_value": 96.91,
+      "result": {
+        "status": "produced",
+        "reproduced_value": 95.3857,
+        "difference": -1.5243,
+        "run_ids": [
+          "resnet50-full"
+        ],
+        "artifact_ids": [
+          "resnet50-run-json"
+        ]
+      }
+    },
+    {
+      "target_id": "densenet201-test-accuracy",
+      "in_scope": true,
+      "paper_location": "Table II, row \"DenseNet201\", column \"Test Accuracy (%)\"",
+      "experiment_id": "densenet201",
+      "metric_id": "accuracy",
+      "split": "Paper-specified stratified 20% test split (Algorithm 1); exact held-out indices are not published, so this attempt's own seed-42 stratified split is used",
+      "original_value": 99.21,
+      "result": {
+        "status": "produced",
+        "reproduced_value": 96.9935,
+        "difference": -2.2165,
+        "run_ids": [
+          "densenet201-full"
+        ],
+        "artifact_ids": [
+          "densenet201-run-json"
+        ]
+      }
+    },
+    {
+      "target_id": "densenet201-precision",
+      "in_scope": true,
+      "paper_location": "Table II, row \"DenseNet201\", column \"Precision (%)\"",
+      "experiment_id": "densenet201",
+      "metric_id": "macro-precision",
+      "split": "Paper-specified stratified 20% test split (Algorithm 1); exact held-out indices are not published, so this attempt's own seed-42 stratified split is used",
+      "original_value": 98.12,
+      "result": {
+        "status": "produced",
+        "reproduced_value": 97.0866,
+        "difference": -1.0334,
+        "run_ids": [
+          "densenet201-full"
+        ],
+        "artifact_ids": [
+          "densenet201-run-json"
+        ]
+      }
+    },
+    {
+      "target_id": "densenet201-recall",
+      "in_scope": true,
+      "paper_location": "Table II, row \"DenseNet201\", column \"Recall (%)\"",
+      "experiment_id": "densenet201",
+      "metric_id": "macro-recall",
+      "split": "Paper-specified stratified 20% test split (Algorithm 1); exact held-out indices are not published, so this attempt's own seed-42 stratified split is used",
+      "original_value": 97.71,
+      "result": {
+        "status": "produced",
+        "reproduced_value": 96.9338,
+        "difference": -0.7762,
+        "run_ids": [
+          "densenet201-full"
+        ],
+        "artifact_ids": [
+          "densenet201-run-json"
+        ]
+      }
+    },
+    {
+      "target_id": "densenet201-f1",
+      "in_scope": true,
+      "paper_location": "Table II, row \"DenseNet201\", column \"F1-Score (%)\"",
+      "experiment_id": "densenet201",
+      "metric_id": "macro-f1",
+      "split": "Paper-specified stratified 20% test split (Algorithm 1); exact held-out indices are not published, so this attempt's own seed-42 stratified split is used",
+      "original_value": 97.77,
+      "result": {
+        "status": "produced",
+        "reproduced_value": 96.9828,
+        "difference": -0.7872,
+        "run_ids": [
+          "densenet201-full"
+        ],
+        "artifact_ids": [
+          "densenet201-run-json"
+        ]
+      }
+    },
+    {
+      "target_id": "densenet121-test-accuracy",
+      "in_scope": true,
+      "paper_location": "Table II, row \"DenseNet121\", column \"Test Accuracy (%)\"",
+      "experiment_id": "densenet121",
+      "metric_id": "accuracy",
+      "split": "Paper-specified stratified 20% test split (Algorithm 1); exact held-out indices are not published, so this attempt's own seed-42 stratified split is used",
+      "original_value": 99.79,
+      "result": {
+        "status": "produced",
+        "reproduced_value": 96.3922,
+        "difference": -3.3978,
+        "run_ids": [
+          "densenet121-full"
+        ],
+        "artifact_ids": [
+          "densenet121-run-json"
+        ]
+      }
+    },
+    {
+      "target_id": "densenet121-precision",
+      "in_scope": true,
+      "paper_location": "Table II, row \"DenseNet121\", column \"Precision (%)\"",
+      "experiment_id": "densenet121",
+      "metric_id": "macro-precision",
+      "split": "Paper-specified stratified 20% test split (Algorithm 1); exact held-out indices are not published, so this attempt's own seed-42 stratified split is used",
+      "original_value": 98.51,
+      "result": {
+        "status": "produced",
+        "reproduced_value": 96.5389,
+        "difference": -1.9711,
+        "run_ids": [
+          "densenet121-full"
+        ],
+        "artifact_ids": [
+          "densenet121-run-json"
+        ]
+      }
+    },
+    {
+      "target_id": "densenet121-recall",
+      "in_scope": true,
+      "paper_location": "Table II, row \"DenseNet121\", column \"Recall (%)\"",
+      "experiment_id": "densenet121",
+      "metric_id": "macro-recall",
+      "split": "Paper-specified stratified 20% test split (Algorithm 1); exact held-out indices are not published, so this attempt's own seed-42 stratified split is used",
+      "original_value": 99.97,
+      "result": {
+        "status": "produced",
+        "reproduced_value": 96.3832,
+        "difference": -3.5868,
+        "run_ids": [
+          "densenet121-full"
+        ],
+        "artifact_ids": [
+          "densenet121-run-json"
+        ]
+      }
+    },
+    {
+      "target_id": "densenet121-f1",
+      "in_scope": true,
+      "paper_location": "Table II, row \"DenseNet121\", column \"F1-Score (%)\"",
+      "experiment_id": "densenet121",
+      "metric_id": "macro-f1",
+      "split": "Paper-specified stratified 20% test split (Algorithm 1); exact held-out indices are not published, so this attempt's own seed-42 stratified split is used",
+      "original_value": 98.57,
+      "result": {
+        "status": "produced",
+        "reproduced_value": 96.3764,
+        "difference": -2.1936,
+        "run_ids": [
+          "densenet121-full"
+        ],
+        "artifact_ids": [
+          "densenet121-run-json"
+        ]
+      }
+    },
+    {
+      "target_id": "densenet121-hho-test-accuracy",
+      "in_scope": true,
+      "paper_location": "Table II, row \"DenseNet121-HHO\", column \"Test Accuracy (%)\"",
+      "experiment_id": "densenet121-hho",
+      "metric_id": "accuracy",
+      "split": "Paper-specified stratified 20% test split (Algorithm 1); exact held-out indices are not published, so this attempt's own seed-42 stratified split is used",
+      "original_value": 99.79,
+      "result": {
+        "status": "produced",
+        "reproduced_value": 95.1064,
+        "difference": -4.6836,
+        "run_ids": [
+          "densenet121-hho-full"
+        ],
+        "artifact_ids": [
+          "densenet121-hho-run-json"
+        ]
+      }
+    },
+    {
+      "target_id": "densenet121-hho-precision",
+      "in_scope": true,
+      "paper_location": "Table II, row \"DenseNet121-HHO\", column \"Precision (%)\"",
+      "experiment_id": "densenet121-hho",
+      "metric_id": "macro-precision",
+      "split": "Paper-specified stratified 20% test split (Algorithm 1); exact held-out indices are not published, so this attempt's own seed-42 stratified split is used",
+      "original_value": 99.39,
+      "result": {
+        "status": "produced",
+        "reproduced_value": 95.5859,
+        "difference": -3.8041,
+        "run_ids": [
+          "densenet121-hho-full"
+        ],
+        "artifact_ids": [
+          "densenet121-hho-run-json"
+        ]
+      }
+    },
+    {
+      "target_id": "densenet121-hho-recall",
+      "in_scope": true,
+      "paper_location": "Table II, row \"DenseNet121-HHO\", column \"Recall (%)\"",
+      "experiment_id": "densenet121-hho",
+      "metric_id": "macro-recall",
+      "split": "Paper-specified stratified 20% test split (Algorithm 1); exact held-out indices are not published, so this attempt's own seed-42 stratified split is used",
+      "original_value": 99.95,
+      "result": {
+        "status": "produced",
+        "reproduced_value": 94.9565,
+        "difference": -4.9935,
+        "run_ids": [
+          "densenet121-hho-full"
+        ],
+        "artifact_ids": [
+          "densenet121-hho-run-json"
+        ]
+      }
+    },
+    {
+      "target_id": "densenet121-hho-f1",
+      "in_scope": true,
+      "paper_location": "Table II, row \"DenseNet121-HHO\", column \"F1-Score (%)\"",
+      "experiment_id": "densenet121-hho",
+      "metric_id": "macro-f1",
+      "split": "Paper-specified stratified 20% test split (Algorithm 1); exact held-out indices are not published, so this attempt's own seed-42 stratified split is used",
+      "original_value": 99.22,
+      "result": {
+        "status": "produced",
+        "reproduced_value": 95.089,
+        "difference": -4.131,
+        "run_ids": [
+          "densenet121-hho-full"
+        ],
+        "artifact_ids": [
+          "densenet121-hho-run-json"
+        ]
+      }
+    }
+  ],
+  "runs": [
+    {
+      "run_id": "cnn-full",
+      "command": ".agents/skills/reproduce-paper/scripts/modal_repro_sign.sh run -d papers/mohamed-2024-densenet121-hho/modal_app.py --model cnn",
+      "exit_code": 0,
+      "started_at_utc": "2026-08-30T09:04:22Z",
+      "finished_at_utc": "2026-08-30T09:08:19Z",
+      "recording": {
+        "mode": "contemporaneous",
+        "source_record_sha256": null,
+        "unknown_fields": []
+      },
+      "attempt": {
+        "group_id": "cnn-full",
+        "number": 1,
+        "max_attempts": 3
+      },
+      "stop_policy": {
+        "declared_at_utc": "2026-08-30T09:04:06Z",
+        "max_wall_time_seconds": 21600,
+        "max_gpu_hours": 6.0,
+        "max_cost_chf": 15.0
+      },
+      "terminal": {
+        "state": "succeeded",
+        "reason_code": "completed",
+        "detail": "Training completed all 30 epochs (partial backbone unfreezing + augmented validation) and evaluation emitted val/test accuracy, precision, recall, and F1.",
+        "failure_class": null,
+        "retry_decision": "not_needed",
+        "gate_ids": []
+      },
+      "artifact_ids": [
+        "cnn-run-json",
+        "cnn-metrics-jsonl"
+      ],
+      "source_revision": "reproduction repo working tree, second attempt (see git log for papers/mohamed-2024-densenet121-hho)",
+      "compute": {
+        "platform": "modal",
+        "modal_profile": "repro-sign",
+        "modal_app_ids": [
+          "ap-Ps7TUWaB67jQGMN0x6n5rT"
+        ],
+        "gpu_count": 1,
+        "hardware": "one A10G",
+        "shared_cache": {
+          "modal_volume": "huggingface-cache",
+          "mount_path": "/cache/huggingface",
+          "environment": {
+            "HF_HOME": "/cache/huggingface",
+            "HF_HUB_CACHE": "/cache/huggingface/hub"
+          }
+        },
+        "usage": {
+          "gpu_hours": 0.083334,
+          "gpu_hours_basis": "measured",
+          "cost_usd": 0.126138,
+          "cost_basis": "billed",
+          "source": "modal_repro_sign.sh billing report -r d --show-resources --json for 2026-08-01 to 2026-11-16 (queried in 31-day pieces), read 2026-11-16: all rows with object_id ap-Ps7TUWaB67jQGMN0x6n5rT; GPU-hours = GPU cost / A10G 1.10 USD/h (billing rates, read 2026-11-16)"
+        }
+      },
+      "agent_ids": [],
+      "agent_attribution_note": "Historical execution agent not recorded. No commit touching papers/mohamed-2024-densenet121-hho/ carries a model or agent-application trailer, and PR #39 does not identify the executor; see agents[].evidence."
+    },
+    {
+      "run_id": "cnn-hho-full",
+      "command": ".agents/skills/reproduce-paper/scripts/modal_repro_sign.sh run -d papers/mohamed-2024-densenet121-hho/modal_app.py --model cnn-hho",
+      "exit_code": 0,
+      "started_at_utc": "2026-08-30T09:04:16Z",
+      "finished_at_utc": "2026-08-30T09:27:21Z",
+      "recording": {
+        "mode": "contemporaneous",
+        "source_record_sha256": null,
+        "unknown_fields": []
+      },
+      "attempt": {
+        "group_id": "cnn-hho-full",
+        "number": 1,
+        "max_attempts": 3
+      },
+      "stop_policy": {
+        "declared_at_utc": "2026-08-30T09:04:06Z",
+        "max_wall_time_seconds": 21600,
+        "max_gpu_hours": 6.0,
+        "max_cost_chf": 15.0
+      },
+      "terminal": {
+        "state": "succeeded",
+        "reason_code": "completed",
+        "detail": "Training completed all 5 epochs (partial backbone unfreezing + augmented validation) and evaluation emitted val/test accuracy, precision, recall, and F1.",
+        "failure_class": null,
+        "retry_decision": "not_needed",
+        "gate_ids": []
+      },
+      "artifact_ids": [
+        "cnn-hho-run-json",
+        "cnn-hho-metrics-jsonl",
+        "cnn-hho-hho-search-json"
+      ],
+      "source_revision": "reproduction repo working tree, second attempt (see git log for papers/mohamed-2024-densenet121-hho)",
+      "compute": {
+        "platform": "modal",
+        "modal_profile": "repro-sign",
+        "modal_app_ids": [
+          "ap-5PhF8cdXAAuUU3nPjMBar6"
+        ],
+        "gpu_count": 1,
+        "hardware": "one A10G",
+        "shared_cache": {
+          "modal_volume": "huggingface-cache",
+          "mount_path": "/cache/huggingface",
+          "environment": {
+            "HF_HOME": "/cache/huggingface",
+            "HF_HUB_CACHE": "/cache/huggingface/hub"
+          }
+        },
+        "usage": {
+          "gpu_hours": 0.382222,
+          "gpu_hours_basis": "measured",
+          "cost_usd": 0.584804,
+          "cost_basis": "billed",
+          "source": "modal_repro_sign.sh billing report -r d --show-resources --json for 2026-08-01 to 2026-11-16 (queried in 31-day pieces), read 2026-11-16: all rows with object_id ap-5PhF8cdXAAuUU3nPjMBar6; GPU-hours = GPU cost / A10G 1.10 USD/h (billing rates, read 2026-11-16)"
+        }
+      },
+      "agent_ids": [],
+      "agent_attribution_note": "Historical execution agent not recorded. No commit touching papers/mohamed-2024-densenet121-hho/ carries a model or agent-application trailer, and PR #39 does not identify the executor; see agents[].evidence."
+    },
+    {
+      "run_id": "efficientnet-b0-full",
+      "command": ".agents/skills/reproduce-paper/scripts/modal_repro_sign.sh run -d papers/mohamed-2024-densenet121-hho/modal_app.py --model efficientnet-b0",
+      "exit_code": 0,
+      "started_at_utc": "2026-08-30T09:04:18Z",
+      "finished_at_utc": "2026-08-30T10:20:07Z",
+      "recording": {
+        "mode": "contemporaneous",
+        "source_record_sha256": null,
+        "unknown_fields": []
+      },
+      "attempt": {
+        "group_id": "efficientnet-b0-full",
+        "number": 1,
+        "max_attempts": 3
+      },
+      "stop_policy": {
+        "declared_at_utc": "2026-08-30T09:04:06Z",
+        "max_wall_time_seconds": 21600,
+        "max_gpu_hours": 6.0,
+        "max_cost_chf": 15.0
+      },
+      "terminal": {
+        "state": "succeeded",
+        "reason_code": "completed",
+        "detail": "Training completed all 70 epochs (partial backbone unfreezing + augmented validation) and evaluation emitted val/test accuracy, precision, recall, and F1.",
+        "failure_class": null,
+        "retry_decision": "not_needed",
+        "gate_ids": []
+      },
+      "artifact_ids": [
+        "efficientnet-b0-run-json",
+        "efficientnet-b0-metrics-jsonl"
+      ],
+      "source_revision": "reproduction repo working tree, second attempt (see git log for papers/mohamed-2024-densenet121-hho)",
+      "compute": {
+        "platform": "modal",
+        "modal_profile": "repro-sign",
+        "modal_app_ids": [
+          "ap-KUN9XOUfIE5ajZOnZYi2RV"
+        ],
+        "gpu_count": 1,
+        "hardware": "one A10G",
+        "shared_cache": {
+          "modal_volume": "huggingface-cache",
+          "mount_path": "/cache/huggingface",
+          "environment": {
+            "HF_HOME": "/cache/huggingface",
+            "HF_HUB_CACHE": "/cache/huggingface/hub"
+          }
+        },
+        "usage": {
+          "gpu_hours": 1.261667,
+          "gpu_hours_basis": "measured",
+          "cost_usd": 1.934363,
+          "cost_basis": "billed",
+          "source": "modal_repro_sign.sh billing report -r d --show-resources --json for 2026-08-01 to 2026-11-16 (queried in 31-day pieces), read 2026-11-16: all rows with object_id ap-KUN9XOUfIE5ajZOnZYi2RV; GPU-hours = GPU cost / A10G 1.10 USD/h (billing rates, read 2026-11-16)"
+        }
+      },
+      "agent_ids": [],
+      "agent_attribution_note": "Historical execution agent not recorded. No commit touching papers/mohamed-2024-densenet121-hho/ carries a model or agent-application trailer, and PR #39 does not identify the executor; see agents[].evidence."
+    },
+    {
+      "run_id": "efficientnet-b3-full",
+      "command": ".agents/skills/reproduce-paper/scripts/modal_repro_sign.sh run -d papers/mohamed-2024-densenet121-hho/modal_app.py --model efficientnet-b3",
+      "exit_code": 0,
+      "started_at_utc": "2026-08-30T09:04:20Z",
+      "finished_at_utc": "2026-08-30T10:06:17Z",
+      "recording": {
+        "mode": "contemporaneous",
+        "source_record_sha256": null,
+        "unknown_fields": []
+      },
+      "attempt": {
+        "group_id": "efficientnet-b3-full",
+        "number": 1,
+        "max_attempts": 3
+      },
+      "stop_policy": {
+        "declared_at_utc": "2026-08-30T09:04:06Z",
+        "max_wall_time_seconds": 21600,
+        "max_gpu_hours": 6.0,
+        "max_cost_chf": 15.0
+      },
+      "terminal": {
+        "state": "succeeded",
+        "reason_code": "completed",
+        "detail": "Training completed all 84 epochs (partial backbone unfreezing + augmented validation) and evaluation emitted val/test accuracy, precision, recall, and F1.",
+        "failure_class": null,
+        "retry_decision": "not_needed",
+        "gate_ids": []
+      },
+      "artifact_ids": [
+        "efficientnet-b3-run-json",
+        "efficientnet-b3-metrics-jsonl"
+      ],
+      "source_revision": "reproduction repo working tree, second attempt (see git log for papers/mohamed-2024-densenet121-hho)",
+      "compute": {
+        "platform": "modal",
+        "modal_profile": "repro-sign",
+        "modal_app_ids": [
+          "ap-p8B5rXt9kR63gBoNgz9jkF"
+        ],
+        "gpu_count": 1,
+        "hardware": "one A10G",
+        "shared_cache": {
+          "modal_volume": "huggingface-cache",
+          "mount_path": "/cache/huggingface",
+          "environment": {
+            "HF_HOME": "/cache/huggingface",
+            "HF_HUB_CACHE": "/cache/huggingface/hub"
+          }
+        },
+        "usage": {
+          "gpu_hours": 1.029445,
+          "gpu_hours_basis": "measured",
+          "cost_usd": 1.576417,
+          "cost_basis": "billed",
+          "source": "modal_repro_sign.sh billing report -r d --show-resources --json for 2026-08-01 to 2026-11-16 (queried in 31-day pieces), read 2026-11-16: all rows with object_id ap-p8B5rXt9kR63gBoNgz9jkF; GPU-hours = GPU cost / A10G 1.10 USD/h (billing rates, read 2026-11-16)"
+        }
+      },
+      "agent_ids": [],
+      "agent_attribution_note": "Historical execution agent not recorded. No commit touching papers/mohamed-2024-densenet121-hho/ carries a model or agent-application trailer, and PR #39 does not identify the executor; see agents[].evidence."
+    },
+    {
+      "run_id": "resnet50-full",
+      "command": ".agents/skills/reproduce-paper/scripts/modal_repro_sign.sh run -d papers/mohamed-2024-densenet121-hho/modal_app.py --model resnet50",
+      "exit_code": 0,
+      "started_at_utc": "2026-08-30T09:04:21Z",
+      "finished_at_utc": "2026-08-30T09:16:58Z",
+      "recording": {
+        "mode": "contemporaneous",
+        "source_record_sha256": null,
+        "unknown_fields": []
+      },
+      "attempt": {
+        "group_id": "resnet50-full",
+        "number": 1,
+        "max_attempts": 3
+      },
+      "stop_policy": {
+        "declared_at_utc": "2026-08-30T09:04:06Z",
+        "max_wall_time_seconds": 21600,
+        "max_gpu_hours": 6.0,
+        "max_cost_chf": 15.0
+      },
+      "terminal": {
+        "state": "succeeded",
+        "reason_code": "completed",
+        "detail": "Training completed all 60 epochs (partial backbone unfreezing + augmented validation) and evaluation emitted val/test accuracy, precision, recall, and F1.",
+        "failure_class": null,
+        "retry_decision": "not_needed",
+        "gate_ids": []
+      },
+      "artifact_ids": [
+        "resnet50-run-json",
+        "resnet50-metrics-jsonl"
+      ],
+      "source_revision": "reproduction repo working tree, second attempt (see git log for papers/mohamed-2024-densenet121-hho)",
+      "compute": {
+        "platform": "modal",
+        "modal_profile": "repro-sign",
+        "modal_app_ids": [
+          "ap-QhFYELq2I1VIOpXa8wOyVj"
+        ],
+        "gpu_count": 1,
+        "hardware": "one A10G",
+        "shared_cache": {
+          "modal_volume": "huggingface-cache",
+          "mount_path": "/cache/huggingface",
+          "environment": {
+            "HF_HOME": "/cache/huggingface",
+            "HF_HUB_CACHE": "/cache/huggingface/hub"
+          }
+        },
+        "usage": {
+          "gpu_hours": 0.208333,
+          "gpu_hours_basis": "measured",
+          "cost_usd": 0.31766,
+          "cost_basis": "billed",
+          "source": "modal_repro_sign.sh billing report -r d --show-resources --json for 2026-08-01 to 2026-11-16 (queried in 31-day pieces), read 2026-11-16: all rows with object_id ap-QhFYELq2I1VIOpXa8wOyVj; GPU-hours = GPU cost / A10G 1.10 USD/h (billing rates, read 2026-11-16)"
+        }
+      },
+      "agent_ids": [],
+      "agent_attribution_note": "Historical execution agent not recorded. No commit touching papers/mohamed-2024-densenet121-hho/ carries a model or agent-application trailer, and PR #39 does not identify the executor; see agents[].evidence."
+    },
+    {
+      "run_id": "densenet201-full",
+      "command": ".agents/skills/reproduce-paper/scripts/modal_repro_sign.sh run -d papers/mohamed-2024-densenet121-hho/modal_app.py --model densenet201",
+      "exit_code": 0,
+      "started_at_utc": "2026-08-30T09:04:23Z",
+      "finished_at_utc": "2026-08-30T10:06:04Z",
+      "recording": {
+        "mode": "contemporaneous",
+        "source_record_sha256": null,
+        "unknown_fields": []
+      },
+      "attempt": {
+        "group_id": "densenet201-full",
+        "number": 1,
+        "max_attempts": 3
+      },
+      "stop_policy": {
+        "declared_at_utc": "2026-08-30T09:04:06Z",
+        "max_wall_time_seconds": 21600,
+        "max_gpu_hours": 6.0,
+        "max_cost_chf": 15.0
+      },
+      "terminal": {
+        "state": "succeeded",
+        "reason_code": "completed",
+        "detail": "Training completed all 150 epochs (partial backbone unfreezing + augmented validation) and evaluation emitted val/test accuracy, precision, recall, and F1.",
+        "failure_class": null,
+        "retry_decision": "not_needed",
+        "gate_ids": []
+      },
+      "artifact_ids": [
+        "densenet201-run-json",
+        "densenet201-metrics-jsonl"
+      ],
+      "source_revision": "reproduction repo working tree, second attempt (see git log for papers/mohamed-2024-densenet121-hho)",
+      "compute": {
+        "platform": "modal",
+        "modal_profile": "repro-sign",
+        "modal_app_ids": [
+          "ap-ctxXRz4qh2cme7lC6JWYEw"
+        ],
+        "gpu_count": 1,
+        "hardware": "one A10G",
+        "shared_cache": {
+          "modal_volume": "huggingface-cache",
+          "mount_path": "/cache/huggingface",
+          "environment": {
+            "HF_HOME": "/cache/huggingface",
+            "HF_HUB_CACHE": "/cache/huggingface/hub"
+          }
+        },
+        "usage": {
+          "gpu_hours": 1.026735,
+          "gpu_hours_basis": "measured",
+          "cost_usd": 1.575798,
+          "cost_basis": "billed",
+          "source": "modal_repro_sign.sh billing report -r d --show-resources --json for 2026-08-01 to 2026-11-16 (queried in 31-day pieces), read 2026-11-16: all rows with object_id ap-ctxXRz4qh2cme7lC6JWYEw; GPU-hours = GPU cost / A10G 1.10 USD/h (billing rates, read 2026-11-16)"
+        }
+      },
+      "agent_ids": [],
+      "agent_attribution_note": "Historical execution agent not recorded. No commit touching papers/mohamed-2024-densenet121-hho/ carries a model or agent-application trailer, and PR #39 does not identify the executor; see agents[].evidence."
+    },
+    {
+      "run_id": "densenet121-full",
+      "command": ".agents/skills/reproduce-paper/scripts/modal_repro_sign.sh run -d papers/mohamed-2024-densenet121-hho/modal_app.py --model densenet121",
+      "exit_code": 0,
+      "started_at_utc": "2026-08-30T09:04:31Z",
+      "finished_at_utc": "2026-08-30T09:10:47Z",
+      "recording": {
+        "mode": "contemporaneous",
+        "source_record_sha256": null,
+        "unknown_fields": []
+      },
+      "attempt": {
+        "group_id": "densenet121-full",
+        "number": 1,
+        "max_attempts": 3
+      },
+      "stop_policy": {
+        "declared_at_utc": "2026-08-30T09:04:06Z",
+        "max_wall_time_seconds": 21600,
+        "max_gpu_hours": 6.0,
+        "max_cost_chf": 15.0
+      },
+      "terminal": {
+        "state": "succeeded",
+        "reason_code": "completed",
+        "detail": "Training completed all 12 epochs (partial backbone unfreezing + augmented validation) and evaluation emitted val/test accuracy, precision, recall, and F1.",
+        "failure_class": null,
+        "retry_decision": "not_needed",
+        "gate_ids": []
+      },
+      "artifact_ids": [
+        "densenet121-run-json",
+        "densenet121-metrics-jsonl"
+      ],
+      "source_revision": "reproduction repo working tree, second attempt (see git log for papers/mohamed-2024-densenet121-hho)",
+      "compute": {
+        "platform": "modal",
+        "modal_profile": "repro-sign",
+        "modal_app_ids": [
+          "ap-fjFPG1jNibi9TCUADgUpZ3"
+        ],
+        "gpu_count": 1,
+        "hardware": "one A10G",
+        "shared_cache": {
+          "modal_volume": "huggingface-cache",
+          "mount_path": "/cache/huggingface",
+          "environment": {
+            "HF_HOME": "/cache/huggingface",
+            "HF_HUB_CACHE": "/cache/huggingface/hub"
+          }
+        },
+        "usage": {
+          "gpu_hours": 0.104445,
+          "gpu_hours_basis": "measured",
+          "cost_usd": 0.159803,
+          "cost_basis": "billed",
+          "source": "modal_repro_sign.sh billing report -r d --show-resources --json for 2026-08-01 to 2026-11-16 (queried in 31-day pieces), read 2026-11-16: all rows with object_id ap-fjFPG1jNibi9TCUADgUpZ3; GPU-hours = GPU cost / A10G 1.10 USD/h (billing rates, read 2026-11-16)"
+        }
+      },
+      "agent_ids": [],
+      "agent_attribution_note": "Historical execution agent not recorded. No commit touching papers/mohamed-2024-densenet121-hho/ carries a model or agent-application trailer, and PR #39 does not identify the executor; see agents[].evidence."
+    },
+    {
+      "run_id": "densenet121-hho-full",
+      "command": ".agents/skills/reproduce-paper/scripts/modal_repro_sign.sh run -d papers/mohamed-2024-densenet121-hho/modal_app.py --model densenet121-hho",
+      "exit_code": 0,
+      "started_at_utc": "2026-08-30T09:04:26Z",
+      "finished_at_utc": "2026-08-30T11:10:33Z",
+      "recording": {
+        "mode": "contemporaneous",
+        "source_record_sha256": null,
+        "unknown_fields": []
+      },
+      "attempt": {
+        "group_id": "densenet121-hho-full",
+        "number": 1,
+        "max_attempts": 3
+      },
+      "stop_policy": {
+        "declared_at_utc": "2026-08-30T09:04:06Z",
+        "max_wall_time_seconds": 21600,
+        "max_gpu_hours": 6.0,
+        "max_cost_chf": 15.0
+      },
+      "terminal": {
+        "state": "succeeded",
+        "reason_code": "completed",
+        "detail": "Training completed all 5 epochs (partial backbone unfreezing + augmented validation) and evaluation emitted val/test accuracy, precision, recall, and F1.",
+        "failure_class": null,
+        "retry_decision": "not_needed",
+        "gate_ids": []
+      },
+      "artifact_ids": [
+        "densenet121-hho-run-json",
+        "densenet121-hho-metrics-jsonl",
+        "densenet121-hho-hho-search-json"
+      ],
+      "source_revision": "reproduction repo working tree, second attempt (see git log for papers/mohamed-2024-densenet121-hho)",
+      "compute": {
+        "platform": "modal",
+        "modal_profile": "repro-sign",
+        "modal_app_ids": [
+          "ap-oJfoyktnV4bHcSnpFZM7Dh"
+        ],
+        "gpu_count": 1,
+        "hardware": "one A10G",
+        "shared_cache": {
+          "modal_volume": "huggingface-cache",
+          "mount_path": "/cache/huggingface",
+          "environment": {
+            "HF_HOME": "/cache/huggingface",
+            "HF_HUB_CACHE": "/cache/huggingface/hub"
+          }
+        },
+        "usage": {
+          "gpu_hours": 2.1,
+          "gpu_hours_basis": "measured",
+          "cost_usd": 3.665805,
+          "cost_basis": "billed",
+          "source": "modal_repro_sign.sh billing report -r d --show-resources --json for 2026-08-01 to 2026-11-16 (queried in 31-day pieces), read 2026-11-16: all rows with object_id ap-oJfoyktnV4bHcSnpFZM7Dh; GPU-hours = GPU cost / A10G 1.10 USD/h (billing rates, read 2026-11-16)"
+        }
+      },
+      "agent_ids": [],
+      "agent_attribution_note": "Historical execution agent not recorded. No commit touching papers/mohamed-2024-densenet121-hho/ carries a model or agent-application trailer, and PR #39 does not identify the executor; see agents[].evidence."
+    }
+  ],
+  "artifacts": [
+    {
+      "artifact_id": "cnn-run-json",
+      "kind": "raw_metric_output",
+      "uri": "modal://volume/mohamed-2024-densenet121-hho-results/cnn/run.json",
+      "sha256": "70dcbcaf4a6cd414f13e24b385557b930278e88be0ef11ff8fb5ea5a300b78e4",
+      "size_bytes": 646
+    },
+    {
+      "artifact_id": "cnn-metrics-jsonl",
+      "kind": "training_log",
+      "uri": "modal://volume/mohamed-2024-densenet121-hho-results/cnn/metrics.jsonl",
+      "sha256": "3869b91273897fb7e06b2ff3a0961dcd245c5f6ee77b6b08f8792b59f76b4a4a",
+      "size_bytes": 5170
+    },
+    {
+      "artifact_id": "cnn-hho-run-json",
+      "kind": "raw_metric_output",
+      "uri": "modal://volume/mohamed-2024-densenet121-hho-results/cnn-hho/run.json",
+      "sha256": "8ee91160ff216652e9a4b277c3de952d3ebccdbac3f3850925abe57b3eea067f",
+      "size_bytes": 649
+    },
+    {
+      "artifact_id": "cnn-hho-metrics-jsonl",
+      "kind": "training_log",
+      "uri": "modal://volume/mohamed-2024-densenet121-hho-results/cnn-hho/metrics.jsonl",
+      "sha256": "22bd87370443605019341c08a75027ae5e9c04607816c2bafb5ecb80c5f29fb9",
+      "size_bytes": 860
+    },
+    {
+      "artifact_id": "cnn-hho-hho-search-json",
+      "kind": "run_manifest",
+      "uri": "modal://volume/mohamed-2024-densenet121-hho-results/cnn-hho/hho_search.json",
+      "sha256": "91a4ceba71f274be014bc2af9a478069810aafa436c078b91360145b2b7926cb",
+      "size_bytes": 1489
+    },
+    {
+      "artifact_id": "efficientnet-b0-run-json",
+      "kind": "raw_metric_output",
+      "uri": "modal://volume/mohamed-2024-densenet121-hho-results/efficientnet-b0/run.json",
+      "sha256": "b34b029122bc61899a2e671bebb0f391ce81ddfc7566b6c5de3eee0dc45c3e8f",
+      "size_bytes": 657
+    },
+    {
+      "artifact_id": "efficientnet-b0-metrics-jsonl",
+      "kind": "training_log",
+      "uri": "modal://volume/mohamed-2024-densenet121-hho-results/efficientnet-b0/metrics.jsonl",
+      "sha256": "a09fedde5fefed6afd59136cc7bcee9d3c4897cb922dd71a755f609897ab211c",
+      "size_bytes": 12205
+    },
+    {
+      "artifact_id": "efficientnet-b3-run-json",
+      "kind": "raw_metric_output",
+      "uri": "modal://volume/mohamed-2024-densenet121-hho-results/efficientnet-b3/run.json",
+      "sha256": "a87bd44bee90a31db902f6c7019b0f34107f0a477a0b8ce52a8b01922cb8cde6",
+      "size_bytes": 655
+    },
+    {
+      "artifact_id": "efficientnet-b3-metrics-jsonl",
+      "kind": "training_log",
+      "uri": "modal://volume/mohamed-2024-densenet121-hho-results/efficientnet-b3/metrics.jsonl",
+      "sha256": "3125a306da56a8a3c3f16362ea683473dc1bd50b5da23dd59a7a70123197beb4",
+      "size_bytes": 14652
+    },
+    {
+      "artifact_id": "resnet50-run-json",
+      "kind": "raw_metric_output",
+      "uri": "modal://volume/mohamed-2024-densenet121-hho-results/resnet50/run.json",
+      "sha256": "d14f49bde34df6b93047e219b27cc6eebfc6058f6a7d5e6629d8d2a882164c16",
+      "size_bytes": 648
+    },
+    {
+      "artifact_id": "resnet50-metrics-jsonl",
+      "kind": "training_log",
+      "uri": "modal://volume/mohamed-2024-densenet121-hho-results/resnet50/metrics.jsonl",
+      "sha256": "515166123a33399087e317a3bbed6ff1025d246ab3a5832f5000a9a9ceb1bfa1",
+      "size_bytes": 10392
+    },
+    {
+      "artifact_id": "densenet201-run-json",
+      "kind": "raw_metric_output",
+      "uri": "modal://volume/mohamed-2024-densenet121-hho-results/densenet201/run.json",
+      "sha256": "380c369e3b7e39659d4c10fec2ffb8435c64cc6ad239b68071f190ee802248f0",
+      "size_bytes": 651
+    },
+    {
+      "artifact_id": "densenet201-metrics-jsonl",
+      "kind": "training_log",
+      "uri": "modal://volume/mohamed-2024-densenet121-hho-results/densenet201/metrics.jsonl",
+      "sha256": "426426117788a3c69e9a1b46b51ae08e5721ccbab76759fd8d499700b716f94a",
+      "size_bytes": 26121
+    },
+    {
+      "artifact_id": "densenet121-run-json",
+      "kind": "raw_metric_output",
+      "uri": "modal://volume/mohamed-2024-densenet121-hho-results/densenet121/run.json",
+      "sha256": "c6273a85a9988c35c3cc6d9c3e527a6ac9a2e1c2673904f590458c5645f38054",
+      "size_bytes": 653
+    },
+    {
+      "artifact_id": "densenet121-metrics-jsonl",
+      "kind": "training_log",
+      "uri": "modal://volume/mohamed-2024-densenet121-hho-results/densenet121/metrics.jsonl",
+      "sha256": "52f569ffe38a804bbec32e5c993e4ddaa53f068094dbaa9b8161ca85d0ec4c96",
+      "size_bytes": 2074
+    },
+    {
+      "artifact_id": "densenet121-hho-run-json",
+      "kind": "raw_metric_output",
+      "uri": "modal://volume/mohamed-2024-densenet121-hho-results/densenet121-hho/run.json",
+      "sha256": "50135203a11dfcd66506c44f0fb333cee729ccb8ab577c972acb818dbb7732e8",
+      "size_bytes": 671
+    },
+    {
+      "artifact_id": "densenet121-hho-metrics-jsonl",
+      "kind": "training_log",
+      "uri": "modal://volume/mohamed-2024-densenet121-hho-results/densenet121-hho/metrics.jsonl",
+      "sha256": "01d80855de0893433411bd6223b4a29031b9621eec45ca4b44db6b446c4cc3d1",
+      "size_bytes": 861
+    },
+    {
+      "artifact_id": "densenet121-hho-hho-search-json",
+      "kind": "run_manifest",
+      "uri": "modal://volume/mohamed-2024-densenet121-hho-results/densenet121-hho/hho_search.json",
+      "sha256": "a22349bf8a2ccc8510d3f612f5b239c6beedcfddd912f025eec716e5cc4ff3df",
+      "size_bytes": 1300
+    }
+  ],
+  "gates": [],
+  "guesses_and_deviations": [
+    {
+      "id": "horizontal-flip",
+      "kind": "paper_internal_conflict",
+      "description": "Whether augmentation includes a horizontal flip.",
+      "paper_says": "Algorithm 1's augmentation list is rotation, zoom, shift, and brightness, with no flip; Fig. 8's \"Image processing\" box lists Rescaling, Zooming, Shifting, Brightness Adjustment, and Horizontal Flip",
+      "used": "Algorithm 1's list; no flipping anywhere",
+      "basis": "Algorithm 1 is the one place the paper actually spells out the augmentation procedure",
+      "scope": "All eight models"
+    },
+    {
+      "id": "backbone-freezing",
+      "kind": "guess",
+      "description": "How much of each pretrained backbone is frozen.",
+      "paper_says": "DenseNet121 (\u00a7III.B.5): \"the early layers of the network were frozen... focusing the training process on the remaining layers for fine-tuning\"; ResNet50 (\u00a7III.B.3): \"with the early layers frozen to preserve pre-learned features\". EfficientNet-B0/B3 are only \"fine-tuned\" (\u00a7III.B.2), and DenseNet201's description (\u00a7III.B.4) does not mention freezing. No layer count for \"early\"",
+      "used": "Partial unfreezing: ResNet50 last 10 of 174 layers; EfficientNet-B3 last 35 of 381; DenseNet201 last 125 of 704; DenseNet121 (both variants) last 200 of 424; EfficientNet-B0 all 234",
+      "basis": "The smallest trailing-layer count whose trainable-parameter count gets close to the from-scratch CNN's ~4.5M; a stopping rule based on parameter count, not on any accuracy number. \"Match the CNN's parameter count\" is this attempt's own rule, not something the paper states",
+      "effect": "The whole-backbone reading was built first. It trained only 262K-543K parameters per pretrained model and the CNN beat every pretrained model. Partial unfreezing closed most of the gap (DenseNet201 from 28 points behind to 2, DenseNet121 from 14 to 3.4, ResNet50 from 18 to 3.8)",
+      "scope": "EfficientNet-B0, EfficientNet-B3, ResNet50, DenseNet201, DenseNet121, DenseNet121-HHO",
+      "evidence": [
+        "train.py make_model_specs()"
+      ]
+    },
+    {
+      "id": "validation-augmentation",
+      "kind": "guess",
+      "description": "Whether validation data is augmented.",
+      "paper_says": "Algorithm 1 says the augmented generator covers training and validation; only the test generator skips augmentation",
+      "used": "Training and validation augmented; test gets plain normalization",
+      "effect": "The fitness signal the two HHO searches optimize against is computed on augmented validation data",
+      "scope": "All eight models"
+    },
+    {
+      "id": "rgb-channels",
+      "kind": "guess",
+      "description": "How grayscale images become the RGB input the paper describes.",
+      "paper_says": "\"All images were resized to 64 \u00d7 64 pixels and retained in RGB format\" (\u00a7III.A); Figs. 2, 6, and 7 show 64x64x3 input",
+      "used": "Every image converted to grayscale and resized to 64x64 (648 of 54,049 are not native 64x64 grayscale), then the single channel replicated into 3 channels",
+      "basis": "The native ArASL2018 images are 64x64 grayscale",
+      "scope": "All eight models",
+      "dataset_ids": [
+        "arasl2018-grayscale"
+      ],
+      "evidence": [
+        "train.py comments at lines 26 and 63"
+      ]
+    },
+    {
+      "id": "backbone-input-preprocessing",
+      "kind": "paper_deviation",
+      "description": "Input scaling for the pretrained backbones.",
+      "paper_says": "Algorithm 1 normalizes images to [0, 1] ahead of every model",
+      "used": "The [0, 1] scaling is undone and each backbone's own `preprocess_input` applied (mean-subtracted BGR for ResNet50, x/127.5-1 for DenseNet, EfficientNet's internal Rescaling+Normalization)",
+      "basis": "Each tf.keras.applications backbone was pretrained with its own preprocessing on raw [0, 255] input",
+      "effect": "Without it, ResNet50 reached ~34% test accuracy after 60 epochs and EfficientNet never escaped chance accuracy",
+      "scope": "EfficientNet-B0, EfficientNet-B3, ResNet50, DenseNet201, DenseNet121, DenseNet121-HHO",
+      "evidence": [
+        "train.py resizing_backbone() comment"
+      ]
+    },
+    {
+      "id": "efficientnet-input-size",
+      "kind": "guess",
+      "description": "How 64x64 images become EfficientNet's 224x224 input.",
+      "paper_says": "Fig. 4: EfficientNet-B0/B3 take a 224x224x3 input; the shared preprocessing produces 64x64x3",
+      "used": "Upsize with a Keras Resizing layer to 224x224",
+      "scope": "EfficientNet-B0, EfficientNet-B3",
+      "evidence": [
+        "train.py resizing_backbone()"
+      ]
+    },
+    {
+      "id": "cnn-architecture",
+      "kind": "paper_deviation",
+      "description": "The CNN's convolutional stack.",
+      "paper_says": "Fig. 2: Conv2D(32), Conv2D(32), Conv2D(64), Conv2D(128), with feature maps 64x64x32, 32x32x32, 16x16x64, 14x14x128, 7x7x128 and a Flatten of 6272 before Dense(512)",
+      "used": "Three blocks of two same-padded 3x3 convolutions (32, 64, 128 filters), each followed by MaxPooling and BatchNormalization; Flatten of 8192 before Dense(512)",
+      "effect": "About 4.5M trainable parameters, against about 3.3M for Fig. 2's shapes (the Flatten-to-Dense(512) layer alone is 4.2M vs 3.2M). The CNN's ~4.5M is the target of the backbone-freezing rule",
+      "scope": "CNN, CNN-HHO",
+      "related_ids": [
+        "backbone-freezing"
+      ],
+      "evidence": [
+        "train.py build_cnn()"
+      ]
+    },
+    {
+      "id": "densenet121-activation",
+      "kind": "paper_deviation",
+      "description": "DenseNet121's final activation.",
+      "paper_says": "The last layer uses sigmoid for 32-way classification",
+      "used": "Softmax",
+      "basis": "Sigmoid doesn't make sense for a single-label, mutually-exclusive classification problem, and every other model in the paper uses softmax for the same task; the sigmoid mention is treated as a slip in the writing",
+      "scope": "DenseNet121, DenseNet121-HHO"
+    },
+    {
+      "id": "densenet121-head",
+      "kind": "paper_deviation",
+      "description": "DenseNet121's classification head.",
+      "paper_says": "Fig. 6: MaxPooling2D, BatchNormalization, Dropout (0.3), Flatten, Dense (512 units, ReLU), Dropout (0.5), Dense (32 units, Sigmoid)",
+      "used": "MaxPooling2D, BatchNormalization, Flatten, Dense (512, ReLU), Dropout, Dense (32, softmax): no Dropout (0.3) before Flatten. The remaining dropout is 0.5 for DenseNet121 and HHO-tuned for DenseNet121-HHO",
+      "scope": "DenseNet121, DenseNet121-HHO",
+      "related_ids": [
+        "densenet121-activation"
+      ],
+      "evidence": [
+        "train.py resizing_backbone() densenet121 head"
+      ]
+    },
+    {
+      "id": "learning-rate",
+      "kind": "guess",
+      "description": "Learning rate for the models whose rate the paper omits.",
+      "paper_says": "The paper names an optimizer (Adam or Adamax) for each but never gives a rate",
+      "used": "The framework default for ResNet50, DenseNet121, and DenseNet201; 1e-4 for the plain CNN",
+      "basis": "For the CNN, Adam's default (1e-3) was tried first and collapsed to predicting the class prior; 1e-4 is the value CNN-HHO's own search converged to",
+      "scope": "CNN, ResNet50, DenseNet121, DenseNet201",
+      "evidence": [
+        "train.py make_model_specs() comment on the CNN spec"
+      ]
+    },
+    {
+      "id": "resnet50-dropout",
+      "kind": "guess",
+      "description": "The ResNet50 head's dropout rate.",
+      "paper_says": "Figure 5 just says \"Flatten \u2192 Dropout \u2192 Dense\" with no number",
+      "used": "0.5",
+      "basis": "A plain default, distinct from the two dropout rates the paper does give for other models (0.6 for EfficientNet, 0.8 for DenseNet201)",
+      "scope": "ResNet50"
+    },
+    {
+      "id": "metric-averaging",
+      "kind": "guess",
+      "description": "How precision, recall, and F1 are averaged across the 32 classes.",
+      "paper_says": "Not stated",
+      "used": "Macro averaging (unweighted mean across classes)",
+      "basis": "The standard choice when it isn't specified, and consistent with the paper's own numbers: its F1 is sometimes lower than both its precision and recall, which can't happen with micro-averaging but is normal under macro or per-class averaging on an imbalanced label set"
+    },
+    {
+      "id": "split",
+      "kind": "guess",
+      "description": "The train/val/test split.",
+      "paper_says": "64/16/20, stratified; the split itself and a seed are not published",
+      "used": "Stratified 64/16/20, seed 42",
+      "dataset_ids": [
+        "arasl2018-grayscale"
+      ]
+    },
+    {
+      "id": "checkpoint-selection",
+      "kind": "guess",
+      "description": "Which evaluation Table II reports.",
+      "paper_says": "\"Table II presents the best test results for each model\" (\u00a7IV); it does not say best over what (epochs, runs, or HHO candidates)",
+      "used": "One test evaluation at the end of the epoch count Table II lists; no checkpoint or run selection",
+      "scope": "All eight models"
+    },
+    {
+      "id": "results-prose-values",
+      "kind": "paper_internal_conflict",
+      "description": "Accuracies quoted in the results prose.",
+      "paper_says": "\u00a7IV's prose gives EfficientNet-B3 98.55%, ResNet50 97.90%, and CNN 94.50% with F1 94.2%; none of these appear in Table II",
+      "used": "Table II's values as the targets"
+    },
+    {
+      "id": "hho-search",
+      "kind": "guess",
+      "description": "The HHO search budget.",
+      "paper_says": "HHO tunes \"the learning rate, batch size, number of filters, and dropout rates\" for CNN-HHO (\u00a7III.B.6, Fig. 7) and \"learning rate, batch size, and dropout, to maximize validation accuracy\" for DenseNet121-HHO (\u00a7III.B.7); no search ranges, population size, number of iterations, or cost per candidate evaluation",
+      "used": "Search ranges: log10 learning rate [-4, -2], batch size 16-64, dropout 0.2-0.6, and for CNN-HHO a filter-count scale 0.5-1.5. Population 6, 4 iterations; each candidate judged by training it for 3 epochs on a 25% slice of the training data",
+      "basis": "Evaluating every candidate with a full training run would cost far more than the 5-epoch final run the paper reports; a fairly standard cheap-proxy setup",
+      "effect": "DenseNet121-HHO's search settled on a configuration that does slightly worse than the plain DenseNet121 default (95.11% vs. 96.39%), reported as-is rather than re-running the search until it beats the baseline",
+      "scope": "CNN-HHO, DenseNet121-HHO",
+      "evidence": [
+        "train.py make_model_specs() hho_bounds; --hho-population/--hho-iterations/--hho-proxy-epochs/--hho-proxy-fraction defaults"
+      ]
+    }
+  ],
+  "noncompliance": [
+    {
+      "id": "first-attempt-overwritten",
+      "description": "The first set of eight full runs (whole backbone frozen; 2026-08-30 06:03-07:18 UTC; recorded in commit aaa7d1a) was dropped from `runs` when the second set (partial unfreezing) was recorded under the same run IDs as attempt 1, and the second set overwrote its artifacts at the same paths on the results volume.",
+      "requirement": "`reproduction.json.runs` records every meaningful retained attempt (AGENTS.md, evidence and completion contract)",
+      "effect": "The first attempt's test accuracies (CNN 96.28, CNN-HHO 87.32, EfficientNet-B0 91.09, EfficientNet-B3 86.85, ResNet50 81.09, DenseNet201 70.72, DenseNet121 85.74, DenseNet121-HHO 81.43) and artifact hashes survive only in commit aaa7d1a; its raw outputs are gone",
+      "resolution": "Open: the run entries can be restored from commit aaa7d1a; the artifacts cannot"
+    },
+    {
+      "id": "failed-attempts-removed",
+      "description": "Commit a3cb787 deleted the README's \"What went wrong along the way\" section (CNN and CNN-HHO runs at chance before the learning-rate change, EfficientNet runs killed by hand, a ResNet50 run that finished at 33.7%, reruns that reused or resumed from broken outputs until volume folders were deleted) and its \"Contacting the authors\" section (no contact made).",
+      "requirement": "README.md reports every failed attempt and any author contact (AGENTS.md, reporting integrity)",
+      "effect": "These dead ends and the no-contact statement are absent from the current report",
+      "resolution": "Open: both sections can be restored from commit aaa7d1a"
+    }
+  ]
+}

@@ -14,9 +14,17 @@
 
 **Attempt date:** <date>
 
+## Reproduction agents
+
+| Agent ID | Model and version | Agent application | Contribution | Attribution evidence / unknowns |
+| --- | --- | --- | --- | --- |
+|  |  |  |  |  |
+
+Mirror `reproduction.json.agents`; include exact model IDs and application versions when known. Link each run through its `agent_ids`. Distinguish execution from implementation and later editing. State unknowns explicitly, including historical runs whose executor cannot be recovered from commit/PR evidence.
+
 ## Scope and target contract
 
-Exact assignment text and how it was resolved into `reproduction.json.targets`. Cite the table/figure/section, rows, systems, datasets/splits, metric definitions and versions, aggregation, seeds, checkpoint rules, and published values. Explain any ambiguity and its resolution. Keep this README as the complete human-readable report; do not create a second report or model-card file.
+How the assignment was resolved into `reproduction.json.targets`. Quote the user only for the initial assignment when that wording is needed for transparency. Cite the table/figure/section, rows, systems, datasets/splits, metric definitions and versions, aggregation, seeds, checkpoint rules, and published values. Explain any ambiguity and its resolution. Keep this README as the complete human-readable report; do not create a second report or model-card file.
 
 ## Source provenance
 
@@ -68,7 +76,7 @@ If no patches were needed, say so.
 
 ## Execution evidence
 
-| Run ID | Attempt / max | Kind / targets | Platform / hardware | Seed/config | Start/end | Exit / terminal state / reason | Failure class | Stop ceilings | Logs/artifacts |
+| Run ID / agent IDs | Attempt / max | Kind / targets | Platform / hardware | Seed/config | Start/end | Exit / terminal state / reason | Failure class | Stop ceilings | Logs/artifacts |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 |  |  |  |  |  |  |  |  |  |  |
 
@@ -76,11 +84,19 @@ For Modal runs, record profile `repro-sign`, environment, app/function-call IDs,
 
 ## Guesses and deviations
 
-| Detail | Paper/evidence says | This attempt used | Rationale | Effect on interpretation |
-| --- | --- | --- | --- | --- |
-|  |  |  |  |  |
+| ID | Kind | Description | Paper says | This attempt used | Basis | Effect | Scope | Status | Evidence | Related IDs | Affects | Dataset IDs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+|  |  |  |  |  |  |  |  |  |  |  |  |  |
 
-Include every missing detail filled in and every departure from the published protocol, even if it seems harmless.
+Mirror `reproduction.json.guesses_and_deviations`: one column per field the validator allows, one row per entry, and an empty cell where an entry lacks an optional field. Write each ID in backticks; the validator checks that every ID appears under its heading. Include every missing detail filled in and every departure from the published protocol or released code, even if it seems harmless. Kind is `guess` (the paper is silent), `paper_deviation`, `code_deviation`, `paper_code_conflict` (the paper and the released code disagree), or `paper_internal_conflict` (the paper contradicts itself). Write "None." when the list is empty.
+
+## Noncompliance
+
+| ID | Description | Requirement | Run IDs | Effect | Resolution |
+| --- | --- | --- | --- | --- | --- |
+|  |  |  |  |  |  |
+
+Mirror `reproduction.json.noncompliance` the same way, one column per allowed field: every point where this attempt did not meet a requirement of the study's own contract, such as a ceiling not declared before launch. These concern the process, not fidelity to the paper, so they never belong under Guesses and deviations. Write "None." when the list is empty.
 
 ## Attempts, failures, and dead ends
 

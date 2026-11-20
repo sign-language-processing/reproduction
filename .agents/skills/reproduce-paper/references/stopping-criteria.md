@@ -13,6 +13,7 @@ terminal classification:
 ```json
 {
   "run_id": "full-seed-42-attempt-1",
+  "agent_ids": ["reproduction-agent"],
   "command": "exact command",
   "exit_code": 0,
   "started_at_utc": "2026-08-28T10:00:00Z",
@@ -31,7 +32,7 @@ terminal classification:
     "declared_at_utc": "2026-08-28T09:55:00Z",
     "max_wall_time_seconds": 86400,
     "max_gpu_hours": 24.0,
-    "max_cost_chf": 100.0
+    "max_cost_usd": 100.0
   },
   "terminal": {
     "state": "succeeded",
@@ -44,14 +45,27 @@ terminal classification:
 }
 ```
 
+`agent_ids` references the executing entries in `reproduction.json.agents` (see
+`AGENTS.md`). An unattributable historical run uses an empty array and a specific
+`agent_attribution_note`; this does not change its stop-policy recording mode.
+
+`command` is the exact command as a repo-relative or container path. Remove local home paths before recording it.
+
 All fields shown in `recording`, `attempt`, `stop_policy`, and `terminal` are
 required; use explicit `null` only where this contract permits it.
 
 For new work, use `recording.mode: contemporaneous` with an empty
 `unknown_fields` array and a null `source_record_sha256`. The start, finish, and
 declaration are UTC timestamps, the declaration precedes the start, and
-`max_wall_time_seconds` is positive. `max_gpu_hours` and `max_cost_chf` are
+`max_wall_time_seconds` is positive. `max_gpu_hours` and `max_cost_usd` are
 positive when they apply and `null` otherwise.
+
+The cost ceiling is in US dollars, the currency Modal bills in and
+`compute.usage.cost_usd` records, so the two compare without conversion. Runs
+whose ceiling was declared before 2026-11-20, or whose declaration time is a
+retrospective unknown, keep the `max_cost_chf` they were declared with: never
+convert or relabel a declared ceiling. Such a run may also carry
+`max_cost_usd`. A run declared from 2026-11-20 uses `max_cost_usd` only.
 
 For a historical run whose original stop policy was not recorded, keep the same
 shape and use explicit unknowns:
@@ -106,10 +120,100 @@ Authentication, license/access, and budget/protocol failures have
 failure permits the initial attempt plus at most three retries, so
 `max_attempts` may not exceed 4.
 
-For Modal runs, record `compute.gpu_count`. A contemporaneous GPU run has
-non-null GPU-hour and cost ceilings. A retrospective GPU run may use null only
-when each missing ceiling is explicitly listed as unknown. A CPU or non-compute
-run may use `null` for ceilings that do not apply.
+For Modal runs, record `compute.gpu_count` and `compute.modal_app_ids`: every
+Modal app ID (`ap-` plus 22 letters or digits) the run used, in a list, because
+a resumed or relaunched run can span several apps. Any app ID mentioned
+elsewhere in the run entry must also be in that list, and a run that names a
+Modal app declares `compute.platform: "modal"`. The ID fields `app_id`
+and `modal_app_id`, on the run, its `compute`, or its `modal` object, are
+rejected. A run whose app ID was not recorded keeps an empty list, and the
+lapse is recorded as a `noncompliance` entry whose `run_ids` include it.
+
+A contemporaneous GPU run has non-null GPU-hour and cost ceilings. If it was
+launched without declaring them, keep them `null` rather than backfilling, and
+record the lapse as a `noncompliance` entry whose `run_ids` include the run; its
+`description` says what limited the run instead, such as a Modal function
+timeout. A retrospective GPU run may use null only when each missing ceiling is
+explicitly listed as unknown. A CPU or non-compute run may use `null` for ceilings that do
+not apply.
+
+### Actual compute usage
+
+Ceilings say what a run may use; `compute.usage` records what it did use. Every
+GPU Modal run records it, whatever its terminal state: an interrupted or failed
+run still consumed GPU time. CPU runs may omit it.
+
+```json
+"compute": {
+  "platform": "modal",
+  "modal_profile": "repro-sign",
+  "modal_app_ids": ["ap-..."],
+  "gpu_count": 1,
+  "usage": {
+    "gpu_hours": 3.42,
+    "gpu_hours_basis": "measured",
+    "cost_usd": 12.3,
+    "cost_basis": "billed",
+    "source": "modal_repro_sign.sh billing report --start 2026-11-20 --end 2026-11-21 -r h --show-resources --json, read 2026-11-21: rows with object_id ap-...; GPU cost / L40S rate 1.95 USD/h"
+  }
+}
+```
+
+All five fields are required, and no other fields are allowed. `source` says
+how both numbers were obtained: the command, when it was run, the app IDs, and
+any rate or apportioning used. `usage` is the only place a GPU run records
+GPU-hours and cost: other `compute` fields whose names contain `gpu_hours` or
+`cost` are rejected. Raw durations, such as `wall_time_hours` or a process's
+measured seconds, may stay beside it.
+
+- `gpu_hours` is the GPU time Modal bills for the run: the wall time of its
+  GPU-attached containers, multiplied by `gpu_count`. Choose
+  `gpu_hours_basis`:
+  - `measured`: taken from Modal's records. From billing: run the report below
+    with `--show-resources`, sum the GPU rows (for example `L40S`) for the run's
+    app, and divide by that GPU's hourly rate from
+    `modal_repro_sign.sh billing rates`;
+  - `upper_bound`: bounded by a longer interval that contains it, such as the
+    run's `started_at_utc` to `finished_at_utc` times `gpu_count`, which also
+    covers image build and queueing;
+  - `estimated`: anything weaker.
+- `cost_usd` is in US dollars, the currency Modal bills in. Do not convert it to
+  CHF in the record; the study converts totals once, at one rate, when it
+  compares them with the CHF budget.
+- `cost_basis: billed` reads Modal's billing data: run
+  `modal_repro_sign.sh billing report` over the run's interval and sum the
+  `cost` of every row whose `object_id` is listed in `compute.modal_app_ids`.
+  It therefore needs a non-empty list; a run whose app ID was not recorded can
+  only be estimated. If an app also served other runs, apportion its cost and
+  say how in `source`. Billing data can lag by a few hours; record the cost
+  once the report covers the whole run.
+- `cost_basis: rate_estimate` multiplies `gpu_hours` by the GPU's rate from
+  `modal_repro_sign.sh billing rates`. It covers the GPU only, not CPU or
+  memory; say so in `source`.
+
+Billing history is retained, so the same recipe recovers usage for past runs
+from their recorded app IDs. A daily report (`-r d`) can span at most 31 days;
+query longer ranges in pieces. `billing rates` returns current rates only, so
+GPU-hours derived from older billing assume the rate has not changed; note the
+rate in `source`.
+
+#### Who records billed usage
+
+Reading billing requires the Owner or Manager role in the `repro-sign`
+workspace; Members cannot. A contributor without that role records an estimate
+when the run ends:
+
+- `gpu_hours`: `upper_bound`, `finished_at_utc` minus `started_at_utc`, times
+  `gpu_count`;
+- `cost_usd`: `rate_estimate`, `gpu_hours` times the GPU's rate from
+  `modal_repro_sign.sh billing rates`, with the rate and the date it was read
+  in `source`. This estimate covers the GPU only, so unlike the hours it is not
+  an upper bound: CPU and memory are billed on top.
+
+The reviewer who merges the pull request, holding one of those roles, replaces
+every estimate whose run has an app ID with `measured` and `billed` values from
+the recipe above, and updates `source`. After merge, only runs without a
+recorded app ID keep estimates.
 
 ### Terminal states and reason codes
 

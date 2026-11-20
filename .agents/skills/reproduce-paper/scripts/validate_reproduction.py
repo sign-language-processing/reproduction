@@ -89,6 +89,47 @@ RETROSPECTIVE_UNKNOWN_FIELDS = {
     "stop_policy.max_gpu_hours",
     "stop_policy.max_cost_chf",
 }
+GUESS_DEVIATION_KINDS = {
+    "guess",
+    "paper_deviation",
+    "code_deviation",
+    "paper_code_conflict",
+    "paper_internal_conflict",
+}
+# Each container's fields come in two tiers. Required fields are checked on every
+# entry, so a missing one is an error. Optional fields are checked only when
+# present. A field in neither tier is rejected as unknown.
+GUESS_DEVIATION_REQUIRED_FIELDS = {"id", "kind", "description"}
+GUESS_DEVIATION_OPTIONAL_TEXT_FIELDS = {
+    "paper_says",
+    "used",
+    "basis",
+    "effect",
+    "scope",
+    "status",
+}
+GUESS_DEVIATION_OPTIONAL_LIST_FIELDS = {
+    "evidence",
+    "related_ids",
+    "affects",
+    "dataset_ids",
+}
+GUESS_DEVIATION_FIELDS = (
+    GUESS_DEVIATION_REQUIRED_FIELDS
+    | GUESS_DEVIATION_OPTIONAL_TEXT_FIELDS
+    | GUESS_DEVIATION_OPTIONAL_LIST_FIELDS
+)
+NONCOMPLIANCE_REQUIRED_FIELDS = {"id", "description", "requirement"}
+NONCOMPLIANCE_OPTIONAL_TEXT_FIELDS = {"effect", "resolution"}
+NONCOMPLIANCE_OPTIONAL_LIST_FIELDS = {"run_ids"}
+NONCOMPLIANCE_FIELDS = (
+    NONCOMPLIANCE_REQUIRED_FIELDS
+    | NONCOMPLIANCE_OPTIONAL_TEXT_FIELDS
+    | NONCOMPLIANCE_OPTIONAL_LIST_FIELDS
+)
+USAGE_FIELDS = {"gpu_hours", "gpu_hours_basis", "cost_usd", "cost_basis", "source"}
+GPU_HOURS_BASES = {"measured", "upper_bound", "estimated"}
+COST_BASES = {"billed", "rate_estimate"}
 HISTORICAL_RECORD_HASHES = {
     "8526aecd1407305d815883725a864405e31a54c1": (
         "6c215d86e281c7cb7c4accde67efae0f5d9da44b33852bd3310dd0eb51aad1b6"
@@ -140,6 +181,27 @@ def parse_utc_timestamp(value: Any, label: str, issues: list[str]) -> datetime |
         issues.append(f"{label} must use UTC")
         return None
     return parsed
+
+
+# Cost ceilings declared from this instant are in USD, Modal's billing currency.
+COST_CEILING_USD_FROM = datetime(2026, 11, 20, tzinfo=timezone.utc)
+
+
+def cost_ceiling_field(stop_policy: dict[str, Any]) -> str:
+    """The stop_policy field that holds this run's cost ceiling.
+
+    Ceilings declared earlier, or with no recorded declaration time, keep the
+    CHF field they were declared in; they are never converted.
+    """
+    try:
+        declared = datetime.fromisoformat(
+            str(stop_policy.get("declared_at_utc")).replace("Z", "+00:00")
+        )
+    except ValueError:
+        return "max_cost_chf"
+    if declared.tzinfo is None or declared < COST_CEILING_USD_FROM:
+        return "max_cost_chf"
+    return "max_cost_usd"
 
 
 def check_sha(value: Any, label: str, issues: list[str]) -> None:
@@ -224,13 +286,58 @@ def validate_assignment(document: dict[str, Any], issues: list[str]) -> None:
         record = assignment.get("record")
         if not isinstance(record, dict):
             issues.append("queue assignment must preserve record")
-        elif (
-            record.get("paper_id") != document.get("paper_id")
-            or record.get("id") not in (None, document.get("paper_id"))
-            or record.get("confirmation") != "confirmed"
-            or record.get("status") != "final"
+        elif "confirmation" in record:  # retired candidate-list export format
+            if (
+                record.get("paper_id") != document.get("paper_id")
+                or record.get("id") not in (None, document.get("paper_id"))
+                or record.get("confirmation") != "confirmed"
+                or record.get("status") != "final"
+            ):
+                issues.append(
+                    "queue record is not final/confirmed or has inconsistent IDs"
+                )
+        else:
+            expand = record.get("expand")
+            paper = expand.get("paper") if isinstance(expand, dict) else None
+            if (
+                record.get("collectionName") != "reproductions"
+                or not isinstance(paper, dict)
+                or paper.get("paper_id") != document.get("paper_id")
+                or record.get("paper") != paper.get("id")
+                or paper.get("status") != "final"
+            ):
+                issues.append(
+                    "queue record must be a Reproduction Tracker export whose "
+                    "expand.paper is final and matches paper_id"
+                )
+
+
+def validate_agents(document: dict[str, Any], issues: list[str]) -> dict[str, Any]:
+    agents = keyed(document.get("agents"), "agent_id", "agents", issues)
+    if not agents:
+        issues.append("agents must contain at least one attribution record")
+    for agent_id, agent in agents.items():
+        label = f"agent {agent_id!r}"
+        for field in ("model", "harness"):
+            if field not in agent or (
+                agent[field] is not None and not nonempty(agent[field])
+            ):
+                issues.append(f"{label}.{field} must be a non-empty string or null")
+        for field in ("model_id", "harness_version"):
+            if field in agent and not nonempty(agent[field]):
+                issues.append(
+                    f"{label}.{field} must be a non-empty string when present"
+                )
+        if not nonempty(agent.get("scope")):
+            issues.append(f"{label}.scope must explain the contribution and unknowns")
+        evidence = agent.get("evidence")
+        if (
+            not isinstance(evidence, list)
+            or not evidence
+            or not all(nonempty(item) for item in evidence)
         ):
-            issues.append("queue record is not final/confirmed or has inconsistent IDs")
+            issues.append(f"{label}.evidence must be an array of non-empty strings")
+    return agents
 
 
 def validate_datasets(document: dict[str, Any], issues: list[str]) -> dict[str, Any]:
@@ -285,24 +392,138 @@ def validate_artifacts(
     root: Path, document: dict[str, Any], issues: list[str]
 ) -> dict[str, Any]:
     artifacts = keyed(document.get("artifacts"), "artifact_id", "artifacts", issues)
+    noncompliant_run_ids = {
+        run_id
+        for entry in document.get("noncompliance") or []
+        if isinstance(entry, dict)
+        for run_id in entry.get("run_ids") or []
+    }
+    # An artifact whose recorded bytes are stored nowhere (uri null) is accepted
+    # only when a noncompliance entry names a run that cites it.
+    unstored_ok = {
+        artifact_id
+        for run in document.get("runs") or []
+        if isinstance(run, dict) and run.get("run_id") in noncompliant_run_ids
+        for artifact_id in run.get("artifact_ids") or []
+    }
     for artifact_id, artifact in artifacts.items():
         label = f"artifact {artifact_id!r}"
         if not nonempty(artifact.get("kind")):
             issues.append(f"{label} needs kind")
-        check_reference(root, artifact.get("uri"), f"{label}.uri", issues)
+        if "uri" not in artifact:
+            issues.append(f"{label} needs uri; use null if no copy was stored")
+        elif artifact["uri"] is None:
+            if artifact_id not in unstored_ok:
+                issues.append(
+                    f"{label}.uri is null; record the lapse in a noncompliance "
+                    "entry whose run_ids include a run citing this artifact"
+                )
+        else:
+            check_reference(root, artifact.get("uri"), f"{label}.uri", issues)
         check_sha(artifact.get("sha256"), f"{label}.sha256", issues)
         if "size_bytes" in artifact and not isinstance(artifact["size_bytes"], int):
             issues.append(f"{label}.size_bytes must be an integer")
+        uri = artifact.get("uri")
+        if nonempty(uri) and not uri.startswith(EXTERNAL_PREFIXES):
+            path = root / uri
+            if path.is_file():
+                data = path.read_bytes()
+                if hashlib.sha256(data).hexdigest() != artifact.get("sha256"):
+                    issues.append(f"{label}.sha256 does not match {uri}")
+                size = artifact.get("size_bytes")
+                if isinstance(size, int) and size != len(data):
+                    issues.append(
+                        f"{label}.size_bytes is {size}, but {uri} has {len(data)}"
+                    )
     return artifacts
+
+
+MODAL_APP_ID = re.compile(r"\bap-[0-9A-Za-z]{22}\b")
+LEGACY_APP_ID_FIELDS = ("app_id", "modal_app_id")
+
+
+def validate_modal_app_ids(
+    run_id: str, run: dict[str, Any], noncompliant_run_ids: set[str], issues: list[str]
+) -> None:
+    label = f"run {run_id!r}"
+    compute = run.get("compute") if isinstance(run.get("compute"), dict) else {}
+    for where, obj in (("", run), ("compute.", compute), ("modal.", run.get("modal"))):
+        if isinstance(obj, dict):
+            for field in LEGACY_APP_ID_FIELDS:
+                if field in obj:
+                    issues.append(
+                        f"{label}.{where}{field} is replaced by compute.modal_app_ids"
+                    )
+    app_ids = compute.get("modal_app_ids")
+    mentioned = set(
+        MODAL_APP_ID.findall(
+            json.dumps({**run, "compute": {**compute, "modal_app_ids": None}})
+        )
+    )
+    if (app_ids or mentioned) and compute.get("platform") != "modal":
+        issues.append(f"{label} names a Modal app, so compute.platform must be 'modal'")
+    if app_ids is None:
+        if compute.get("platform") == "modal" or mentioned:
+            issues.append(f"Modal {label} needs compute.modal_app_ids")
+        return
+    if not isinstance(app_ids, list) or not all(
+        isinstance(app_id, str) and MODAL_APP_ID.fullmatch(app_id) for app_id in app_ids
+    ):
+        issues.append(f"{label}.compute.modal_app_ids must be a list of Modal app IDs")
+        return
+    if len(set(app_ids)) != len(app_ids):
+        issues.append(f"{label}.compute.modal_app_ids has duplicates")
+    for app_id in sorted(mentioned - set(app_ids)):
+        issues.append(f"{label} mentions {app_id} but compute.modal_app_ids omits it")
+    if not app_ids and run_id not in noncompliant_run_ids:
+        issues.append(
+            f"Modal {label} has no app ID; record the lapse in a noncompliance "
+            "entry whose run_ids include this run"
+        )
+
+
+def validate_usage(usage: Any, app_ids: Any, label: str, issues: list[str]) -> None:
+    usage_label = f"{label}.compute.usage"
+    if usage is None:
+        issues.append(f"GPU Modal {label} needs compute.usage")
+        return
+    if not isinstance(usage, dict):
+        issues.append(f"{usage_label} must be an object")
+        return
+    check_unknown_fields(usage, USAGE_FIELDS, usage_label, issues)
+    for field in ("gpu_hours", "cost_usd"):
+        if not finite_number(usage.get(field), nonnegative=True):
+            issues.append(f"{usage_label}.{field} must be a nonnegative number")
+    if not valid_choice(usage.get("gpu_hours_basis"), GPU_HOURS_BASES):
+        issues.append(
+            f"{usage_label}.gpu_hours_basis must be one of {sorted(GPU_HOURS_BASES)}"
+        )
+    if not valid_choice(usage.get("cost_basis"), COST_BASES):
+        issues.append(f"{usage_label}.cost_basis must be one of {sorted(COST_BASES)}")
+    elif usage["cost_basis"] == "billed" and not app_ids:
+        issues.append(
+            f"{usage_label}.cost_basis 'billed' needs compute.modal_app_ids to "
+            "match billing; use 'rate_estimate'"
+        )
+    if not nonempty(usage.get("source")):
+        issues.append(f"{usage_label}.source must be a non-empty string")
 
 
 def validate_runs(
     document: dict[str, Any],
     artifacts: dict[str, Any],
     gates: dict[str, Any],
+    agents: dict[str, Any],
     issues: list[str],
 ) -> dict[str, Any]:
     runs = keyed(document.get("runs"), "run_id", "runs", issues)
+    noncompliant_run_ids = {
+        run_id
+        for entry in document.get("noncompliance") or []
+        if isinstance(entry, dict) and isinstance(entry.get("run_ids"), list)
+        for run_id in entry["run_ids"]
+        if isinstance(run_id, str)
+    }
     attempt_groups: dict[str, dict[str, Any]] = {}
     paper_id = document.get("paper_id")
     registered_source_hash = (
@@ -310,6 +531,15 @@ def validate_runs(
     )
     for run_id, run in runs.items():
         label = f"run {run_id!r}"
+        checked_references(
+            run.get("agent_ids"), agents, f"{label}.agent_ids", "agent", issues
+        )
+        if run.get("agent_ids") == [] and not nonempty(
+            run.get("agent_attribution_note")
+        ):
+            issues.append(
+                f"{label} needs agent_attribution_note for unknown execution attribution"
+            )
         if not nonempty(run.get("command")):
             issues.append(f"{label} needs an exact command")
         if isinstance(run.get("exit_code"), bool) or not isinstance(
@@ -339,6 +569,7 @@ def validate_runs(
             unknown_fields,
             issues,
         )
+        validate_modal_app_ids(run_id, run, noncompliant_run_ids, issues)
         compute = run.get("compute")
         if isinstance(compute, dict) and compute.get("platform") == "modal":
             if compute.get("modal_profile") != "repro-sign":
@@ -353,18 +584,40 @@ def validate_runs(
             elif gpu_count > 0:
                 stop_policy = run.get("stop_policy")
                 if isinstance(stop_policy, dict):
-                    for field in ("max_gpu_hours", "max_cost_chf"):
+                    for field in ("max_gpu_hours", cost_ceiling_field(stop_policy)):
                         path = f"stop_policy.{field}"
                         if stop_policy.get(field) is None and not (
-                            mode == "retrospective" and path in unknown_fields
+                            (mode == "retrospective" and path in unknown_fields)
+                            or run_id in noncompliant_run_ids  # launched undeclared
                         ):
                             issues.append(
-                                f"GPU Modal {label} needs {field} or an explicit "
-                                "retrospective unknown"
+                                f"GPU Modal {label} needs {field}, an explicit "
+                                "retrospective unknown, or a noncompliance entry "
+                                "whose run_ids include this run"
                             )
+                validate_usage(
+                    compute.get("usage"), compute.get("modal_app_ids"), label, issues
+                )
+                for field in compute:
+                    if "gpu_hours" in field or "cost" in field:
+                        issues.append(
+                            f"{label}.compute.{field}: record GPU-hours and cost "
+                            "only in compute.usage"
+                        )
             cache = compute.get("shared_cache")
-            if not isinstance(cache, dict):
-                issues.append(f"Modal {label} needs shared_cache")
+            if "shared_cache" not in compute:
+                issues.append(
+                    f"Modal {label} needs shared_cache; use null if the cache was "
+                    "not mounted or its setup was not recorded"
+                )
+            elif cache is None:
+                if run_id not in noncompliant_run_ids:
+                    issues.append(
+                        f"Modal {label} has shared_cache null; record the lapse in "
+                        "a noncompliance entry whose run_ids include this run"
+                    )
+            elif not isinstance(cache, dict):
+                issues.append(f"Modal {label} shared_cache must be an object or null")
             else:
                 if cache.get("modal_volume") != "huggingface-cache":
                     issues.append(f"Modal {label} must use 'huggingface-cache'")
@@ -380,7 +633,20 @@ def validate_runs(
                 if not isinstance(environment, dict) or any(
                     environment.get(key) != value for key, value in expected.items()
                 ):
-                    issues.append(f"Modal {label} has invalid cache environment")
+                    # Variables that were not set are recorded as null, and the
+                    # lapse is recorded as noncompliance naming this run.
+                    unset = isinstance(environment, dict) and all(
+                        key in environment and environment[key] in (None, value)
+                        for key, value in expected.items()
+                    )
+                    if not unset:
+                        issues.append(f"Modal {label} has invalid cache environment")
+                    elif run_id not in noncompliant_run_ids:
+                        issues.append(
+                            f"Modal {label} ran without the cache environment; "
+                            "record it in a noncompliance entry whose run_ids "
+                            "include this run"
+                        )
     for group_id, group in attempt_groups.items():
         numbers = group["numbers"]
         expected = set(range(1, max(numbers) + 1))
@@ -545,14 +811,21 @@ def validate_run_stopping(
     if not isinstance(stop_policy, dict):
         issues.append(f"{label} needs stop_policy")
     else:
+        cost_field = cost_ceiling_field(stop_policy)
         for field in (
             "declared_at_utc",
             "max_wall_time_seconds",
             "max_gpu_hours",
-            "max_cost_chf",
+            cost_field,
         ):
             if field not in stop_policy:
                 issues.append(f"{label}.stop_policy needs {field}")
+        if cost_field == "max_cost_usd" and "max_cost_chf" in stop_policy:
+            issues.append(
+                f"{label}.stop_policy declares its cost ceiling in USD "
+                "(max_cost_usd); max_cost_chf is only for runs declared before "
+                f"{COST_CEILING_USD_FROM.date()}"
+            )
         timestamps: dict[str, datetime | None] = {}
         for value, path in (
             (run.get("started_at_utc"), "started_at_utc"),
@@ -580,7 +853,12 @@ def validate_run_stopping(
             and finished_at < started_at
         ):
             issues.append(f"{label}.finished_at_utc precedes started_at_utc")
-        for field in ("max_wall_time_seconds", "max_gpu_hours", "max_cost_chf"):
+        for field in (
+            "max_wall_time_seconds",
+            "max_gpu_hours",
+            "max_cost_chf",
+            "max_cost_usd",
+        ):
             value = stop_policy.get(field)
             path = f"stop_policy.{field}"
             if value is None:
@@ -689,7 +967,9 @@ def validate_run_stopping(
     reached_limits = {
         "wall_time_ceiling_reached": "max_wall_time_seconds",
         "gpu_hour_ceiling_reached": "max_gpu_hours",
-        "cost_ceiling_reached": "max_cost_chf",
+        "cost_ceiling_reached": cost_ceiling_field(stop_policy)
+        if isinstance(stop_policy, dict)
+        else "max_cost_usd",
     }
     limit_field = reached_limits.get(reason_code)
     if limit_field and (
@@ -986,6 +1266,95 @@ def validate_gates(
     return gates, open_gate
 
 
+def check_optional_text(
+    entry: dict[str, Any], fields: set[str], label: str, issues: list[str]
+) -> None:
+    for field in sorted(fields):
+        if field in entry and not nonempty(entry[field]):
+            issues.append(f"{label}.{field} must be a non-empty string when present")
+
+
+def check_unknown_fields(
+    entry: dict[str, Any], allowed: set[str], label: str, issues: list[str]
+) -> None:
+    for field in sorted(set(entry) - allowed):
+        issues.append(f"{label} has unknown field {field!r}")
+
+
+def validate_guesses_and_deviations(
+    document: dict[str, Any], datasets: dict[str, Any], issues: list[str]
+) -> None:
+    for field in ("deviations", "guesses"):
+        if field in document:
+            issues.append(
+                f"top-level {field} is no longer supported; use guesses_and_deviations"
+            )
+    for index, dataset in enumerate(document.get("datasets") or []):
+        if not isinstance(dataset, dict):
+            continue
+        for field in ("deviation", "deviations"):
+            if field in dataset:
+                issues.append(
+                    f"datasets[{index}].{field} is no longer supported; record it in "
+                    "guesses_and_deviations with dataset_ids"
+                )
+    entries = keyed(
+        document.get("guesses_and_deviations"), "id", "guesses_and_deviations", issues
+    )
+    for entry_id, entry in entries.items():
+        label = f"guesses_and_deviations {entry_id!r}"
+        check_unknown_fields(entry, GUESS_DEVIATION_FIELDS, label, issues)
+        if not valid_choice(entry.get("kind"), GUESS_DEVIATION_KINDS):
+            issues.append(
+                f"{label}.kind must be one of {', '.join(sorted(GUESS_DEVIATION_KINDS))}"
+            )
+        if not nonempty(entry.get("description")):
+            issues.append(f"{label} needs a non-empty description")
+        check_optional_text(entry, GUESS_DEVIATION_OPTIONAL_TEXT_FIELDS, label, issues)
+        for field in ("evidence", "affects"):
+            if field in entry and (
+                not isinstance(entry[field], list)
+                or not all(nonempty(item) for item in entry[field])
+            ):
+                issues.append(f"{label}.{field} must be an array of non-empty strings")
+        if "dataset_ids" in entry:
+            checked_references(
+                entry["dataset_ids"],
+                datasets,
+                f"{label}.dataset_ids",
+                "dataset",
+                issues,
+            )
+        if "related_ids" in entry:
+            siblings = {key: value for key, value in entries.items() if key != entry_id}
+            checked_references(
+                entry["related_ids"],
+                siblings,
+                f"{label}.related_ids",
+                "sibling entry",
+                issues,
+            )
+
+
+def validate_noncompliance(
+    document: dict[str, Any], runs: dict[str, Any], issues: list[str]
+) -> None:
+    entries = keyed(document.get("noncompliance"), "id", "noncompliance", issues)
+    for entry_id, entry in entries.items():
+        label = f"noncompliance {entry_id!r}"
+        check_unknown_fields(entry, NONCOMPLIANCE_FIELDS, label, issues)
+        for field in ("description", "requirement"):
+            if not nonempty(entry.get(field)):
+                issues.append(f"{label} needs a non-empty {field}")
+        check_optional_text(entry, NONCOMPLIANCE_OPTIONAL_TEXT_FIELDS, label, issues)
+        # Empty or absent run_ids is valid: noncompliance can concern the plan
+        # rather than any particular run.
+        if "run_ids" in entry:
+            checked_references(
+                entry["run_ids"], runs, f"{label}.run_ids", "run", issues
+            )
+
+
 def validate_status(
     document: dict[str, Any], produced: int, target_count: int, issues: list[str]
 ) -> tuple[dict[str, Any], Any, Any, Any]:
@@ -1026,6 +1395,7 @@ def validate_status(
 
 def validate_readme(
     root: Path,
+    document: dict[str, Any],
     pipeline: Any,
     numerical_agreement: Any,
     preference: Any,
@@ -1056,6 +1426,39 @@ def validate_readme(
         re.MULTILINE,
     ):
         issues.append("README.md preference level does not match reproduction.json")
+    if not re.search(
+        rf"^\*\*Paper ID:\*\*\s+`{re.escape(str(document.get('paper_id')))}`\s*$",
+        text,
+        re.MULTILINE,
+    ):
+        issues.append("README.md Paper ID line does not match reproduction.json")
+    for heading, key in (
+        ("Guesses and deviations", "guesses_and_deviations"),
+        ("Noncompliance", "noncompliance"),
+    ):
+        match = re.search(
+            rf"^## {heading}[ \t]*\n(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL
+        )
+        if match is None:
+            issues.append(f"README.md needs a '## {heading}' section")
+            continue
+        section = match.group(1)
+        entries = document.get(key)
+        ids = [
+            str(entry.get("id"))
+            for entry in (entries if isinstance(entries, list) else [])
+            if isinstance(entry, dict)
+        ]
+        if not ids and section.strip() != "None.":
+            issues.append(
+                f"README.md '## {heading}' must read 'None.' when {key} is empty"
+            )
+        missing = [entry_id for entry_id in ids if f"`{entry_id}`" not in section]
+        if missing:
+            issues.append(
+                f"README.md '## {heading}' does not list {key} IDs: "
+                + ", ".join(missing)
+            )
 
 
 def validate_status_blocker(
@@ -1142,6 +1545,7 @@ def main() -> int:
         issues.append("reproduction.json needs paper_id")
         paper_id = ""
     validate_assignment(document, issues)
+    agents = validate_agents(document, issues)
     if not isinstance(document.get("paper"), dict):
         issues.append("paper must be an object")
     sources = keyed(document.get("sources"), "source_id", "sources", issues)
@@ -1150,7 +1554,7 @@ def main() -> int:
     datasets = validate_datasets(document, issues)
     artifacts = validate_artifacts(root, document, issues)
     gates, open_gate = validate_gates(document, issues)
-    runs = validate_runs(document, artifacts, gates, issues)
+    runs = validate_runs(document, artifacts, gates, agents, issues)
     produced, target_count, targets = validate_targets(
         document,
         datasets,
@@ -1159,6 +1563,8 @@ def main() -> int:
         gates,
         issues,
     )
+    validate_guesses_and_deviations(document, datasets, issues)
+    validate_noncompliance(document, runs, issues)
     status, pipeline, numerical_agreement, preference = validate_status(
         document, produced, target_count, issues
     )
@@ -1174,7 +1580,7 @@ def main() -> int:
     )
     if open_gate and pipeline == "complete":
         issues.append("a complete pipeline cannot retain an open gate")
-    validate_readme(root, pipeline, numerical_agreement, preference, issues)
+    validate_readme(root, document, pipeline, numerical_agreement, preference, issues)
     if issues:
         print(f"validation failed with {len(issues)} issue(s):", file=sys.stderr)
         for issue in issues:
