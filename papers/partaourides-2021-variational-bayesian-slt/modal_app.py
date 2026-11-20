@@ -6,8 +6,9 @@ Workspace invariant: run only via
 Functions:
     check_env                import + CUDA smoke test
     preflight                tiny 4-mode end-to-end check on the real data
-    train  (mode=...)        full training of one model, writes /outputs/<mode>/
-    evaluate (mode=..., quantize_bits=N)  re-score a saved checkpoint
+    train  (mode=..., out_name=...)  full training of one model, writes /outputs/<out_name or mode>/
+    evaluate (mode=..., quantize_bits=N, run_dir=...)  re-score /outputs/<run_dir or mode>/best.pt
+    drift (run_dir=...)      padding check on /outputs/<run_dir>/best.pt encoder states
 """
 
 from __future__ import annotations
@@ -118,8 +119,8 @@ def preflight() -> dict:
 
 
 @app.function(image=image, gpu="A10G", timeout=24 * 3600, volumes=VOLUMES)
-def train(mode: str, max_epochs: int = 0) -> dict:
-    out_dir = f"/outputs/{mode}"
+def train(mode: str, max_epochs: int = 0, out_name: str = "") -> dict:
+    out_dir = f"/outputs/{out_name or mode}"  # out_name keeps earlier attempts intact
     meta = _run(["train", "--data-dir", DATA_DIR, "--out-dir", out_dir,
                  "--mode", mode, "--max-epochs", str(max_epochs)])
     res_path = Path(out_dir) / "results.json"
@@ -131,14 +132,27 @@ def train(mode: str, max_epochs: int = 0) -> dict:
 
 
 @app.function(image=image, gpu="A10G", timeout=3600, volumes=VOLUMES)
-def evaluate(mode: str, quantize_bits: int = 0) -> dict:
-    out_dir = f"/outputs/{mode}/eval_q{quantize_bits}"
+def evaluate(mode: str, quantize_bits: int = 0, run_dir: str = "") -> dict:
+    run_dir = run_dir or mode
+    out_dir = f"/outputs/{run_dir}/eval_q{quantize_bits}"
     meta = _run(["evaluate", "--data-dir", DATA_DIR,
-                 "--checkpoint", f"/outputs/{mode}/best.pt",
+                 "--checkpoint", f"/outputs/{run_dir}/best.pt",
                  "--out-dir", out_dir, "--quantize-bits", str(quantize_bits)])
     ev_path = Path(out_dir) / "eval.json"
     if ev_path.is_file():
         meta["eval"] = json.loads(ev_path.read_text())
     (Path(out_dir) / "run_meta.json").write_text(json.dumps(meta, indent=2))
+    results.commit()
+    return meta
+
+
+@app.function(image=image, gpu="A10G", timeout=3600, volumes=VOLUMES)
+def drift(run_dir: str) -> dict:
+    code_sha = hashlib.sha256(Path("/app/sbgru_slt.py").read_bytes()).hexdigest()
+    out = f"/outputs/{run_dir}/drift_{code_sha[:12]}.json"
+    meta = _run(["drift", "--data-dir", DATA_DIR, "--checkpoint", f"/outputs/{run_dir}/best.pt",
+                 "--out", out])
+    meta["code_sha256"] = code_sha
+    meta["drift"] = json.loads(Path(out).read_text())
     results.commit()
     return meta
