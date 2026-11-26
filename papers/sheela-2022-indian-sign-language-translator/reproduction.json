@@ -192,9 +192,9 @@
         "reproduction-agent"
       ],
       "command": "papers/sheela-2022-indian-sign-language-translator/data.sh DIR",
-      "exit_code": null,
-      "started_at_utc": "2026-11-26T13:54:31Z",
-      "finished_at_utc": null,
+      "exit_code": 0,
+      "started_at_utc": "2026-11-26T13:54:41Z",
+      "finished_at_utc": "2026-11-26T14:12:59Z",
       "recording": {
         "mode": "contemporaneous",
         "source_record_sha256": null,
@@ -214,7 +214,9 @@
       "compute": {
         "platform": "modal",
         "modal_profile": "repro-sign",
-        "modal_app_ids": [],
+        "modal_app_ids": [
+          "ap-7yacPO87dc6x01tNjH0hCQ"
+        ],
         "gpu_count": 0,
         "shared_cache": {
           "modal_volume": "huggingface-cache",
@@ -226,7 +228,16 @@
         },
         "cpu": 8
       },
-      "artifact_ids": []
+      "artifact_ids": [],
+      "terminal": {
+        "state": "succeeded",
+        "reason_code": "completed",
+        "detail": "829 videos (17,518,867,425 bytes) in 19 sign folders uploaded and hashed. The local copy this run uploads is incomplete against the paper: 57 of the 76 sign folders are empty in the Drive export, and three more hold 23, 3 and 2 videos.",
+        "failure_class": null,
+        "retry_decision": "not_needed",
+        "gate_ids": []
+      },
+      "observed": "MANIFEST.sha256 (829 lines) SHA-256 b2940333d6c9ee7c5ebd7f0e503988aeb62139a9676e90f1d2f10cc71eed25da; every line equals the SHA-256 computed on the local files. check_modal_dataset.sh confirmed isl-jntuh-2022/ and its manifest. A disposable probe (ffprobe on all files): 817 videos are 1920x1080 at 50 fps and 12 at 30 fps, all H.264 with an audio track; durations 0.48 to 7.2 s, median 2.4 s, 426 outside the paper's 2-4 s. Three pairs of files are byte-identical (accident/C0426.MP4 and N0.mp4; accident/P93.mp4 and P94.mp4; nice to meet you/E96.mp4 and 'E96 - Copy.mp4')."
     }
   ],
   "artifacts": [],
