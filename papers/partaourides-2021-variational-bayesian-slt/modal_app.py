@@ -9,6 +9,7 @@ Functions:
     train  (mode=..., out_name=...)  full training of one model, writes /outputs/<out_name or mode>/
     evaluate (mode=..., quantize_bits=N, run_dir=...)  re-score /outputs/<run_dir or mode>/best.pt
     drift (run_dir=...)      padding check on /outputs/<run_dir>/best.pt encoder states
+    weights (run_dir=...)    top-layer weight/noise diagnostics on /outputs/<run_dir>/best.pt
 """
 
 from __future__ import annotations
@@ -154,5 +155,17 @@ def drift(run_dir: str) -> dict:
                  "--out", out])
     meta["code_sha256"] = code_sha
     meta["drift"] = json.loads(Path(out).read_text())
+    results.commit()
+    return meta
+
+
+@app.function(image=image, gpu="A10G", timeout=3600, volumes=VOLUMES)
+def weights(run_dir: str) -> dict:
+    code_sha = hashlib.sha256(Path("/app/sbgru_slt.py").read_bytes()).hexdigest()
+    out = f"/outputs/{run_dir}/weights_{code_sha[:12]}.json"
+    meta = _run(["weights", "--data-dir", DATA_DIR, "--checkpoint", f"/outputs/{run_dir}/best.pt",
+                 "--out", out])
+    meta["code_sha256"] = code_sha
+    meta["weights"] = json.loads(Path(out).read_text())
     results.commit()
     return meta

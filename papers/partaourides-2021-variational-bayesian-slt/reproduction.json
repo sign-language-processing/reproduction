@@ -29,10 +29,21 @@
       "model_id": "claude-opus-5-5",
       "harness": "Claude Code",
       "harness_version": "2.1.329",
-      "scope": "2026-11-20 follow-up to the coordinator's padding issue (found while migrating guesses, #102): implemented the drift diagnostic and the length-aware encoder fix, executed runs drift-plain-prefix, preflight-lenfix, train-plain-lenfix, drift-plain-lenfix, the four train-*-e400 runs and eval-repar-wc-e400 / eval-sb-wc-e400, and updated the targets and report.",
+      "scope": "2026-11-20 follow-up to the coordinator's padding issue (found while migrating guesses, #102): implemented the drift diagnostic and the length-aware encoder fix, executed runs drift-plain-prefix, preflight-lenfix, train-plain-lenfix, drift-plain-lenfix, the four train-*-e400 runs, eval-repar-wc-e400 / eval-sb-wc-e400 and the four weights-*-e400 diagnostics, and updated the targets and report.",
       "evidence": [
         "Session metadata: model ID claude-opus-5-5, Claude Code 2.1.329 (`claude --version`), session of 2026-11-20 on branch partaourides-2021-variational-bayesian-slt.",
         "Commits for this follow-up carry the trailer 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>'."
+      ]
+    },
+    {
+      "agent_id": "report-update-agent",
+      "model": "Claude Opus 5.5",
+      "model_id": "claude-opus-5-5",
+      "harness": "Claude Code",
+      "harness_version": "2.1.332",
+      "scope": "2026-11-30 report maintenance and code inspection only: replaced the weights-*-e400 usage estimates with billed values, recorded kl-per-token-scaling and corrected README wording. Executed no runs.",
+      "evidence": [
+        "Session metadata: model ID claude-opus-5-5, Claude Code 2.1.332 (`claude --version`), session of 2026-11-30 on branch partaourides-2021-variational-bayesian-slt."
       ]
     }
   ],
@@ -481,7 +492,8 @@
         "evidence": [
           "Conditional run train-repar produced dev/test bleu4=3.6821 (paper 16.7); see artifact repar-results.",
           "Conditional run train-repar-e400 (length-aware encoder, 2026-11-20) produced dev bleu4=3.8607 (paper 16.7); see artifact repar-e400-results. Still conditional: the protocol gap is unchanged.",
-          "gate 'sbgru-protocol': variational hyperparameters unspecified by the paper."
+          "gate 'sbgru-protocol': variational hyperparameters unspecified by the paper.",
+          "Diagnostic weights-repar-e400: the Gaussian posterior sigma on W_y stayed at its init 1.0 (drift ~5e-4) while |mu| ~0.022, so sampled-weight noise is ~50x the posterior-mean signal at the tanh pre-activation; this explains the ~3.8 BLEU-4 plateau and is a consequence of the unspecified sigma-init / prior / learning-rate choices."
         ]
       },
       "experiment_id": "gru-repar",
@@ -520,7 +532,8 @@
         "evidence": [
           "Conditional run train-repar produced dev/test rouge=11.6607 (paper 41.1); see artifact repar-results.",
           "Conditional run train-repar-e400 (length-aware encoder, 2026-11-20) produced dev rouge=11.8073 (paper 41.1); see artifact repar-e400-results. Still conditional: the protocol gap is unchanged.",
-          "gate 'sbgru-protocol': variational hyperparameters unspecified by the paper."
+          "gate 'sbgru-protocol': variational hyperparameters unspecified by the paper.",
+          "Diagnostic weights-repar-e400: the Gaussian posterior sigma on W_y stayed at its init 1.0 (drift ~5e-4) while |mu| ~0.022, so sampled-weight noise is ~50x the posterior-mean signal at the tanh pre-activation; this explains the ~3.8 BLEU-4 plateau and is a consequence of the unspecified sigma-init / prior / learning-rate choices."
         ]
       },
       "experiment_id": "gru-repar",
@@ -559,7 +572,8 @@
         "evidence": [
           "Conditional run train-repar produced dev/test bleu4=4.0604 (paper 17.0); see artifact repar-results.",
           "Conditional run train-repar-e400 (length-aware encoder, 2026-11-20) produced test bleu4=4.1253 (paper 17.0); see artifact repar-e400-results. Still conditional: the protocol gap is unchanged.",
-          "gate 'sbgru-protocol': variational hyperparameters unspecified by the paper."
+          "gate 'sbgru-protocol': variational hyperparameters unspecified by the paper.",
+          "Diagnostic weights-repar-e400: the Gaussian posterior sigma on W_y stayed at its init 1.0 (drift ~5e-4) while |mu| ~0.022, so sampled-weight noise is ~50x the posterior-mean signal at the tanh pre-activation; this explains the ~3.8 BLEU-4 plateau and is a consequence of the unspecified sigma-init / prior / learning-rate choices."
         ]
       },
       "experiment_id": "gru-repar",
@@ -598,7 +612,8 @@
         "evidence": [
           "Conditional run train-repar produced dev/test rouge=11.2875 (paper 41.5); see artifact repar-results.",
           "Conditional run train-repar-e400 (length-aware encoder, 2026-11-20) produced test rouge=11.1810 (paper 41.5); see artifact repar-e400-results. Still conditional: the protocol gap is unchanged.",
-          "gate 'sbgru-protocol': variational hyperparameters unspecified by the paper."
+          "gate 'sbgru-protocol': variational hyperparameters unspecified by the paper.",
+          "Diagnostic weights-repar-e400: the Gaussian posterior sigma on W_y stayed at its init 1.0 (drift ~5e-4) while |mu| ~0.022, so sampled-weight noise is ~50x the posterior-mean signal at the tanh pre-activation; this explains the ~3.8 BLEU-4 plateau and is a consequence of the unspecified sigma-init / prior / learning-rate choices."
         ]
       },
       "experiment_id": "gru-repar",
@@ -637,7 +652,8 @@
         "evidence": [
           "Conditional run eval-repar-wc produced dev/test bleu4=3.6821 (paper 16.2); see artifact repar-wc-eval.",
           "Conditional run eval-repar-wc-e400 (2-bit compression of the train-repar-e400 checkpoint, length-aware encoder, 2026-11-20) produced dev bleu4=3.8607 (paper 16.2); see artifact repar-wc-e400-eval. Still conditional: the protocol gap is unchanged.",
-          "gate 'sbgru-protocol': variational hyperparameters unspecified by the paper."
+          "gate 'sbgru-protocol': variational hyperparameters unspecified by the paper.",
+          "Diagnostic weights-repar-e400: the Gaussian posterior sigma on W_y stayed at its init 1.0 (drift ~5e-4) while |mu| ~0.022, so sampled-weight noise is ~50x the posterior-mean signal at the tanh pre-activation; this explains the ~3.8 BLEU-4 plateau and is a consequence of the unspecified sigma-init / prior / learning-rate choices."
         ]
       },
       "experiment_id": "gru-repar",
@@ -676,7 +692,8 @@
         "evidence": [
           "Conditional run eval-repar-wc produced dev/test rouge=11.6607 (paper 40.6); see artifact repar-wc-eval.",
           "Conditional run eval-repar-wc-e400 (2-bit compression of the train-repar-e400 checkpoint, length-aware encoder, 2026-11-20) produced dev rouge=11.8073 (paper 40.6); see artifact repar-wc-e400-eval. Still conditional: the protocol gap is unchanged.",
-          "gate 'sbgru-protocol': variational hyperparameters unspecified by the paper."
+          "gate 'sbgru-protocol': variational hyperparameters unspecified by the paper.",
+          "Diagnostic weights-repar-e400: the Gaussian posterior sigma on W_y stayed at its init 1.0 (drift ~5e-4) while |mu| ~0.022, so sampled-weight noise is ~50x the posterior-mean signal at the tanh pre-activation; this explains the ~3.8 BLEU-4 plateau and is a consequence of the unspecified sigma-init / prior / learning-rate choices."
         ]
       },
       "experiment_id": "gru-repar",
@@ -715,7 +732,8 @@
         "evidence": [
           "Conditional run eval-repar-wc produced dev/test bleu4=4.0604 (paper 16.7); see artifact repar-wc-eval.",
           "Conditional run eval-repar-wc-e400 (2-bit compression of the train-repar-e400 checkpoint, length-aware encoder, 2026-11-20) produced test bleu4=4.1253 (paper 16.7); see artifact repar-wc-e400-eval. Still conditional: the protocol gap is unchanged.",
-          "gate 'sbgru-protocol': variational hyperparameters unspecified by the paper."
+          "gate 'sbgru-protocol': variational hyperparameters unspecified by the paper.",
+          "Diagnostic weights-repar-e400: the Gaussian posterior sigma on W_y stayed at its init 1.0 (drift ~5e-4) while |mu| ~0.022, so sampled-weight noise is ~50x the posterior-mean signal at the tanh pre-activation; this explains the ~3.8 BLEU-4 plateau and is a consequence of the unspecified sigma-init / prior / learning-rate choices."
         ]
       },
       "experiment_id": "gru-repar",
@@ -754,7 +772,8 @@
         "evidence": [
           "Conditional run eval-repar-wc produced dev/test rouge=11.2875 (paper 40.7); see artifact repar-wc-eval.",
           "Conditional run eval-repar-wc-e400 (2-bit compression of the train-repar-e400 checkpoint, length-aware encoder, 2026-11-20) produced test rouge=11.1810 (paper 40.7); see artifact repar-wc-e400-eval. Still conditional: the protocol gap is unchanged.",
-          "gate 'sbgru-protocol': variational hyperparameters unspecified by the paper."
+          "gate 'sbgru-protocol': variational hyperparameters unspecified by the paper.",
+          "Diagnostic weights-repar-e400: the Gaussian posterior sigma on W_y stayed at its init 1.0 (drift ~5e-4) while |mu| ~0.022, so sampled-weight noise is ~50x the posterior-mean signal at the tanh pre-activation; this explains the ~3.8 BLEU-4 plateau and is a consequence of the unspecified sigma-init / prior / learning-rate choices."
         ]
       },
       "experiment_id": "gru-repar",
@@ -949,7 +968,8 @@
         "evidence": [
           "Conditional run train-sb produced dev/test bleu4=3.7617 (paper 17.9); see artifact sb-results.",
           "Conditional run train-sb-e400 (length-aware encoder, 2026-11-20) produced dev bleu4=3.8344 (paper 17.9); see artifact sb-e400-results. Still conditional: the protocol gap is unchanged.",
-          "gate 'sbgru-protocol': variational hyperparameters unspecified by the paper."
+          "gate 'sbgru-protocol': variational hyperparameters unspecified by the paper.",
+          "Diagnostic weights-sb-e400: the Gaussian posterior sigma on W_y stayed at its init 1.0 (drift ~5e-4) while |mu| ~0.022, so sampled-weight noise is ~50x the posterior-mean signal at the tanh pre-activation; this explains the ~3.8 BLEU-4 plateau and is a consequence of the unspecified sigma-init / prior / learning-rate choices."
         ]
       },
       "experiment_id": "sb-gru",
@@ -988,7 +1008,8 @@
         "evidence": [
           "Conditional run train-sb produced dev/test rouge=12.0865 (paper 43.0); see artifact sb-results.",
           "Conditional run train-sb-e400 (length-aware encoder, 2026-11-20) produced dev rouge=12.0572 (paper 43.0); see artifact sb-e400-results. Still conditional: the protocol gap is unchanged.",
-          "gate 'sbgru-protocol': variational hyperparameters unspecified by the paper."
+          "gate 'sbgru-protocol': variational hyperparameters unspecified by the paper.",
+          "Diagnostic weights-sb-e400: the Gaussian posterior sigma on W_y stayed at its init 1.0 (drift ~5e-4) while |mu| ~0.022, so sampled-weight noise is ~50x the posterior-mean signal at the tanh pre-activation; this explains the ~3.8 BLEU-4 plateau and is a consequence of the unspecified sigma-init / prior / learning-rate choices."
         ]
       },
       "experiment_id": "sb-gru",
@@ -1027,7 +1048,8 @@
         "evidence": [
           "Conditional run train-sb produced dev/test bleu4=3.9879 (paper 18.1); see artifact sb-results.",
           "Conditional run train-sb-e400 (length-aware encoder, 2026-11-20) produced test bleu4=4.1198 (paper 18.1); see artifact sb-e400-results. Still conditional: the protocol gap is unchanged.",
-          "gate 'sbgru-protocol': variational hyperparameters unspecified by the paper."
+          "gate 'sbgru-protocol': variational hyperparameters unspecified by the paper.",
+          "Diagnostic weights-sb-e400: the Gaussian posterior sigma on W_y stayed at its init 1.0 (drift ~5e-4) while |mu| ~0.022, so sampled-weight noise is ~50x the posterior-mean signal at the tanh pre-activation; this explains the ~3.8 BLEU-4 plateau and is a consequence of the unspecified sigma-init / prior / learning-rate choices."
         ]
       },
       "experiment_id": "sb-gru",
@@ -1066,7 +1088,8 @@
         "evidence": [
           "Conditional run train-sb produced dev/test rouge=11.4581 (paper 43.5); see artifact sb-results.",
           "Conditional run train-sb-e400 (length-aware encoder, 2026-11-20) produced test rouge=11.5531 (paper 43.5); see artifact sb-e400-results. Still conditional: the protocol gap is unchanged.",
-          "gate 'sbgru-protocol': variational hyperparameters unspecified by the paper."
+          "gate 'sbgru-protocol': variational hyperparameters unspecified by the paper.",
+          "Diagnostic weights-sb-e400: the Gaussian posterior sigma on W_y stayed at its init 1.0 (drift ~5e-4) while |mu| ~0.022, so sampled-weight noise is ~50x the posterior-mean signal at the tanh pre-activation; this explains the ~3.8 BLEU-4 plateau and is a consequence of the unspecified sigma-init / prior / learning-rate choices."
         ]
       },
       "experiment_id": "sb-gru",
@@ -1105,7 +1128,8 @@
         "evidence": [
           "Conditional run eval-sb-wc produced dev/test bleu4=3.7617 (paper 17.7); see artifact sb-wc-eval.",
           "Conditional run eval-sb-wc-e400 (2-bit compression of the train-sb-e400 checkpoint, length-aware encoder, 2026-11-20) produced dev bleu4=3.8344 (paper 17.7); see artifact sb-wc-e400-eval. Still conditional: the protocol gap is unchanged.",
-          "gate 'sbgru-protocol': variational hyperparameters unspecified by the paper."
+          "gate 'sbgru-protocol': variational hyperparameters unspecified by the paper.",
+          "Diagnostic weights-sb-e400: the Gaussian posterior sigma on W_y stayed at its init 1.0 (drift ~5e-4) while |mu| ~0.022, so sampled-weight noise is ~50x the posterior-mean signal at the tanh pre-activation; this explains the ~3.8 BLEU-4 plateau and is a consequence of the unspecified sigma-init / prior / learning-rate choices."
         ]
       },
       "experiment_id": "sb-gru",
@@ -1144,7 +1168,8 @@
         "evidence": [
           "Conditional run eval-sb-wc produced dev/test rouge=12.0865 (paper 43.0); see artifact sb-wc-eval.",
           "Conditional run eval-sb-wc-e400 (2-bit compression of the train-sb-e400 checkpoint, length-aware encoder, 2026-11-20) produced dev rouge=12.0572 (paper 43.0); see artifact sb-wc-e400-eval. Still conditional: the protocol gap is unchanged.",
-          "gate 'sbgru-protocol': variational hyperparameters unspecified by the paper."
+          "gate 'sbgru-protocol': variational hyperparameters unspecified by the paper.",
+          "Diagnostic weights-sb-e400: the Gaussian posterior sigma on W_y stayed at its init 1.0 (drift ~5e-4) while |mu| ~0.022, so sampled-weight noise is ~50x the posterior-mean signal at the tanh pre-activation; this explains the ~3.8 BLEU-4 plateau and is a consequence of the unspecified sigma-init / prior / learning-rate choices."
         ]
       },
       "experiment_id": "sb-gru",
@@ -1183,7 +1208,8 @@
         "evidence": [
           "Conditional run eval-sb-wc produced dev/test bleu4=3.9879 (paper 17.8); see artifact sb-wc-eval.",
           "Conditional run eval-sb-wc-e400 (2-bit compression of the train-sb-e400 checkpoint, length-aware encoder, 2026-11-20) produced test bleu4=4.1198 (paper 17.8); see artifact sb-wc-e400-eval. Still conditional: the protocol gap is unchanged.",
-          "gate 'sbgru-protocol': variational hyperparameters unspecified by the paper."
+          "gate 'sbgru-protocol': variational hyperparameters unspecified by the paper.",
+          "Diagnostic weights-sb-e400: the Gaussian posterior sigma on W_y stayed at its init 1.0 (drift ~5e-4) while |mu| ~0.022, so sampled-weight noise is ~50x the posterior-mean signal at the tanh pre-activation; this explains the ~3.8 BLEU-4 plateau and is a consequence of the unspecified sigma-init / prior / learning-rate choices."
         ]
       },
       "experiment_id": "sb-gru",
@@ -1222,7 +1248,8 @@
         "evidence": [
           "Conditional run eval-sb-wc produced dev/test rouge=11.4581 (paper 42.8); see artifact sb-wc-eval.",
           "Conditional run eval-sb-wc-e400 (2-bit compression of the train-sb-e400 checkpoint, length-aware encoder, 2026-11-20) produced test rouge=11.5531 (paper 42.8); see artifact sb-wc-e400-eval. Still conditional: the protocol gap is unchanged.",
-          "gate 'sbgru-protocol': variational hyperparameters unspecified by the paper."
+          "gate 'sbgru-protocol': variational hyperparameters unspecified by the paper.",
+          "Diagnostic weights-sb-e400: the Gaussian posterior sigma on W_y stayed at its init 1.0 (drift ~5e-4) while |mu| ~0.022, so sampled-weight noise is ~50x the posterior-mean signal at the tanh pre-activation; this explains the ~3.8 BLEU-4 plateau and is a consequence of the unspecified sigma-init / prior / learning-rate choices."
         ]
       },
       "experiment_id": "sb-gru",
@@ -2217,6 +2244,250 @@
       "agent_ids": [
         "length-fix-agent"
       ]
+    },
+    {
+      "run_id": "weights-plain-e400",
+      "command": "python -u /app/sbgru_slt.py weights --data-dir /datasets/rwth-phoenix-2014-t/annotations --checkpoint /outputs/plain-lenfix-e400/best.pt --out /outputs/plain-lenfix-e400/weights_ca6fd350d9e5.json",
+      "exit_code": 0,
+      "started_at_utc": "2026-11-20T16:39:53Z",
+      "finished_at_utc": "2026-11-20T16:40:20Z",
+      "recording": {
+        "mode": "contemporaneous",
+        "source_record_sha256": null,
+        "unknown_fields": []
+      },
+      "attempt": {
+        "group_id": "weights-plain-e400",
+        "number": 1,
+        "max_attempts": 3
+      },
+      "stop_policy": {
+        "declared_at_utc": "2026-11-20T16:39:51Z",
+        "max_wall_time_seconds": 3600,
+        "max_gpu_hours": 1.0,
+        "max_cost_usd": 2.0
+      },
+      "terminal": {
+        "state": "succeeded",
+        "reason_code": "completed",
+        "detail": "Top-encoder-layer diagnostic of the train-plain-e400 checkpoint over 4 shuffled training batches (sbgru_slt.py sha256 ca6fd350d9e5ea292abc411bf5c011a52b20f9884b1073d8b6a5f94a08072035). |W_y| median 0.023; |pre-activation| median 2.64, 62% of tanh units saturated (|pre|>2). Timestamps are the Modal app's created/stopped times.",
+        "failure_class": null,
+        "retry_decision": "not_needed",
+        "gate_ids": []
+      },
+      "compute": {
+        "platform": "modal",
+        "modal_profile": "repro-sign",
+        "gpu_count": 1,
+        "gpu_type": "A10G",
+        "modal_app_ids": [
+          "ap-uqsJYnRjbiOREyQJ1uhYQv"
+        ],
+        "shared_cache": {
+          "modal_volume": "huggingface-cache",
+          "mount_path": "/cache/huggingface",
+          "environment": {
+            "HF_HOME": "/cache/huggingface",
+            "HF_HUB_CACHE": "/cache/huggingface/hub"
+          }
+        },
+        "usage": {
+          "gpu_hours": 0.004674,
+          "gpu_hours_basis": "measured",
+          "cost_usd": 0.00523,
+          "cost_basis": "billed",
+          "source": "modal_repro_sign.sh billing report --start 2026-11-20 --end 2026-11-21 -r h --show-resources --json, read 2026-11-30: all rows with object_id ap-uqsJYnRjbiOREyQJ1uhYQv; GPU-hours = A10G cost / A10G 1.10 USD/h (billing rates, read 2026-11-30)"
+        }
+      },
+      "artifact_ids": [
+        "weights-plain-e400"
+      ],
+      "agent_ids": [
+        "length-fix-agent"
+      ]
+    },
+    {
+      "run_id": "weights-repar-e400",
+      "command": "python -u /app/sbgru_slt.py weights --data-dir /datasets/rwth-phoenix-2014-t/annotations --checkpoint /outputs/repar-lenfix-e400/best.pt --out /outputs/repar-lenfix-e400/weights_ca6fd350d9e5.json",
+      "exit_code": 0,
+      "started_at_utc": "2026-11-20T16:39:53Z",
+      "finished_at_utc": "2026-11-20T16:40:18Z",
+      "recording": {
+        "mode": "contemporaneous",
+        "source_record_sha256": null,
+        "unknown_fields": []
+      },
+      "attempt": {
+        "group_id": "weights-repar-e400",
+        "number": 1,
+        "max_attempts": 3
+      },
+      "stop_policy": {
+        "declared_at_utc": "2026-11-20T16:39:51Z",
+        "max_wall_time_seconds": 3600,
+        "max_gpu_hours": 1.0,
+        "max_cost_usd": 2.0
+      },
+      "terminal": {
+        "state": "succeeded",
+        "reason_code": "completed",
+        "detail": "Top-encoder-layer diagnostic of the train-repar-e400 checkpoint over 4 shuffled training batches (sbgru_slt.py sha256 ca6fd350d9e5ea292abc411bf5c011a52b20f9884b1073d8b6a5f94a08072035). sigma = 1.000 (p05-p95 0.9993-1.0007), |rho - rho_init| median 5e-4: sigma has not moved from its init; |mu| median 0.022, so |mu|/sigma ~0.02. Posterior-mean |pre-activation| median 0.058 (0% saturated), ~45x smaller than plain/bp; sampled-noise std at the pre-activation median 3.5, i.e. noise/|signal| median 56; under sampled weights 54% of units saturate at random. Timestamps are the Modal app's created/stopped times.",
+        "failure_class": null,
+        "retry_decision": "not_needed",
+        "gate_ids": []
+      },
+      "compute": {
+        "platform": "modal",
+        "modal_profile": "repro-sign",
+        "gpu_count": 1,
+        "gpu_type": "A10G",
+        "modal_app_ids": [
+          "ap-dqhjpSgLVx5Oa7Z2EIOfX5"
+        ],
+        "shared_cache": {
+          "modal_volume": "huggingface-cache",
+          "mount_path": "/cache/huggingface",
+          "environment": {
+            "HF_HOME": "/cache/huggingface",
+            "HF_HUB_CACHE": "/cache/huggingface/hub"
+          }
+        },
+        "usage": {
+          "gpu_hours": 0.004525,
+          "gpu_hours_basis": "measured",
+          "cost_usd": 0.005073,
+          "cost_basis": "billed",
+          "source": "modal_repro_sign.sh billing report --start 2026-11-20 --end 2026-11-21 -r h --show-resources --json, read 2026-11-30: all rows with object_id ap-dqhjpSgLVx5Oa7Z2EIOfX5; GPU-hours = A10G cost / A10G 1.10 USD/h (billing rates, read 2026-11-30)"
+        }
+      },
+      "artifact_ids": [
+        "weights-repar-e400"
+      ],
+      "agent_ids": [
+        "length-fix-agent"
+      ]
+    },
+    {
+      "run_id": "weights-bp-e400",
+      "command": "python -u /app/sbgru_slt.py weights --data-dir /datasets/rwth-phoenix-2014-t/annotations --checkpoint /outputs/bp-lenfix-e400/best.pt --out /outputs/bp-lenfix-e400/weights_ca6fd350d9e5.json",
+      "exit_code": 0,
+      "started_at_utc": "2026-11-20T16:39:53Z",
+      "finished_at_utc": "2026-11-20T16:40:20Z",
+      "recording": {
+        "mode": "contemporaneous",
+        "source_record_sha256": null,
+        "unknown_fields": []
+      },
+      "attempt": {
+        "group_id": "weights-bp-e400",
+        "number": 1,
+        "max_attempts": 3
+      },
+      "stop_policy": {
+        "declared_at_utc": "2026-11-20T16:39:51Z",
+        "max_wall_time_seconds": 3600,
+        "max_gpu_hours": 1.0,
+        "max_cost_usd": 2.0
+      },
+      "terminal": {
+        "state": "succeeded",
+        "reason_code": "completed",
+        "detail": "Top-encoder-layer diagnostic of the train-bp-e400 checkpoint over 4 shuffled training batches (sbgru_slt.py sha256 ca6fd350d9e5ea292abc411bf5c011a52b20f9884b1073d8b6a5f94a08072035). |W_y| median 0.023; q_keep 0.878 everywhere (all weights kept at cutoff 0.5); |pre-activation| median 3.13, 68% saturated. Timestamps are the Modal app's created/stopped times.",
+        "failure_class": null,
+        "retry_decision": "not_needed",
+        "gate_ids": []
+      },
+      "compute": {
+        "platform": "modal",
+        "modal_profile": "repro-sign",
+        "gpu_count": 1,
+        "gpu_type": "A10G",
+        "modal_app_ids": [
+          "ap-kNDyCxw2UlLsgN7YMtxMFe"
+        ],
+        "shared_cache": {
+          "modal_volume": "huggingface-cache",
+          "mount_path": "/cache/huggingface",
+          "environment": {
+            "HF_HOME": "/cache/huggingface",
+            "HF_HUB_CACHE": "/cache/huggingface/hub"
+          }
+        },
+        "usage": {
+          "gpu_hours": 0.004768,
+          "gpu_hours_basis": "measured",
+          "cost_usd": 0.005332,
+          "cost_basis": "billed",
+          "source": "modal_repro_sign.sh billing report --start 2026-11-20 --end 2026-11-21 -r h --show-resources --json, read 2026-11-30: all rows with object_id ap-kNDyCxw2UlLsgN7YMtxMFe; GPU-hours = A10G cost / A10G 1.10 USD/h (billing rates, read 2026-11-30)"
+        }
+      },
+      "artifact_ids": [
+        "weights-bp-e400"
+      ],
+      "agent_ids": [
+        "length-fix-agent"
+      ]
+    },
+    {
+      "run_id": "weights-sb-e400",
+      "command": "python -u /app/sbgru_slt.py weights --data-dir /datasets/rwth-phoenix-2014-t/annotations --checkpoint /outputs/sb-lenfix-e400/best.pt --out /outputs/sb-lenfix-e400/weights_ca6fd350d9e5.json",
+      "exit_code": 0,
+      "started_at_utc": "2026-11-20T16:39:53Z",
+      "finished_at_utc": "2026-11-20T16:40:19Z",
+      "recording": {
+        "mode": "contemporaneous",
+        "source_record_sha256": null,
+        "unknown_fields": []
+      },
+      "attempt": {
+        "group_id": "weights-sb-e400",
+        "number": 1,
+        "max_attempts": 3
+      },
+      "stop_policy": {
+        "declared_at_utc": "2026-11-20T16:39:51Z",
+        "max_wall_time_seconds": 3600,
+        "max_gpu_hours": 1.0,
+        "max_cost_usd": 2.0
+      },
+      "terminal": {
+        "state": "succeeded",
+        "reason_code": "completed",
+        "detail": "Top-encoder-layer diagnostic of the train-sb-e400 checkpoint over 4 shuffled training batches (sbgru_slt.py sha256 ca6fd350d9e5ea292abc411bf5c011a52b20f9884b1073d8b6a5f94a08072035). sigma = 1.000 (p05-p95 0.9992-1.0008), |rho - rho_init| median 5e-4; |mu| median 0.022; q_keep 0.898 everywhere. Posterior-mean |pre-activation| median 0.069 (0% saturated); noise std median 3.7, noise/|signal| median 48; 55% of units saturate at random under sampled weights. Timestamps are the Modal app's created/stopped times.",
+        "failure_class": null,
+        "retry_decision": "not_needed",
+        "gate_ids": []
+      },
+      "compute": {
+        "platform": "modal",
+        "modal_profile": "repro-sign",
+        "gpu_count": 1,
+        "gpu_type": "A10G",
+        "modal_app_ids": [
+          "ap-EICmZJUkeJrg7mPow4eCHV"
+        ],
+        "shared_cache": {
+          "modal_volume": "huggingface-cache",
+          "mount_path": "/cache/huggingface",
+          "environment": {
+            "HF_HOME": "/cache/huggingface",
+            "HF_HUB_CACHE": "/cache/huggingface/hub"
+          }
+        },
+        "usage": {
+          "gpu_hours": 0.00434,
+          "gpu_hours_basis": "measured",
+          "cost_usd": 0.004861,
+          "cost_basis": "billed",
+          "source": "modal_repro_sign.sh billing report --start 2026-11-20 --end 2026-11-21 -r h --show-resources --json, read 2026-11-30: all rows with object_id ap-EICmZJUkeJrg7mPow4eCHV; GPU-hours = A10G cost / A10G 1.10 USD/h (billing rates, read 2026-11-30)"
+        }
+      },
+      "artifact_ids": [
+        "weights-sb-e400"
+      ],
+      "agent_ids": [
+        "length-fix-agent"
+      ]
     }
   ],
   "artifacts": [
@@ -2339,6 +2610,30 @@
       "kind": "metrics_json",
       "uri": "modal://partaourides-2021-results/sb-lenfix-e400/eval_q2/eval.json",
       "sha256": "c4659ae4f45da517301b1d3c0e7f337ce4a333e56ee44ff3ee271be7d9de9d59"
+    },
+    {
+      "artifact_id": "weights-plain-e400",
+      "kind": "metrics_json",
+      "uri": "modal://partaourides-2021-results/plain-lenfix-e400/weights_ca6fd350d9e5.json",
+      "sha256": "2b3f03be954372b01d3494bb4d36fdd057bbf9081e807875fc8235e5073b5623"
+    },
+    {
+      "artifact_id": "weights-repar-e400",
+      "kind": "metrics_json",
+      "uri": "modal://partaourides-2021-results/repar-lenfix-e400/weights_ca6fd350d9e5.json",
+      "sha256": "2f430535853fcadb43cf54b8f3c045ae00ee896b34452499efdf369a1f355ed2"
+    },
+    {
+      "artifact_id": "weights-bp-e400",
+      "kind": "metrics_json",
+      "uri": "modal://partaourides-2021-results/bp-lenfix-e400/weights_ca6fd350d9e5.json",
+      "sha256": "a03687fb8294ccb89da1e6ecace7cc6d520aa98afbff368b02cd83c4283d4c21"
+    },
+    {
+      "artifact_id": "weights-sb-e400",
+      "kind": "metrics_json",
+      "uri": "modal://partaourides-2021-results/sb-lenfix-e400/weights_ca6fd350d9e5.json",
+      "sha256": "ff2a1a465a45b52dc6962fa7e543eb1d5a7760c6533d48bcd46aa92f1e72f783"
     }
   ],
   "gates": [
@@ -2532,6 +2827,15 @@
       "paper_says": "Not stated",
       "used": "linear 0→1 over 2000 steps",
       "effect": "Did not prevent KL domination"
+    },
+    {
+      "id": "kl-per-token-scaling",
+      "kind": "paper_deviation",
+      "description": "Relative scale of the KL terms and the translation loss.",
+      "paper_says": "ELBO = NLL − KL terms (Eqs. 13–15); no separate KL weight stated",
+      "used": "NLL averaged over non-pad target tokens (`CrossEntropyLoss` mean) + KL / N with N = number of training sentences",
+      "effect": "Relative to the per-token ELBO (KL / total target tokens) the KL is over-weighted by the mean target tokens per sentence. Affects the conditional `repar`/`bp`/`sb` runs; effect on scores not measured. `plain` has no KL term and is unaffected",
+      "status": "found by code inspection 2026-11-30, after all retained runs; recorded, not changed"
     },
     {
       "id": "kumaraswamy-init",

@@ -17,6 +17,7 @@ Subcommands:
     train      train one model, checkpoint best dev BLEU-4, write results JSON
     evaluate   score an existing checkpoint on dev+test (optionally --quantize-bits)
     drift      padded-batch vs single-sentence encoder final states for a checkpoint
+    weights    top-encoder-layer weight/noise diagnostics for a checkpoint
 """
 
 from __future__ import annotations
@@ -653,6 +654,84 @@ def drift(args):
     return out
 
 
+def _stats(t):
+    t = t.detach().flatten().float()
+    qs = torch.quantile(t, torch.tensor([0.05, 0.5, 0.95], device=t.device)).tolist()
+    return {"mean": t.mean().item(), "std": t.std().item(), "p05": qs[0], "p50": qs[1], "p95": qs[2]}
+
+
+@torch.no_grad()
+def weights(args):
+    """Top-encoder-layer diagnostics for a checkpoint: candidate-weight scale, posterior
+    sigma and its drift from init, and on real training batches the size of the sampled
+    weight noise vs the posterior-mean signal at the tanh pre-activation (Eq. 7)."""
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    _, model, sv, tv = _load(args.checkpoint, device)
+    model.eval()
+    layer, mode = model.enc_top, model.enc_top.mode
+    tau = float(GUESSES["gumbel_tau_end"])
+    out = {"checkpoint": args.checkpoint, "mode": mode}
+    mu = layer.W_y_mu if mode in {"repar", "sb"} else layer.W_y
+    out["abs_mu"] = _stats(mu.abs())
+    noise_scale = None
+    if mode in {"repar", "sb"}:
+        sigma = _softplus(layer.W_y_rho)
+        rho0 = math.log(math.expm1(float(GUESSES["wy_sigma_init"])))
+        out["sigma"] = _stats(sigma)
+        out["sigma_init"] = float(GUESSES["wy_sigma_init"])
+        out["abs_rho_drift_from_init"] = _stats((layer.W_y_rho - rho0).abs())
+        out["abs_mu_over_sigma"] = _stats(mu.abs() / sigma)
+        noise_scale = sigma
+    if mode in {"bp", "sb"}:
+        keep = torch.sigmoid(layer.z_logits)
+        out["q_keep"] = _stats(keep)
+        out["frac_kept_at_cutoff"] = (keep >= float(GUESSES["cutoff_tau"])).float().mean().item()
+        if noise_scale is not None:
+            noise_scale = noise_scale * keep  # noise passes through the (soft) utility mask
+    W_eval = layer.effective_W(tau, train=False)
+
+    random.seed(int(GUESSES["seed"]))
+    pairs = load_corpus(Path(args.data_dir) / "PHOENIX-2014-T.train.corpus.csv")
+    sig, noi, sat_mean, sat_sampled = [], [], [], []
+    for bi, batch in enumerate(make_batches(pairs, sv, tv, int(GUESSES["batch_size"]), True, device)):
+        if bi >= args.batches:
+            break
+        # inputs to the top layer, exactly as Seq2Seq.encode builds them (eval: no dropout)
+        x = model.src_emb(batch.src)
+        packed = nn.utils.rnn.pack_padded_sequence(x, batch.src_len.cpu(), batch_first=True,
+                                                   enforce_sorted=False)
+        low, _ = model.enc_lower(packed)
+        low, _ = nn.utils.rnn.pad_packed_sequence(low, batch_first=True,
+                                                  total_length=batch.src.size(1))
+        seq, _ = layer(low, batch.src_len, tau, train=False)
+        h_prev = torch.cat([seq.new_zeros(seq[:, :1].shape), seq[:, :-1]], dim=1)
+        valid = torch.arange(seq.size(1), device=device)[None, :] < batch.src_len[:, None]
+        cat = torch.cat([h_prev, low], dim=-1)[valid]           # (N, H+in) real steps only
+        r = torch.sigmoid(layer.W_r(cat))
+        c = torch.cat([r * cat[:, :layer.hid_dim], cat[:, layer.hid_dim:]], dim=-1)
+        pre = c @ W_eval + layer.b_y
+        sig.append(pre.abs().flatten())
+        sat_mean.append((pre.abs() > 2).float().flatten())
+        if noise_scale is not None:
+            n_std = ((c ** 2) @ (noise_scale ** 2)).sqrt()      # std of c @ (noise * eps)
+            noi.append(n_std.flatten())
+            sampled = pre + n_std * torch.randn_like(n_std)
+            sat_sampled.append((sampled.abs() > 2).float().flatten())
+    out["batches"] = args.batches
+    out["preact_abs_signal"] = _stats(torch.cat(sig))
+    out["frac_tanh_saturated_mean_weights"] = torch.cat(sat_mean).mean().item()
+    if noi:
+        n, sg = torch.cat(noi), torch.cat(sig)
+        out["preact_noise_std"] = _stats(n)
+        out["preact_noise_over_abs_signal"] = _stats(n / sg.clamp_min(1e-6))
+        out["frac_tanh_saturated_sampled_weights"] = torch.cat(sat_sampled).mean().item()
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(json.dumps(out, indent=2))
+    print("WEIGHTS " + json.dumps(out), flush=True)
+    return out
+
+
 def preflight(args):
     """Tiny CPU smoke test: real data + real loss + checkpoint + real eval + metric."""
     args.limit = 64
@@ -700,6 +779,13 @@ def main():
     p.add_argument("--batches", type=int, default=10)
     p.add_argument("--out", default="")
     p.set_defaults(func=drift)
+
+    p = sub.add_parser("weights")
+    p.add_argument("--data-dir", required=True)
+    p.add_argument("--checkpoint", required=True)
+    p.add_argument("--batches", type=int, default=4)
+    p.add_argument("--out", default="")
+    p.set_defaults(func=weights)
 
     p = sub.add_parser("preflight")
     p.add_argument("--data-dir", required=True)

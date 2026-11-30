@@ -52,7 +52,8 @@ LNCS 12536, pp. 251–262. Springer (2021). arXiv:2102.06143v1 [stat.ML] 11 Feb 
 | Agent ID | Model and version | Agent application | Contribution | Attribution evidence / unknowns |
 | --- | --- | --- | --- | --- |
 | `report-maintenance-agent` | Claude Sonnet 5 | unknown | Attempt closure and report maintenance: the 2026-09-30 commits that resolved the author-contact gate and corrected its send date. | `Co-Authored-By: Claude Sonnet 5` trailer on commits [`e000aed`](https://github.com/sign-language-processing/reproduction/commit/e000aed) and [`e8f513e`](https://github.com/sign-language-processing/reproduction/commit/e8f513e). The trailer names no agent application, so the harness is unknown. |
-| `length-fix-agent` | Claude Opus 5.5 (`claude-opus-5-5`) | Claude Code 2.1.329 | 2026-11-20 padding follow-up: drift diagnostic, length-aware encoder fix, runs `drift-plain-prefix`, `preflight-lenfix`, `train-plain-lenfix`, `drift-plain-lenfix`, the four `train-*-e400` runs and the two `eval-*-wc-e400` runs, and the report update. | Session metadata (model ID, `claude --version`); commit trailer `Co-Authored-By: Claude Opus 5.5`. |
+| `length-fix-agent` | Claude Opus 5.5 (`claude-opus-5-5`) | Claude Code 2.1.329 | 2026-11-20 padding follow-up: drift diagnostic, length-aware encoder fix, runs `drift-plain-prefix`, `preflight-lenfix`, `train-plain-lenfix`, `drift-plain-lenfix`, the four `train-*-e400` runs, the two `eval-*-wc-e400` runs, the four `weights-*-e400` diagnostics, and the report update. | Session metadata (model ID, `claude --version`); commit trailer `Co-Authored-By: Claude Opus 5.5`. |
+| `report-update-agent` | Claude Opus 5.5 (`claude-opus-5-5`) | Claude Code 2.1.332 | 2026-11-30 report maintenance and code inspection only: billed usage for `weights-*-e400`, `kl-per-token-scaling`, wording corrections. Executed no runs. | Session metadata (model ID, `claude --version`). |
 | `original-reproduction-agent` | unknown | unknown | Implementation of the SB-GRU reimplementation and execution of all six retained runs. | Audited 2026-11-06: the introducing commit [`d492605`](https://github.com/sign-language-processing/reproduction/commit/d492605) and the run commits `b0dcb8f` / `7acaab7` carry no attribution trailer, and [PR #47](https://github.com/sign-language-processing/reproduction/pull/47) does not identify the executor in its body, commits, comments or reviews. |
 
 Mirrors `reproduction.json.agents`. No model or application has been inferred from a human
@@ -155,6 +156,17 @@ reproduce [10]'s reported ~16 BLEU-4 either, though after the padding fix it is 
   `bp` now learns despite KL/N ≈ 3050 and ran to the 400 cap, at dev BLEU-4 15.76 (paper
   18.4). The two variants that still fail share the Gaussian weight posterior on W_y;
   `bp` does not use it.
+- *Why `repar` / `sb` plateau (`weights-*-e400` diagnostics):* the posterior σ on W_y is
+  still at its initial 1.0 (p05–p95 0.999–1.001; median |ρ − ρ_init| ≈ 5e-4), while |μ| ≈ 0.022. At the
+  tanh pre-activation of Eq. 7, the sampled-weight noise therefore has std ≈ 3.5 against a
+  posterior-mean signal of ≈ 0.06–0.07: noise ≈ 50× signal, with ~55% of units saturating
+  at random in every training step. At inference (posterior mean) the layer's
+  pre-activation is ~45× smaller than in `plain` / `bp` (median 2.6 / 3.1, 62–68%
+  saturated), so the top encoder state carries little source information either way.
+  σ has little room to shrink: Adam at lr 1e-5 moves ρ by ~1e-5 per step, so ~0.05 over the
+  ~5k steps to the best checkpoints, and the N(0,1) prior's KL pulls σ back to 1. The earlier alternative, σ-init ≈ 0.007, made the KL ≈ 140k. Both
+  failure modes follow from choices the paper leaves unstated (σ init, prior scale, KL
+  scaling; see `kl-per-token-scaling`); these runs measure the mechanism and tune nothing.
 - *Superseded Baseline / `plain` (September, padding-unaware encoder):* dev BLEU-4 rose from ~0 to ~4.3 by epoch 70 then stayed flat
   (4.0–4.7) through epoch 134; ROUGE ~19. Decoded output is fluent weather-domain German
   only loosely tied to the gloss (e.g. gloss `MITTWOCH REGEN KOENNEN NORDWEST … WIND` →
@@ -196,6 +208,7 @@ for m in plain repar bp sb; do                                       # --max-epo
 done
 $S run $APP::evaluate --mode repar --quantize-bits 2 --run-dir repar-lenfix-e400
 $S run $APP::evaluate --mode sb    --quantize-bits 2 --run-dir sb-lenfix-e400
+for m in plain repar bp sb; do $S run $APP::weights --run-dir "$m-lenfix-e400"; done   # top-layer weight/noise diagnostic
 
 $S run --detach $APP::evaluate --mode repar --quantize-bits 2   # -> /outputs/repar/eval_q2/eval.json
 $S run --detach $APP::evaluate --mode sb    --quantize-bits 2
@@ -234,7 +247,7 @@ No upstream code is patched — there is no upstream code; the reimplementation 
 ## Execution evidence
 
 Modal profile `repro-sign`, app `partaourides-2021-variational-bayesian-slt`, results
-Volume `partaourides-2021-results`. All sixteen runs exited 0.
+Volume `partaourides-2021-results`. All twenty runs exited 0.
 
 | Run | App ID | function-call | Start → End (UTC) | GPU | Terminal |
 | --- | --- | --- | --- | --- | --- |
@@ -254,17 +267,23 @@ Volume `partaourides-2021-results`. All sixteen runs exited 0.
 | train-sb-e400 | `ap-yb5acS4T1ebGmbjKkzlRVy` | `fc-01M7WS8HSFKD163JXWJ0Z3V8XG` | 2026-11-20 15:31:00 → 15:48:40 | A10G | succeeded / completed (early stop at 138, best 98) |
 | eval-repar-wc-e400 | `ap-l5wniiMuvwWhaeDolCuRoG` | `fc-01M7WWG961SNGJ4SXHF9XRZ72Z` | 2026-11-20 16:26:53 → 16:27:08 | A10G | succeeded / completed (2-bit quant) |
 | eval-sb-wc-e400 | `ap-tCMgkxmXyXW928Q6F6G4IS` | `fc-01M7WWG98KR62RR9E251Y9H01W` | 2026-11-20 16:26:55 → 16:27:09 | A10G | succeeded / completed (2-bit quant) |
+| weights-plain-e400 | `ap-uqsJYnRjbiOREyQJ1uhYQv` | not recorded | 2026-11-20 16:39:53 → 16:40:20 | A10G | succeeded / completed (top-layer diagnostic) |
+| weights-repar-e400 | `ap-dqhjpSgLVx5Oa7Z2EIOfX5` | not recorded | 2026-11-20 16:39:53 → 16:40:18 | A10G | succeeded / completed (σ stuck at 1.0; noise ≈ 56× signal) |
+| weights-bp-e400 | `ap-kNDyCxw2UlLsgN7YMtxMFe` | not recorded | 2026-11-20 16:39:53 → 16:40:20 | A10G | succeeded / completed (top-layer diagnostic) |
+| weights-sb-e400 | `ap-EICmZJUkeJrg7mPow4eCHV` | not recorded | 2026-11-20 16:39:53 → 16:40:19 | A10G | succeeded / completed (σ stuck at 1.0; noise ≈ 48× signal) |
 
 The September runs are dated 2026-09-08. Billed usage of the 2026-11-20 runs: 0.0069,
 0.0114, 0.5316 and 0.0087 USD (0.006 / 0.010 / 0.458 / 0.008 A10G GPU-hours) for the padding
 follow-up, then 0.90 / 0.28 / 1.00 / 0.35 USD for `train-{plain,repar,bp,sb}-e400` and
-0.007 USD each for the two `-e400` compression evals. Total for 2026-11-20: 3.10 USD.
+0.007 USD each for the two `-e400` compression evals. The four
+`weights-*-e400` diagnostics were billed 0.005 USD each (read 2026-11-30). Total billed for
+2026-11-20: 3.13 USD.
 
 Ceilings declared before launch: 24 h wall / 12 GPU-h / 15 CHF per training group, 3
 attempts; none approached (longest run 18 min, ~0.3 GPU-h). Raw metrics: artifacts
 `plain-results`, `repar-results`, `bp-results`, `sb-results`, `repar-wc-eval`, `sb-wc-eval`,
 and from 2026-11-20 `drift-plain-prefix`, `plain-lenfix-results`, `plain-lenfix-checkpoint`,
-`drift-plain-lenfix`, `{plain,repar,bp,sb}-e400-results` / `-checkpoint`, `{repar,sb}-wc-e400-eval` (`modal://partaourides-2021-results/...`, SHA-256 in `reproduction.json`).
+`drift-plain-lenfix`, `{plain,repar,bp,sb}-e400-results` / `-checkpoint`, `{repar,sb}-wc-e400-eval`, `weights-{plain,repar,bp,sb}-e400` (`modal://partaourides-2021-results/...`, SHA-256 in `reproduction.json`).
 
 ## Guesses and deviations
 
@@ -287,6 +306,7 @@ and from 2026-11-20 `drift-plain-prefix`, `plain-lenfix-results`, `plain-lenfix-
 | `gumbel-lambda-schedule` | `guess` | Gumbel-Softmax λ schedule. | "we anneal the values of the hyperparameter λ similar to [19]" (§3.2) | 1.0 → 0.5 linear over 20k steps |  | Relaxation tightness |  |  |  |  |  |  |
 | `mc-samples` | `guess` | MC samples in the ELBO. | "All the posterior expectations in the ELBO are computed by drawing MC samples" (§3.2); no sample count | 1 |  | Gradient variance |  |  |  |  |  |  |
 | `kl-warmup` | `guess` | KL warm-up. | Not stated | linear 0→1 over 2000 steps |  | Did not prevent KL domination |  |  |  |  |  |  |
+| `kl-per-token-scaling` | `paper_deviation` | Relative scale of the KL terms and the translation loss. | ELBO = NLL − KL terms (Eqs. 13–15); no separate KL weight stated | NLL averaged over non-pad target tokens (`CrossEntropyLoss` mean) + KL / N with N = number of training sentences |  | Relative to the per-token ELBO (KL / total target tokens) the KL is over-weighted by the mean target tokens per sentence. Affects the conditional `repar`/`bp`/`sb` runs; effect on scores not measured. `plain` has no KL term and is unaffected |  | found by code inspection 2026-11-30, after all retained runs; recorded, not changed |  |  |  |  |
 | `kumaraswamy-init` | `guess` | Kumaraswamy a,b initialisation. | Not stated | a=10, b=1 (sticks near 1 at init) |  | Changed from a=b=1 after preflight underflow of π_k |  |  |  |  |  |  |
 | `gaussian-sigma-init` | `guess` | Gaussian σ initialisation. | Not stated | σ≈1 (`wy_sigma_init=1.0`) |  | **Fix** — the initial −5 rho gave KL_w≈140k and crushed `repar`; corrected to the Bayes-by-Backprop convention |  |  |  |  |  |  |
 | `kl-z-estimator` | `paper_deviation` | KL(q(z)‖p(z)) estimator. | MC (Eq. 14) | analytic Bernoulli KL |  | Deviation for numerical stability; same quantity in expectation |  |  |  |  |  |  |
@@ -336,6 +356,17 @@ and from 2026-11-20 `drift-plain-prefix`, `plain-lenfix-results`, `plain-lenfix-
    3.83 / 4.12 (early-stopped, unchanged from September). 2-bit compression again moved
    `repar` / `sb` by <0.01. Not done: a cap beyond 400, a seed sweep for Baseline variance,
    or diagnosing the `repar` / `sb` plateau (Gaussian posterior on W_y).
+8. **Checkpoint diagnostic for the `repar` / `sb` plateau (2026-11-20).** Hypothesis: the
+   sampled noise on W_y swamps the signal and σ cannot shrink. New `weights` subcommand,
+   run on all four `-e400` checkpoints: σ = 1.000 everywhere (drift ≈ 5e-4); noise ≈ 50×
+   the posterior-mean signal at the pre-activation; `plain` / `bp` show no such noise and
+   ~45× larger signals. Hypothesis supported. Measurement only, nothing retrained. Not done:
+   the follow-up experiments (smaller σ init with KL warm-up, a separate ρ learning rate).
+   They would be new guesses on conditional rows.
+9. **KL-scaling check (2026-11-30, code inspection only).** The loss adds a per-token mean
+   NLL to KL / N with N = training sentences, so the KL is over-weighted by the mean target
+   tokens per sentence (`kl-per-token-scaling`). Recorded, not changed: correcting it changes
+   the objective of the conditional rows and would need new runs. Not re-run.
 
 ## Candidate flags, ethics, and human evaluation
 
