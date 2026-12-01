@@ -166,3 +166,9 @@ Syntax, shell parsing, patch application and repository metadata checks passed. 
 ```bash
 python3 .agents/skills/reproduce-paper/scripts/validate_reproduction.py papers/pu-2024-siformer
 ```
+
+## Author and team contact
+
+**Decision:** `not_needed_artifacts_sufficient`. The released code and artifacts answered the protocol questions. No author contact was made.
+
+No contacts were made.

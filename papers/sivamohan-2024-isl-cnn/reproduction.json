@@ -305,8 +305,7 @@
         }
       ],
       "required_action": "Human decision on target identity (raised with the team in #repro-sign-team-r).",
-      "resolution": "Resolved by team decision in #repro-sign-team-r: do not implement or run experiments, and record the paper as not reproduced because of the irreconcilable target numbers. No alternative was selected. Recorded on 2026-09-29.",
-      "author_contact": "None. No independent attempt was made, so author contact was not initiated under the reporting-integrity policy."
+      "resolution": "Resolved by team decision in #repro-sign-team-r: do not implement or run experiments, and record the paper as not reproduced because of the irreconcilable target numbers. No alternative was selected. Recorded on 2026-09-29."
     }
   ],
   "guesses_and_deviations": [
@@ -320,5 +319,34 @@
       "effect": "Establishes the inconsistency; no result depends on it"
     }
   ],
-  "noncompliance": []
+  "noncompliance": [],
+  "author_contact_decision": {
+    "reason_code": "pending_human",
+    "detail": "The published accuracy and its confusion matrix contradict each other, and only the authors can say which is correct. The team stopped without experiments; that documented stop counts as the independent attempt. The question has not been sent.",
+    "questions": [
+      {
+        "text": "Fig. 7's confusion matrix, the 97.85% accuracy said to be computed from it, and the 94.10% training and 99.25% validation accuracies do not match. Which is the correct test result, and on which data was each computed?",
+        "related_ids": [
+          "target-fig7-vs-97-85",
+          "fig7-accuracy"
+        ]
+      }
+    ]
+  },
+  "contacts": [
+    {
+      "id": "dataset-access-correspondence",
+      "kind": "team_s_data_access",
+      "party": "The paper's authors",
+      "sent_at": null,
+      "sent_by_role": "Team S member",
+      "purpose": "Request access to the dataset. The sending and reply dates and the messages are not recorded here; the queue's dataset record says the authors replied (contacted_got_reply).",
+      "related_ids": [],
+      "results_disclosed": false,
+      "response": "The authors replied; see the queue's dataset record.",
+      "response_at": null,
+      "no_reply_as_of": null,
+      "changed": "Nothing in this attempt, which ran no experiment."
+    }
+  ]
 }

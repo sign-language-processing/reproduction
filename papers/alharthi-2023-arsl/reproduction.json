@@ -20419,7 +20419,6 @@
       "used": "Report epoch one and the final epoch, without best-score selection. Float32 with TensorFlow's default TF32 enabled."
     }
   ],
-  "contacts": [],
   "execution_note": "All 16 models completed, including eight verified checkpoint continuations. No GPU training remains active. Target coverage is partial: 28 accuracy values assessed, 4 VGG accuracy values excluded after review, 96 other metrics retained as conditional observations because their definitions remain unresolved.",
   "authorization": {
     "date": "2026-11-04",
@@ -20993,5 +20992,55 @@
       ],
       "effect": "None on results: the probe downloads nothing from Hugging Face."
     }
-  ]
+  ],
+  "author_contact_decision": {
+    "reason_code": "pending_human",
+    "detail": "The official repository is empty, and the split, training settings and metric definitions are unpublished. The questions have not been sent.",
+    "questions": [
+      {
+        "text": "Can the code for the empty official repository be shared?",
+        "related_ids": [
+          "training-protocol"
+        ]
+      },
+      {
+        "text": "Which images or signers form each split, and which seed was used?",
+        "related_ids": [
+          "split-and-randomness",
+          "training-protocol"
+        ]
+      },
+      {
+        "text": "Which optimizer, learning rate, schedule and batch size were used, and which layers were trained?",
+        "related_ids": [
+          "optimizer-lr-batch",
+          "trainable-layers"
+        ]
+      },
+      {
+        "text": "What are the exact classifier heads and the full CNN-3 architecture?",
+        "related_ids": [
+          "classifier-head",
+          "cnn3-architecture"
+        ]
+      },
+      {
+        "text": "Which pretrained checkpoints were used, including the ViT variant, and how were images preprocessed and augmented?",
+        "related_ids": [
+          "pretrained-checkpoints",
+          "input-processing",
+          "cnn-augmentation"
+        ]
+      },
+      {
+        "text": "How were loss, precision, recall, F1 and AUC computed and averaged, and which epoch is reported?",
+        "related_ids": [
+          "metric-protocol",
+          "loss-and-metrics",
+          "checkpoint-and-precision"
+        ]
+      }
+    ]
+  },
+  "contacts": []
 }

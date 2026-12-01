@@ -140,3 +140,9 @@ None.
 | `ap-ZEdZmXIbJTSGEGTN76O1Z7` | Terminal full conditional RBF-SVM run on L4: 696,000 augmented training and 174,000 augmented validation examples. SLR-SVM: 99.81% training / 99.78% validation; OCNN-SVM: 99.63% / 99.45%. Feature extraction took 2,828.84 s (SLR) and 2,223.92 s (OCNN); fitting took 2,249.80 s and 1,032.21 s. Raw JSON SHA-256 `2f763720f6fd6d8f2bc4859c20190d04f9dceb36390ceb4ff27a1259c5040ed0`. |
 
 The retained full CNN run lasted 4.29 L4-hours; the SVM evaluation lasted 9.12 L4-hours; and the one split diagnostic lasted 6.24 L4-hours. `reproduction.json` records source commits, image digest, dependency manifest, timestamps, ceilings, and dashboard URLs. Modal exposed app IDs for the original detached runs but not their function-call IDs; those fields are explicitly `null`, not inferred. All Modal calls use workspace/profile `repro-sign`. No author or Team S contact was needed; the already-authorized public dataset was present in the shared v2 dataset volume.
+
+## Author and team contact
+
+**Decision:** `not_needed_artifacts_sufficient`. The stated protocol was followed, and every target was produced. No author contact was made.
+
+No contacts were made.

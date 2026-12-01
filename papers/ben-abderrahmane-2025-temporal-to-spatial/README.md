@@ -189,6 +189,15 @@ The queue record flags `copied_scores: yes` and `potential_ethical_concerns: yes
 
 ## Author and team contact
 
-**Dataset author, for data access.** The assignee contacted Hamzah Luqman (KFUPM), who supplied the official download page for REPRO-SIGN use; reported 2026-09-18. Team S had separately obtained a copy from him, transferred 2026-09-10. Data-access requests are exempt from the post-attempt restriction, and the exchange concerned access only — no methodological help was requested or received.
+**Decision:** `pending_human`. Only the authors can state which ten frames Table III used. Earlier contact concerned data access only. The questions have not been sent.
 
-**Target paper authors.** Not contacted. The independent attempt is now complete, so contacting them is permitted and is the action that would resolve gate `frame-window-ambiguity`: only they can state which ten frames Table III used. Any reply would have to be reported here.
+Draft questions, awaiting a human to send them:
+
+1. Which ten frames of each clip form an input sample, and where does the window start if they are consecutive? (`frame-window-ambiguity`, `frame-sampling`, `window-position`)
+2. How was the dataset split, and how many samples were used? (`train-test-split`, `sample-count`)
+3. Were landmark coordinates normalized, and how were frames without a detected pose handled? (`coordinates`, `undetected-pose`)
+4. How were the per-class metrics averaged? (`metric-averaging`)
+5. Which seeds and software versions were used? (`seed`, `software-versions`)
+
+- `arabsign-author-access` (`dataset_owner`): Hamzah Luqman (KFUPM), ArabSign dataset author. Sent: date not recorded, by: assignee. Request access to ArabSign for the study. The sending date was not recorded. Response (2026-09-18): Supplied the official download page for REPRO-SIGN use. No reproduced values were disclosed. Changed: Established the permission basis for the dataset; no methodological help was requested or received. The response date is the date it was reported.
+- `arabsign-team-s-copy` (`team_s_data_access`): Hamzah Luqman (KFUPM), ArabSign dataset author. Sent: date not recorded, by: Team S member. Request a copy of ArabSign. The sending and reply dates were not recorded. Response (date not recorded): Provided a copy, transferred 2026-09-10. No reproduced values were disclosed. Changed: Data access only; no methodological help was requested or received.
