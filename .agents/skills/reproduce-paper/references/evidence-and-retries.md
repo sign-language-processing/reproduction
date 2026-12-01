@@ -100,7 +100,7 @@ The paper and its code contradicting each other is common, and so is the paper c
 
 Optional fields, with these spellings and no others: `paper_says` (what the paper or code states), `used` (what this attempt did instead), `basis` (why), `effect` (the consequence for interpretation or comparability), `scope` (which part of the protocol the entry covers), `status` (free-form, e.g. "adopted before the run"), `evidence` (array of strings), `related_ids` (other entries in this array), `affects` (pipeline stages, e.g. `["train", "evaluate"]`), and `dataset_ids` (entries in `datasets`, for a deviation that concerns one or more datasets). Datasets carry no deviation fields of their own.
 
-`noncompliance` records the points where this attempt did not meet a requirement of the study's own contract — a ceiling not declared before launch, a required environment variable not set, a compute discussion skipped. It concerns the process, not the paper, and never goes in `guesses_and_deviations`. Each entry needs a unique `id`, a `description`, and a `requirement` citing the rule that was not met. Optional: `run_ids` (empty or absent when the lapse concerns the plan rather than a run), `effect`, and `resolution`. Record the lapse here rather than backfilling a value that was never set. A required key is never removed. A lapse keeps the key and records itself in the value, and the validator accepts these values only for runs whose IDs the entry's `run_ids` include:
+`noncompliance` records the points where this attempt did not meet a requirement of the study's own contract — a ceiling not declared before launch, a required environment variable not set, a compute discussion skipped. It concerns the process, not the paper, and never goes in `guesses_and_deviations`. Each entry needs a unique `id`, a `description`, and a `requirement` citing the rule that was not met. Optional: `run_ids` (empty or absent when the lapse concerns the plan rather than a run), `contact_ids` (entries in `contacts`), `effect`, and `resolution`. Record the lapse here rather than backfilling a value that was never set. A required key is never removed. A lapse keeps the key and records itself in the value, and the validator accepts these values only for runs whose IDs the entry's `run_ids` include:
 
 - `stop_policy.max_gpu_hours` and the cost ceiling (`max_cost_chf` or `max_cost_usd`): `null`, for ceilings not declared before launch;
 - `compute.modal_app_ids`: `[]`, for an app ID that was not recorded;
@@ -131,6 +131,52 @@ A missing key is always an error. Every other field keeps its usual rules.
     "run_ids": ["full-1", "full-2"],
     "effect": "Budget control only; the reported values are unaffected.",
     "resolution": "Recorded rather than backfilled; no re-run."
+  }
+]
+```
+
+## Author contact
+
+Every record carries `author_contact_decision` and `contacts` (`[]` when nobody was contacted), whatever its outcome. There is no other field for contact data.
+
+`author_contact_decision` has a `detail` saying why, and one `reason_code`:
+
+| `reason_code` | Use when | The validator also requires |
+| --- | --- | --- |
+| `contacted` | The study asked the paper's authors. | An entry in `contacts` of kind `post_attempt_author_clarification` or `author_artifact_request`. |
+| `not_needed_agrees` | The values agree, so there is nothing to ask. | `numerical_agreement` is `agrees`. |
+| `not_needed_artifacts_sufficient` | The paper and released artifacts specify the protocol. | `pipeline` is neither `insufficient_information` nor `blocked_on_data`. |
+| `third_party_blocker` | Someone other than the authors controls the blocker. | `pipeline` is `blocked_on_data`. |
+| `human_declined` | A human decided against contact. | `evidence`: an array of strings naming who decided (by role), when, and where that can be checked, such as a resolved gate ID or a PR comment. No names, no quoted chat. |
+| `pending_human` | The authors could answer something and nobody has asked yet. | `questions`: an array of objects with `text` and non-empty `related_ids`. |
+
+`evidence` and `questions` are allowed only with those codes. An agent never chooses `human_declined` by itself, and "not authorized" is not a reason: record `pending_human` and raise the questions with a human. `pending_human` is not a gate and does not stop a record from being merged.
+
+Each entry in `contacts` has exactly these fields: `id`; `kind` (`post_attempt_author_clarification`, `author_artifact_request`, `team_s_data_access`, `dataset_owner`); `party` (who was contacted); `sent_at`; `sent_by_role` (a role, never a name); `purpose` (one or two sentences: why, and what an answer would settle); `related_ids` (gates and guesses, may be empty); `results_disclosed`; `response`; `response_at`; `no_reply_as_of`; and `changed` (what the response changed, required once there is one). Dates are `YYYY-MM-DD`; `sent_at` and `response_at` are `null` when the date is unknown, and `purpose` says so. An entry has either a `response` or a `no_reply_as_of` date.
+
+Never disclose reproduced values, or their difference from the paper, to the authors: not in questions, messages, attachments or links. This keeps their answers independent of our results. Ask about the protocol, stating what this attempt assumed. Values printed in the paper may be quoted. `results_disclosed: true` records that it happened anyway; for a message sent on or after 2026-12-01, or on an unknown date, a `noncompliance` entry must name the contact in `contact_ids`.
+
+After a reply, fill `response`, `response_at` and `changed`. If it replaces a guess or resolves a gate, reopen the attempt. If no reply has come, move `no_reply_as_of` forward when the record is next edited.
+
+```json
+"author_contact_decision": {
+  "reason_code": "contacted",
+  "detail": "The test split is unpublished and only the authors know it."
+},
+"contacts": [
+  {
+    "id": "author-questions-1",
+    "kind": "post_attempt_author_clarification",
+    "party": "The paper's authors",
+    "sent_at": "2026-12-02",
+    "sent_by_role": "study team member",
+    "purpose": "Ask which signers form the test set. An answer would replace the guessed split.",
+    "related_ids": ["signer-split"],
+    "results_disclosed": false,
+    "response": null,
+    "response_at": null,
+    "no_reply_as_of": "2026-12-20",
+    "changed": null
   }
 ]
 ```

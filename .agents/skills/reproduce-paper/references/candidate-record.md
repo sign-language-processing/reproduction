@@ -80,7 +80,7 @@ Before declaring that no usable code exists or selecting preference level 3, che
 - repositories or implementations cited as the experimental basis, while distinguishing them from this paper's own artifact;
 - releases, branches, tags, submodules, and commit history of plausible sources.
 
-Record queries/locations searched and access dates. Do not contact authors merely to complete this checklist; author contact remains a gated post-independent-attempt action.
+Record queries/locations searched and access dates. Do not contact authors merely to complete this checklist; author contact remains a gated post-independent-attempt action. Keep the unanswered questions for `author_contact_decision` at closure.
 
 ## Build the target contract
 
