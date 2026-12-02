@@ -34,91 +34,165 @@
     }
   ],
   "assignment": {
-    "kind": "direct_user_request",
+    "kind": "queue_record",
     "source": {
-      "path": "reproductions-875504600f866fc910739cbff0b230d65670c155-2026-10-01.json",
-      "sha256": "a8985df859dcaccb872f7572e49e0c01d8f747c05cda5b0d7745bb70e8ac71e9"
+      "path": "reproductions-875504600f866fc910739cbff0b230d65670c155-2026-12-02.json",
+      "sha256": "3a4b76666dd837a935c46aa3ebe33a5741e53c1f36044f94d06833017e4c253a"
     },
-    "record": {
-      "area_of_slp": [
-        "Recognition"
-      ],
-      "code_repos": "N/A",
-      "collectionId": "pbc_3632733556",
-      "collectionName": "papers",
-      "comments": "",
-      "compute_requirements": "not mentioned",
-      "copied_scores": "yes",
-      "datasets": [
-        "s9o0odt49rw2kqo"
-      ],
-      "expand": {
-        "datasets": [
-          {
-            "assignees": [],
-            "available": "yes",
-            "collectionId": "pbc_3710182791",
-            "collectionName": "datasets",
-            "comments": "This dataset contains images of Bengali sign language. \nNOTE: Only contains static images!",
-            "contact_dates": [],
-            "correspondence": "",
-            "id": "s9o0odt49rw2kqo",
-            "license": "CC BY 4.0",
-            "name": "BDSL49",
-            "on_modal": "",
-            "permission_model_weights": "",
-            "permission_to_reproduce": "",
-            "signed_languages": [],
-            "spoken_languages": [],
-            "url": [
-              "https://www.kaggle.com/datasets/umongsain/bdsl-49"
-            ]
-          }
-        ],
-        "metrics": [
-          {
-            "collectionId": "pbc_3017397517",
-            "collectionName": "metrics",
-            "comments": "",
-            "id": "398630tq0zlaufq",
-            "name": "F1",
-            "url": []
-          },
-          {
-            "collectionId": "pbc_3017397517",
-            "collectionName": "metrics",
-            "comments": "",
-            "id": "wzc6kxyuhls6lut",
-            "name": "Accuracy",
-            "url": []
-          }
-        ]
-      },
-      "finalized_by": "[email redacted]",
-      "flag_reason": "",
-      "id": "2stogyrz0h0vu3g",
-      "includes_human_evaluation": "no",
-      "main_experiment_has_ranking": "no",
-      "metrics": [
+    "normalized": {
+      "title": "A vision transformer-based fine-tuned DINOv2 model for bangla sign language recognition",
+      "year": 2026,
+      "venue": "Multimedia Tools and Applications",
+      "pdf_url": "https://doi.org/10.1007/s11042-026-21376-6",
+      "code_repos": [],
+      "what_to_reproduce": "Table 5 - first row",
+      "metric_ids": [
         "398630tq0zlaufq",
         "wzc6kxyuhls6lut"
       ],
-      "paper_id": "875504600f866fc910739cbff0b230d65670c155",
-      "pdf_url": "https://doi.org/10.1007/s11042-026-21376-6",
-      "peer_reviewed": "yes",
-      "potential_ethical_concerns": "yes",
-      "rejection_reason": "",
-      "status": "final",
-      "sub_area_of_slp": [
-        "Isolated fingerspelling images"
+      "metric_records": [
+        {
+          "collectionId": "pbc_3017397517",
+          "collectionName": "metrics",
+          "comments": "",
+          "id": "398630tq0zlaufq",
+          "name": "F1",
+          "url": []
+        },
+        {
+          "collectionId": "pbc_3017397517",
+          "collectionName": "metrics",
+          "comments": "",
+          "id": "wzc6kxyuhls6lut",
+          "name": "Accuracy",
+          "url": []
+        }
       ],
-      "textual_conclusion": "The model was adapted for Bangla sign language with a consistent F1-Score of 99.7% and an accuracy of 99.7%.",
-      "title": "A vision transformer-based fine-tuned DINOv2 model for bangla sign language recognition",
-      "venue": "Multimedia Tools and Applications",
-      "what_to_reproduce": "Table 5 - first row",
-      "year": 2026
+      "datasets": [
+        {
+          "id": "s9o0odt49rw2kqo",
+          "name": "BDSL49",
+          "available": "yes",
+          "license": "CC BY 4.0",
+          "urls": [
+            "https://www.kaggle.com/datasets/umongsain/bdsl-49"
+          ],
+          "comments": "This dataset contains images of Bengali sign language. \nNOTE: Only contains static images!"
+        }
+      ],
+      "copied_scores": "yes",
+      "compute_requirements": "not mentioned",
+      "includes_human_evaluation": "no",
+      "potential_ethical_concerns": "yes",
+      "comments": ""
     },
-    "detail": "This assignment was part of the final-paper study queue. The original evidence is a reviewing-page paper record. A Reproduction Tracker export for the original assignment has not been recovered."
+    "record": {
+      "assignees": [
+        "[redacted]"
+      ],
+      "collectionId": "pbc_1548343306",
+      "collectionName": "reproductions",
+      "comments": "PR #56: valid reproduction of the assigned Table 5 comparative conclusion, accepted in scientific review on 2026-10-03. Full 30-epoch training produced 99.2177% accuracy and 99.2168% macro F1 on 2,940 official test images (2,917 correct), exceeding every reported Table 5 comparator for the respective metric: strongest accuracy 98.10%, strongest F1 98%. Exact published 99.7% values remain unmatched; pipeline complete / numerical does_not_agree are retained separately. Comparator models were not rerun. Separate Table 4 transformer rankings do not determine this assigned Table 5 conclusion. Original target values, runs, raw predictions, artifact hashes and primary test protocol are unchanged. No human action is pending; PR is ready for review.",
+      "expand": {
+        "paper": {
+          "area_of_slp": [
+            "Recognition"
+          ],
+          "code_repos": "N/A",
+          "collectionId": "pbc_3632733556",
+          "collectionName": "papers",
+          "comments": "",
+          "compute_requirements": "not mentioned",
+          "copied_scores": "yes",
+          "datasets": [
+            "s9o0odt49rw2kqo"
+          ],
+          "expand": {
+            "datasets": [
+              {
+                "assignees": [],
+                "available": "yes",
+                "collectionId": "pbc_3710182791",
+                "collectionName": "datasets",
+                "comments": "This dataset contains images of Bengali sign language. \nNOTE: Only contains static images!",
+                "contact_dates": [],
+                "correspondence": "",
+                "id": "s9o0odt49rw2kqo",
+                "license": "CC BY 4.0",
+                "name": "BDSL49",
+                "on_modal": "",
+                "permission_model_weights": "",
+                "permission_to_reproduce": "",
+                "signed_languages": [],
+                "spoken_languages": [],
+                "url": [
+                  "https://www.kaggle.com/datasets/umongsain/bdsl-49"
+                ]
+              }
+            ],
+            "metrics": [
+              {
+                "collectionId": "pbc_3017397517",
+                "collectionName": "metrics",
+                "comments": "",
+                "id": "398630tq0zlaufq",
+                "name": "F1",
+                "url": []
+              },
+              {
+                "collectionId": "pbc_3017397517",
+                "collectionName": "metrics",
+                "comments": "",
+                "id": "wzc6kxyuhls6lut",
+                "name": "Accuracy",
+                "url": []
+              }
+            ]
+          },
+          "finalized_by": "[redacted]",
+          "flag_reason": "",
+          "id": "2stogyrz0h0vu3g",
+          "includes_human_evaluation": "no",
+          "main_experiment_has_ranking": "no",
+          "metrics": [
+            "398630tq0zlaufq",
+            "wzc6kxyuhls6lut"
+          ],
+          "paper_id": "875504600f866fc910739cbff0b230d65670c155",
+          "pdf_url": "https://doi.org/10.1007/s11042-026-21376-6",
+          "peer_reviewed": "yes",
+          "potential_ethical_concerns": "yes",
+          "rejection_reason": "",
+          "status": "final",
+          "status_history": [
+            {
+              "after": "final",
+              "before": "needs_review",
+              "by": "[redacted]",
+              "when": "2026-08-14T09:03:09.129Z"
+            }
+          ],
+          "sub_area_of_slp": [
+            "Isolated fingerspelling images"
+          ],
+          "textual_conclusion": "The model was adapted for Bangla sign language with a consistent F1-Score of 99.7% and an accuracy of 99.7%.",
+          "title": "A vision transformer-based fine-tuned DINOv2 model for bangla sign language recognition",
+          "venue": "Multimedia Tools and Applications",
+          "what_to_reproduce": "Table 5 - first row",
+          "year": 2026
+        }
+      },
+      "id": "hm28jl9yabsaa2a",
+      "paper": "2stogyrz0h0vu3g",
+      "status": "finished",
+      "url": [
+        "https://github.com/sign-language-processing/reproduction/pull/56"
+      ]
+    },
+    "original_reviewing_page_export": {
+      "path": "reproductions-875504600f866fc910739cbff0b230d65670c155-2026-10-01.json",
+      "sha256": "a8985df859dcaccb872f7572e49e0c01d8f747c05cda5b0d7745bb70e8ac71e9"
+    }
   },
   "paper": {
     "title": "A vision transformer-based fine-tuned DINOv2 model for bangla sign language recognition",
@@ -1438,9 +1512,9 @@
   "noncompliance": [
     {
       "id": "historical-tracker-export-unavailable",
-      "description": "This assignment was part of the final-paper study queue. The original evidence is a reviewing-page paper record. A Reproduction Tracker export for the original assignment has not been recovered.",
+      "description": "The October 2026 assignment evidence was a reviewing-page export. The Reproduction Tracker export was collected retrospectively on December 2, 2026.",
       "requirement": "AGENTS.md requires the Reproduction Tracker export for queue-backed assignments.",
-      "effect": "The original paper identity and final status are recorded. The tracker entry and its original export hash are unavailable."
+      "effect": "The two source hashes distinguish original assignment evidence from the later tracker snapshot. The snapshot confirms the final paper ID and requested table scope."
     }
   ]
 }

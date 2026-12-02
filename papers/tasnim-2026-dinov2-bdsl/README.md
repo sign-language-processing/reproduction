@@ -8,7 +8,7 @@ Syeda Anika Tasnim, Rifath Mahmud, Tanvir Ahmed, and Debajyoti Karmaker (2026), 
 
 This attempt reconstructs Table 5's first row, ViT-S-BDSL accuracy and F1, both 99.7%. Table 3 specifies macro and weighted F1, which coincide on the balanced 60-image-per-class test set. The other systems in Table 5 are outside the assigned scope. No copied baseline is presented as a newly run result.
 
-GPT-6 using Codex performed discovery, implementation, execution and reporting. The master GPT-6/Codex agent also assisted with official browser source discovery and acquisition. An independent GPT-6/Codex reviewer checked the split, architecture, transforms, optimization, final checkpoint and metrics without executing experiments. Exact model ID and harness version are not exposed by these sessions; attribution records this explicitly. The original tracker export hash and redacted expanded final paper record are preserved as direct user-authorized assignment provenance in reproduction.json; the new tracker has no legacy confirmation property. The authorized publisher PDF was inspected in full, hashed and retained outside Git.
+GPT-6 using Codex performed discovery, implementation, execution and reporting. The master GPT-6/Codex agent also assisted with official browser source discovery and acquisition. An independent GPT-6/Codex reviewer checked the split, architecture, transforms, optimization, final checkpoint and metrics without executing experiments. Exact model ID and harness version are not exposed by these sessions; attribution records this explicitly. The December 2, 2026 Reproduction Tracker export confirms the final paper and assigned table scope. The redacted export and its SHA-256 are in `reproduction.json`, alongside the original October reviewing-page export hash. The authorized publisher PDF was inspected in full, hashed and retained outside Git.
 
 ## Recipe and sources
 
@@ -89,7 +89,7 @@ On 2026-10-03, the GPT-6/Codex orchestrator verified the Table 5 comparisons and
 
 ## Noncompliance
 
-- `historical-tracker-export-unavailable` — This assignment was part of the final-paper study queue. The original evidence is a reviewing-page paper record. A Reproduction Tracker export for the original assignment has not been recovered. The report retains the original source hash. A new tracker export would be dated as later evidence.
+- `historical-tracker-export-unavailable` — The October assignment retained a reviewing-page export. The authenticated tracker export was collected on December 2, 2026. Both source hashes are recorded.
 
 ## Modal billing reconciliation
 
