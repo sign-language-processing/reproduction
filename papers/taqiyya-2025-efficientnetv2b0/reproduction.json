@@ -33,82 +33,150 @@
     }
   ],
   "assignment": {
-    "kind": "direct_user_request",
+    "kind": "queue_record",
     "source": {
-      "path": "reproductions-c56bc98c78421f35c08f8cdf9657b22ce66dfc77-2026-10-01.json",
-      "sha256": "edf3e36154b533ea74c087525ff21113a7dda47133f2257c9896a32cfa13a774"
+      "path": "reproductions-c56bc98c78421f35c08f8cdf9657b22ce66dfc77-2026-12-02.json",
+      "sha256": "9a3eb736cd8ea8f23323a7358985b27db9973ea17cb43e354d253e36700cdee7"
     },
-    "record": {
-      "area_of_slp": [
-        "Recognition"
-      ],
-      "code_repos": "N/A",
-      "collectionId": "pbc_3632733556",
-      "collectionName": "papers",
-      "comments": "",
-      "compute_requirements": "N/A",
-      "copied_scores": "no",
-      "datasets": [
-        "bf31covl5al6tzs"
-      ],
-      "expand": {
-        "datasets": [
-          {
-            "available": "yes",
-            "collectionId": "pbc_3710182791",
-            "collectionName": "datasets",
-            "comments": "Dataset created by https://arxiv.org/pdf/2203.03859\n\n26 classes contain numbers, letters, and words selected from American Sign Language, which has the large number of users [1], to gathering the data. Selected numbers are 0, 1, 2, 3, 4, 5, 6, 7, 8, and 9. Selected letters are A, B, C, D, and E. Selected expressions are Hello, Yes, No, Good, Bye, Good morning, Whats up, Pardon, Project, Little\nbit, and Please.\n\nImages only, no videos. Apparently signed by volunteers who don't know any sign languages",
-            "contact_dates": [],
-            "correspondence": "",
-            "id": "bf31covl5al6tzs",
-            "license": "CC BY-NC-SA 4.0",
-            "name": "27 Class Sign Language Dataset",
-            "on_modal": "",
-            "permission_model_weights": "",
-            "permission_to_reproduce": "",
-            "signed_languages": [],
-            "spoken_languages": [],
-            "url": [
-              "https://arxiv.org/pdf/2203.03859",
-              "https://www.kaggle.com/datasets/ardamavi/27-class-sign-language-dataset"
-            ]
-          }
-        ],
-        "metrics": [
-          {
-            "collectionId": "pbc_3017397517",
-            "collectionName": "metrics",
-            "comments": "",
-            "id": "wzc6kxyuhls6lut",
-            "name": "Accuracy",
-            "url": []
-          }
-        ]
-      },
-      "flag_reason": "",
-      "id": "3wtbwn5ynjfkma6",
-      "includes_human_evaluation": "no",
-      "main_experiment_has_ranking": "yes",
-      "metrics": [
+    "normalized": {
+      "title": "Classification of American Sign Language Using EfficientNETV2B0 Architecture",
+      "year": 2025,
+      "venue": "International Conference on Information Technology, Computer, and Electrical Engineering (ICITACEE)",
+      "pdf_url": "https://doi.org/10.1109/ICITACEE66165.2025.11233171",
+      "code_repos": [],
+      "what_to_reproduce": "Table X",
+      "metric_ids": [
         "wzc6kxyuhls6lut"
       ],
-      "paper_id": "c56bc98c78421f35c08f8cdf9657b22ce66dfc77",
-      "pdf_url": "https://doi.org/10.1109/ICITACEE66165.2025.11233171",
-      "peer_reviewed": "yes",
-      "potential_ethical_concerns": "yes",
-      "rejection_reason": "",
-      "status": "final",
-      "sub_area_of_slp": [
-        "Isolated fingerspelling images",
-        "Isolated signing images"
+      "metric_records": [
+        {
+          "collectionId": "pbc_3017397517",
+          "collectionName": "metrics",
+          "comments": "",
+          "id": "wzc6kxyuhls6lut",
+          "name": "Accuracy",
+          "url": []
+        }
       ],
-      "textual_conclusion": "These results confirm that EfficientNetV2B0 is effective in recognizing ASL patterns and has the potential to be implemented in real-time sign language detection systems.",
-      "title": "Classification of American Sign Language Using EfficientNETV2B0 Architecture",
-      "venue": "International Conference on Information Technology, Computer, and Electrical Engineering (ICITACEE)",
-      "what_to_reproduce": "Table X",
-      "year": 2025
+      "datasets": [
+        {
+          "id": "bf31covl5al6tzs",
+          "name": "27 Class Sign Language Dataset",
+          "available": "yes",
+          "license": "CC BY-NC-SA 4.0",
+          "urls": [
+            "https://arxiv.org/pdf/2203.03859",
+            "https://www.kaggle.com/datasets/ardamavi/27-class-sign-language-dataset"
+          ],
+          "comments": "Dataset created by https://arxiv.org/pdf/2203.03859 26 classes contain numbers, letters, and words selected from American Sign Language, which has the large number of users [1], to gathering the data. Selected numbers are 0, 1, 2, 3, 4, 5, 6, 7, 8, and 9. Selected letters are A, B, C, D, and E. Selected expressions are Hello, Yes, No, Good, Bye, Good morning, Whats up, Pardon, Project, Little bit, and Please. Images only, no videos. Apparently signed by volunteers who don't know any sign languages\n\n2026-10-01 reproduction storage verification: exact Kaggle version 1 is present in the repro-sign workspace, shared v2 datasets Volume at mavi-27-class/. Original arrays contain 22,801 images and 27 classes; manifest and source archive SHA-256 are retained. Reproduction and provenance: https://github.com/sign-language-processing/reproduction/pull/57."
+        }
+      ],
+      "copied_scores": "no",
+      "compute_requirements": "N/A",
+      "includes_human_evaluation": "no",
+      "potential_ethical_concerns": "yes",
+      "comments": ""
     },
-    "detail": "This assignment was part of the final-paper study queue. The original evidence is a reviewing-page paper record. A Reproduction Tracker export for the original assignment has not been recovered."
+    "record": {
+      "assignees": [
+        "[redacted]"
+      ],
+      "collectionId": "pbc_1548343306",
+      "collectionName": "reproductions",
+      "comments": "Complete Table X reproduction in PR #57. All four full runs finished on the same 2,336-test-image split: EfficientNet 99.4007% (paper 99.57%), MobileNet 99.3579% (99.06%), ResNet 99.2295% (99.32%), ConvNeXt 99.3579% (99.40%). Pipeline: complete; numerical agreement: does_not_agree at the declared precision. Independent raw-prediction audits passed. No unresolved human question; ordinary assumptions and corrected invalid attempts are documented.",
+      "expand": {
+        "paper": {
+          "area_of_slp": [
+            "Recognition"
+          ],
+          "code_repos": "N/A",
+          "collectionId": "pbc_3632733556",
+          "collectionName": "papers",
+          "comments": "",
+          "compute_requirements": "N/A",
+          "copied_scores": "no",
+          "datasets": [
+            "bf31covl5al6tzs"
+          ],
+          "expand": {
+            "datasets": [
+              {
+                "assignees": [],
+                "available": "yes",
+                "collectionId": "pbc_3710182791",
+                "collectionName": "datasets",
+                "comments": "Dataset created by https://arxiv.org/pdf/2203.03859 26 classes contain numbers, letters, and words selected from American Sign Language, which has the large number of users [1], to gathering the data. Selected numbers are 0, 1, 2, 3, 4, 5, 6, 7, 8, and 9. Selected letters are A, B, C, D, and E. Selected expressions are Hello, Yes, No, Good, Bye, Good morning, Whats up, Pardon, Project, Little bit, and Please. Images only, no videos. Apparently signed by volunteers who don't know any sign languages\n\n2026-10-01 reproduction storage verification: exact Kaggle version 1 is present in the repro-sign workspace, shared v2 datasets Volume at mavi-27-class/. Original arrays contain 22,801 images and 27 classes; manifest and source archive SHA-256 are retained. Reproduction and provenance: https://github.com/sign-language-processing/reproduction/pull/57.",
+                "contact_dates": [],
+                "correspondence": "",
+                "id": "bf31covl5al6tzs",
+                "license": "CC BY-NC-SA 4.0",
+                "name": "27 Class Sign Language Dataset",
+                "on_modal": "yes",
+                "permission_model_weights": "",
+                "permission_to_reproduce": "",
+                "signed_languages": [],
+                "spoken_languages": [],
+                "url": [
+                  "https://arxiv.org/pdf/2203.03859",
+                  "https://www.kaggle.com/datasets/ardamavi/27-class-sign-language-dataset"
+                ]
+              }
+            ],
+            "metrics": [
+              {
+                "collectionId": "pbc_3017397517",
+                "collectionName": "metrics",
+                "comments": "",
+                "id": "wzc6kxyuhls6lut",
+                "name": "Accuracy",
+                "url": []
+              }
+            ]
+          },
+          "finalized_by": "[redacted]",
+          "flag_reason": "",
+          "id": "3wtbwn5ynjfkma6",
+          "includes_human_evaluation": "no",
+          "main_experiment_has_ranking": "yes",
+          "metrics": [
+            "wzc6kxyuhls6lut"
+          ],
+          "paper_id": "c56bc98c78421f35c08f8cdf9657b22ce66dfc77",
+          "pdf_url": "https://doi.org/10.1109/ICITACEE66165.2025.11233171",
+          "peer_reviewed": "yes",
+          "potential_ethical_concerns": "yes",
+          "rejection_reason": "",
+          "status": "final",
+          "status_history": [
+            {
+              "after": "final",
+              "before": "needs_review",
+              "by": "[redacted]",
+              "when": "2026-09-08T11:36:17.785Z"
+            }
+          ],
+          "sub_area_of_slp": [
+            "Isolated fingerspelling images",
+            "Isolated signing images"
+          ],
+          "textual_conclusion": "These results confirm that EfficientNetV2B0 is effective in recognizing ASL patterns and has the potential to be implemented in real-time sign language detection systems.",
+          "title": "Classification of American Sign Language Using EfficientNETV2B0 Architecture",
+          "venue": "International Conference on Information Technology, Computer, and Electrical Engineering (ICITACEE)",
+          "what_to_reproduce": "Table X",
+          "year": 2025
+        }
+      },
+      "id": "whaem3ixtzvc7r4",
+      "paper": "3wtbwn5ynjfkma6",
+      "status": "finished",
+      "url": [
+        "https://github.com/sign-language-processing/reproduction/pull/57"
+      ]
+    },
+    "original_reviewing_page_export": {
+      "path": "reproductions-c56bc98c78421f35c08f8cdf9657b22ce66dfc77-2026-10-01.json",
+      "sha256": "edf3e36154b533ea74c087525ff21113a7dda47133f2257c9896a32cfa13a774"
+    }
   },
   "paper": {
     "title": "Classification of American Sign Language Using EfficientNETV2B0 Architecture",
@@ -3882,9 +3950,9 @@
   "noncompliance": [
     {
       "id": "historical-tracker-export-unavailable",
-      "description": "This assignment was part of the final-paper study queue. The original evidence is a reviewing-page paper record. A Reproduction Tracker export for the original assignment has not been recovered.",
+      "description": "The October 2026 assignment evidence was a reviewing-page export. The Reproduction Tracker export was collected retrospectively on December 2, 2026.",
       "requirement": "AGENTS.md requires the Reproduction Tracker export for queue-backed assignments.",
-      "effect": "The original paper identity and final status are recorded. The tracker entry and its original export hash are unavailable."
+      "effect": "The two source hashes distinguish original assignment evidence from the later tracker snapshot. The snapshot confirms the final paper ID and requested table scope."
     }
   ]
 }

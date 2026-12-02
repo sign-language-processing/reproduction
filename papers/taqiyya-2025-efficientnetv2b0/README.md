@@ -10,7 +10,7 @@ This attempt reconstructs all four accuracy rows in Table X. The tracker export 
 
 ## Assignment and agent
 
-This assignment was part of the final-paper study queue. The original evidence is a reviewing-page paper record. A Reproduction Tracker export for the original assignment has not been recovered.
+The December 2, 2026 Reproduction Tracker export confirms the final paper and assigned table scope. The redacted export and its SHA-256 are in `reproduction.json`, alongside the original October reviewing-page export hash.
 
 The `reproduction-agent` is GPT-6 using Codex and performs source discovery, implementation, execution and reporting. This attribution is exposed by the executing session; its exact model variant/build and Codex version are unavailable. Every run records that agent ID. A second GPT-6/Codex agent performed independent read-only paper/code/runtime review, identified an augmentation-order discrepancy and timeout mismatch, and reviewed the corrections. Its exact model and harness versions are likewise unavailable; it did not execute experiments. The master GPT-6/Codex agent independently recomputed terminal test scores from saved predictions, checked unique test indices, probability argmax and split hashes, and reviewed the source-based correction. Its exact model and app versions are unavailable; it is also review-only and absent from execution attribution. Session attestations support these identities. Attribution does not identify the operator.
 
@@ -147,7 +147,7 @@ This closes the assigned Table X attempt. Additional seeds could test ranking st
 
 ## Noncompliance
 
-- `historical-tracker-export-unavailable` — This assignment was part of the final-paper study queue. The original evidence is a reviewing-page paper record. A Reproduction Tracker export for the original assignment has not been recovered. The report retains the original source hash. A new tracker export would be dated as later evidence.
+- `historical-tracker-export-unavailable` — The October assignment retained a reviewing-page export. The authenticated tracker export was collected on December 2, 2026. Both source hashes are recorded.
 
 ## Modal billing reconciliation
 
