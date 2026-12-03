@@ -5520,8 +5520,37 @@
     }
   ],
   "author_contact_decision": {
-    "reason_code": "not_needed_artifacts_sufficient",
-    "detail": "The released code and artifacts answered the protocol questions. No author contact was made."
+    "reason_code": "pending_human",
+    "detail": "The released code answers most protocol questions, but it conflicts with the paper on the decoder heads, and the WLASL100 partition history and checkpoint rule are unknown. Only the authors can settle these. The questions have not been sent.",
+    "questions": [
+      {
+        "text": "Table 6 used how many decoder attention heads: the 6 stated in Section 4.5, or the 9 in the released code?",
+        "related_ids": [
+          "decoder-configuration",
+          "table6-protocol"
+        ]
+      },
+      {
+        "text": "How were the released WLASL100 3,200/800 partitions produced: which videos are held out, and was oversampling applied before or after the split?",
+        "related_ids": [
+          "wlasl100-partitions",
+          "wlasl-provenance"
+        ]
+      },
+      {
+        "text": "Which seed and LSA64 split produced Table 6, and was the README's additional 0.8 training reduction applied?",
+        "related_ids": [
+          "lsa64-split",
+          "continuation-seed-and-workers"
+        ]
+      },
+      {
+        "text": "Which checkpoint does Table 6 report, and was it selected on the held-out data?",
+        "related_ids": [
+          "checkpoint-selection"
+        ]
+      }
+    ]
   },
   "contacts": []
 }

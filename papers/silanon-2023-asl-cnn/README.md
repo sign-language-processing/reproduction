@@ -139,10 +139,18 @@ None.
 | `ap-N9rmp6VzHpboWeAXWZ9lii` / `ap-Ni5UKRAcpc6u845IhXbJFs` | Conditional exact-RBF SVC preflight and scale measurement. At 23,200 augmented training examples, fitting took 4.19 s (OCNN) and 4.78 s (SLR); feature extraction, not SVC fitting, dominates. |
 | `ap-ZEdZmXIbJTSGEGTN76O1Z7` | Terminal full conditional RBF-SVM run on L4: 696,000 augmented training and 174,000 augmented validation examples. SLR-SVM: 99.81% training / 99.78% validation; OCNN-SVM: 99.63% / 99.45%. Feature extraction took 2,828.84 s (SLR) and 2,223.92 s (OCNN); fitting took 2,249.80 s and 1,032.21 s. Raw JSON SHA-256 `2f763720f6fd6d8f2bc4859c20190d04f9dceb36390ceb4ff27a1259c5040ed0`. |
 
-The retained full CNN run lasted 4.29 L4-hours; the SVM evaluation lasted 9.12 L4-hours; and the one split diagnostic lasted 6.24 L4-hours. `reproduction.json` records source commits, image digest, dependency manifest, timestamps, ceilings, and dashboard URLs. Modal exposed app IDs for the original detached runs but not their function-call IDs; those fields are explicitly `null`, not inferred. All Modal calls use workspace/profile `repro-sign`. No author or Team S contact was needed; the already-authorized public dataset was present in the shared v2 dataset volume.
+The retained full CNN run lasted 4.29 L4-hours; the SVM evaluation lasted 9.12 L4-hours; and the one split diagnostic lasted 6.24 L4-hours. `reproduction.json` records source commits, image digest, dependency manifest, timestamps, ceilings, and dashboard URLs. Modal exposed app IDs for the original detached runs but not their function-call IDs; those fields are explicitly `null`, not inferred. All Modal calls use workspace/profile `repro-sign`. No Team S contact was needed; the already-authorized public dataset was present in the shared v2 dataset volume. Author contact is covered below.
 
 ## Author and team contact
 
-**Decision:** `not_needed_artifacts_sufficient`. The stated protocol was followed, and every target was produced. No author contact was made.
+**Decision:** `pending_human`. The paper states the overall protocol, but the split, input size, padding, optimizer, checkpoint rule and SVM settings are unstated, and only the authors can supply them. The questions have not been sent.
+
+Draft questions, awaiting a human to send them:
+
+1. Which images formed the 80:20 split, and which seed was used? Can the split, or the saved offline-augmented validation images, be shared? (`random-split-seed`, `augmentation-samples`)
+2. Which input size and convolution padding did both networks use? (`image-resizing`, `convolution-padding`)
+3. Which optimizer and learning rate were used? (`optimizer-learning-rate`)
+4. Which checkpoint does Table III report for each CNN? (`cnn-checkpoint-rule`)
+5. Which layer's features did the RBF-SVMs use, and with which C and gamma? (`rbf-svm-details`)
 
 No contacts were made.
