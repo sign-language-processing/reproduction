@@ -130,8 +130,7 @@ NONCOMPLIANCE_FIELDS = (
 CONTACT_KINDS = {
     "post_attempt_author_clarification",
     "author_artifact_request",
-    "team_s_data_access",
-    "dataset_owner",
+    "data_access",
 }
 AUTHOR_CONTACT_KINDS = {
     "post_attempt_author_clarification",

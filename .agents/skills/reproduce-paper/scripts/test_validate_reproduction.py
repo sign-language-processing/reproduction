@@ -786,9 +786,8 @@ class ValidatorTest(unittest.TestCase):
             self.assert_invalid(document, "contradicts pipeline")
 
     def test_data_contacts_are_not_author_contact(self) -> None:
-        for kind in ("team_s_data_access", "dataset_owner"):
-            document = self.contact_document(kind=kind)
-            self.assert_invalid(document, "contacted needs an author contact")
+        document = self.contact_document(kind="data_access")
+        self.assert_invalid(document, "contacted needs an author contact")
         self.assert_valid(self.contact_document(kind="author_artifact_request"))
 
     def test_readme_lists_decision_and_contacts(self) -> None:
