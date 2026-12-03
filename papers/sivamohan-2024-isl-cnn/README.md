@@ -116,6 +116,6 @@ Draft questions, awaiting a human to send them:
 
 1. Fig. 7's confusion matrix, the 97.85% accuracy said to be computed from it, and the 94.10% training and 99.25% validation accuracies do not match. Which is the correct test result, and on which data was each computed? (`target-fig7-vs-97-85`, `fig7-accuracy`)
 
-- `dataset-access-correspondence` (`team_s_data_access`): The paper's authors. Sent: date not recorded, by: Team S member. Request access to the dataset. The sending and reply dates and the messages are not recorded here; the queue's dataset record says the authors replied (contacted_got_reply). Response (date not recorded): The authors replied; see the queue's dataset record. No reproduced values were disclosed. Changed: Nothing in this attempt, which ran no experiment.
+- `dataset-access-correspondence` (`data_access`): The paper's authors. Sent: date not recorded, by: not recorded; see the queue's dataset record. Request access to the dataset. The sending and reply dates and the messages are not recorded here; the queue's dataset record says the authors replied (contacted_got_reply). Response (date not recorded): The authors replied; see the queue's dataset record. No reproduced values were disclosed. Changed: Nothing in this attempt, which ran no experiment.
 
 - **Team:** the target inconsistency was discussed in `#repro-sign-team-r`, and the team decided to mark the paper as not reproduced without experiments.
