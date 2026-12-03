@@ -145,5 +145,7 @@ Draft questions, awaiting a human to send them:
 6. Which parameters did the search tune, over which bounds, with how many agents and iterations, and with which fitness? (`search-parameters`, `conditional-search-budget`, `conditional-search-iterations`, `conditional-search-fitness`)
 7. Are Equation 7's extra division, the error-proportional leader weights, Equation 12 and the crow branch rule as printed what was run? (`conditional-equation7-interpretation`, `conditional-leader-weighting`, `conditional-mutation-selection`, `conditional-crow-branch-selection`)
 8. How were the multiclass metrics averaged, and were the comparison rows run by the authors or copied? (`conditional-evaluation-metrics`, `published-protocol`)
+9. How exactly does the search proceed: the definitions of A, C and D in the leader proposals; how mutation is applied and combined; what X_N(t+1) and the flight length are in the crow step; whether the population is updated once per iteration or agent by agent; how positions are encoded and initialized; and how long each candidate is trained? (`conditional-gwo-proposals`, `conditional-mutation-proposals`, `conditional-crow-starting-position`, `conditional-crow-flight-length`, `conditional-synchronous-search`, `search-coordinates-1d`, `search-initialization-1d`, `candidate-training-cached`)
+10. Which layers were frozen and when, were frozen layers kept in evaluation mode, and how was the ViT gradually unfrozen? (`module-modes`, `executed-cost-reduction-protocol`)
 
 No contacts were made.

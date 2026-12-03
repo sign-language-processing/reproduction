@@ -173,5 +173,10 @@ Draft questions, awaiting a human to send them:
 5. Which learning rates were used where the paper omits them, and what is the ResNet50 dropout rate? (`learning-rate`, `resnet50-dropout`)
 6. What are the search ranges, population, iterations and fitness of the HHO search? (`hho-search`)
 7. Which epoch does Table II report, how were the metrics averaged, and are Table II or the prose accuracies correct? (`checkpoint-selection`, `metric-averaging`, `results-prose-values`)
+8. Fig. 2's feature-map sizes (64x64x32, 32x32x32, 16x16x64, 14x14x128, 7x7x128, Flatten 6272) do not follow from its four listed convolutions. What is the CNN's exact layer stack, including padding and pooling? (`cnn-architecture`)
+9. Does DenseNet121's head include the Dropout (0.3) before Flatten shown in Fig. 6? (`densenet121-head`)
+10. Does DenseNet121's last layer use sigmoid, as stated, or softmax? (`densenet121-activation`)
+11. Were the pretrained backbones fed the [0, 1] images from Algorithm 1, or each backbone's own preprocessing? (`backbone-input-preprocessing`)
+12. How were the 64x64 images turned into the 224x224 input that Fig. 4 shows for EfficientNet-B0 and B3? (`efficientnet-input-size`)
 
 No contacts were made.
