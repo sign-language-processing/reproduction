@@ -1437,10 +1437,6 @@
     "selected_preference": 3,
     "reason": "No target-author implementation found. Reconstruct classificationrecipe while using unmodifiedpinnedofficialbackbone; unrelatedBdSL-Model-Comparisonrepository notused as authorscode."
   },
-  "author_contact": {
-    "contacted": false,
-    "detail": "No authorscontacted."
-  },
   "comparison_plan": {
     "comparable_reconstruction": true,
     "basis": "Primary test uses the same augmentation recipe as training, chosen before scores because section4 andFigure4 explicitly state test-set augmentation. Standard ColorJitter strength and fixed final evaluationseed314159 are authorized ordinary missing-detail assumptions. Deterministic test is a secondary diagnostic, never chosen by numerical closeness. Officialsplit/model/optimizer/epochs retained. Mechanical agreement threshold0.0005fraction, corresponding toone-decimalpercentage reporting; human reviewer decides scientificinterpretation."
@@ -1516,5 +1512,36 @@
       "requirement": "AGENTS.md requires the Reproduction Tracker export for queue-backed assignments.",
       "effect": "The two source hashes distinguish original assignment evidence from the later tracker snapshot. The snapshot confirms the final paper ID and requested table scope."
     }
-  ]
+  ],
+  "author_contact_decision": {
+    "reason_code": "pending_human",
+    "detail": "The seed, augmentation ranges, test-time transforms and optimizer settings are unstated. Only the authors can supply them. The questions have not been sent.",
+    "questions": [
+      {
+        "text": "Which seed was used?",
+        "related_ids": [
+          "guess-1"
+        ]
+      },
+      {
+        "text": "Which ColorJitter ranges were used?",
+        "related_ids": [
+          "guess-2"
+        ]
+      },
+      {
+        "text": "Were the training augmentations also applied at test time, as Section 4 and Figure 4 suggest?",
+        "related_ids": [
+          "guess-3"
+        ]
+      },
+      {
+        "text": "Which epoch is reported, and which Adam settings, precision, resizing and fill were used?",
+        "related_ids": [
+          "guess-5"
+        ]
+      }
+    ]
+  },
+  "contacts": []
 }

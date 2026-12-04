@@ -194,3 +194,16 @@ Modal billing attributes 16.3601 GPU-hours and USD 20.7086 in app charges to the
 ## Evidence verification (2026-11-23)
 
 Retrieved 5 retained result files through the `repro-sign` wrapper and verified each SHA-256 against the run ledger. Matched the 20 ledger values to the retained evaluation summaries and checked the SHA-256 of the native result objects. The audit used the retained outputs and did not execute a model.
+
+## Author and team contact
+
+**Decision:** `pending_human`. The 2022 How2Sign corpus and checkpoint behind Table 5 cannot be established from the available 2023 artifacts, and some evaluation details are unstated. Only the authors can settle these. The questions have not been sent.
+
+Draft questions, awaiting a human to send them:
+
+1. Which processed How2Sign corpus produced Table 5: which sentences were kept or removed, and how does it relate to the 2023 released features and splits? (`how2sign-cleaned-protocol`, `how2sign-available-author-release-reconstruction`)
+2. Which checkpoint does Table 5 report, given that the thesis mentions a 24-hour budget and Table 3 gives 13 epochs? (`how2sign-cleaned-protocol`)
+3. How was English text normalized before computing WER and BLEU on How2Sign? (`english-wer-convention`)
+4. Which seed and version of the cited recipe and features were used for PHOENIX? (`guess-1`)
+
+No contacts were made.

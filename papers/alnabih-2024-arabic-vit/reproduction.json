@@ -1096,7 +1096,6 @@
     ],
     "conclusion": "No author implementation, split file, or finetuned checkpoint found. Generic unrelated Arabic sign repositories are not faithful experimental artifacts. Preference level 3 applies only to diagnostic reimplementation."
   },
-  "contacts": [],
   "environment": {
     "base_image": "ghcr.io/sign-language-processing/reproduction:latest",
     "resolved_modal_image_id": "im-VsmEEbnMoCD0ZCEe0jbT2Q",
@@ -1213,5 +1212,32 @@
       "description": "Table 3 large model precision/F1 are 99.3/99.4, but conclusion states 99.4/99.3. Table4 requests accuracy only, so this does not alter selected target."
     }
   ],
-  "noncompliance": []
+  "noncompliance": [],
+  "author_contact_decision": {
+    "reason_code": "pending_human",
+    "detail": "Table 2's split sizes conflict with the 54,049 images stated in the text, and the training settings are unstated. Only the authors can settle these. The questions have not been sent.",
+    "questions": [
+      {
+        "text": "Table 2 totals 54,075 images, while Sections 3.2 and 4.1 and the dataset give 54,049. Which images formed the training, validation and test splits, and can the split be shared?",
+        "related_ids": [
+          "split-discrepancy",
+          "authorized-reconstruction",
+          "split-conflict"
+        ]
+      },
+      {
+        "text": "Which epochs, batch size, optimizer, learning rate and schedule were used, which layers were frozen, and which checkpoint is reported?",
+        "related_ids": [
+          "authorized-reconstruction"
+        ]
+      },
+      {
+        "text": "Table 3 gives precision and F1 of 99.3 and 99.4 for the large model, but the conclusion states 99.4 and 99.3. Which is correct?",
+        "related_ids": [
+          "secondary-reporting-inconsistency"
+        ]
+      }
+    ]
+  },
+  "contacts": []
 }

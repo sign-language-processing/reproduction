@@ -156,6 +156,26 @@ unset environment variable, a skipped discussion — sits in `guesses_and_deviat
 `noncompliance`, and the converse. An empty array is a claim that there are none, so it deserves the
 same scrutiny as a full one.
 
+**Author contact is decided and justified.** The validator checks that `author_contact_decision`
+and `contacts` are consistent, not that they are true. For `human_declined`, check that the
+evidence shows a human made the decision. For the `not_needed_*` codes, check the guesses for
+questions the authors could answer. `pending_human` may merge; someone should then decide and send
+the questions. Neither the questions nor any message may contain reproduced values. To list what
+is waiting for a human or for a reply:
+
+```bash
+python3 - <<'EOF'
+import json, pathlib
+for path in sorted(pathlib.Path("papers").glob("*/reproduction.json")):
+    record = json.loads(path.read_text())
+    if record["author_contact_decision"]["reason_code"] == "pending_human":
+        print(path.parent.name, "pending_human")
+    for contact in record["contacts"]:
+        if contact["response"] is None:
+            print(path.parent.name, contact["id"], "no reply as of", contact["no_reply_as_of"])
+EOF
+```
+
 **Pins are immutable.** Every Git source pinned to a full commit SHA, never a branch or tag;
 non-Git artifacts carrying a checksum; Hugging Face revisions pinned. A reviewer should be able
 to fetch exactly what ran.

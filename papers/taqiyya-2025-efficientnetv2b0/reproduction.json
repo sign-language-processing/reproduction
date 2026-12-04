@@ -3763,10 +3763,6 @@
     "selected_preference": 3,
     "reason": "No author implementation located after paper, author/thesis, institutional and repository discovery. Reconstruct from paper with pinned standard Keras components."
   },
-  "author_contact": {
-    "contacted": false,
-    "detail": "No author communication occurred."
-  },
   "comparison_plan": {
     "comparable_reconstruction": true,
     "basis": "Official dataset, exact split counts, selected published hyperparameters and all four model parameter counts reproduced. Routine optimizer, seed and preprocessing details were explicitly reconstructed before full runs. Compare mechanically at the printed four-decimal fraction precision (absolute difference below 0.00005). No scientific success or failure claim; stochastic variability is not quantified by a single seed."
@@ -3954,5 +3950,37 @@
       "requirement": "AGENTS.md requires the Reproduction Tracker export for queue-backed assignments.",
       "effect": "The two source hashes distinguish original assignment evidence from the later tracker snapshot. The snapshot confirms the final paper ID and requested table scope."
     }
-  ]
+  ],
+  "author_contact_decision": {
+    "reason_code": "pending_human",
+    "detail": "The split, augmentation, optimizer, head, input scaling and freezing are unstated. Only the authors can supply them. The questions have not been sent.",
+    "questions": [
+      {
+        "text": "Which images formed each split, which seed was used, and was augmentation applied before splitting?",
+        "related_ids": [
+          "guess-1",
+          "guess-6"
+        ]
+      },
+      {
+        "text": "How many augmented NULL images were added, and with which transforms?",
+        "related_ids": [
+          "guess-2"
+        ]
+      },
+      {
+        "text": "Which optimizer, learning rate, loss, dense-layer activation and framework were used, and which backbone layers were trainable?",
+        "related_ids": [
+          "guess-3"
+        ]
+      },
+      {
+        "text": "How were inputs scaled for each pretrained backbone?",
+        "related_ids": [
+          "guess-4"
+        ]
+      }
+    ]
+  },
+  "contacts": []
 }
