@@ -5321,10 +5321,6 @@
     "DataverseAPI dataset metadata returned browserchallenge; ordinarybrowser navigation workedwithoutchallenge and exposed publicfileIDs. PublicfiledownloadAPI worked. No access control bypass or author contact.",
     "UPC-linked author presentation, all slides and speaker notes: protocol confirmations but no retained sentence IDs or released experiment configuration."
   ],
-  "author_contact": {
-    "contacted": false,
-    "reason": "No author contact authorized."
-  },
   "environment": {
     "dockerfile": "papers/camgoz-2020-slt/Dockerfile",
     "dockerfile_sha256": "e630a776dd5ed9db39261b092943a1886de80b0b339f20f6ed6cd9727f68094a",
@@ -5594,5 +5590,37 @@
         "how2sign-final-collection-parallel-001"
       ]
     }
-  ]
+  ],
+  "author_contact_decision": {
+    "reason_code": "pending_human",
+    "detail": "The 2022 How2Sign corpus and checkpoint behind Table 5 cannot be established from the available 2023 artifacts, and some evaluation details are unstated. Only the authors can settle these. The questions have not been sent.",
+    "questions": [
+      {
+        "text": "Which processed How2Sign corpus produced Table 5: which sentences were kept or removed, and how does it relate to the 2023 released features and splits?",
+        "related_ids": [
+          "how2sign-cleaned-protocol",
+          "how2sign-available-author-release-reconstruction"
+        ]
+      },
+      {
+        "text": "Which checkpoint does Table 5 report, given that the thesis mentions a 24-hour budget and Table 3 gives 13 epochs?",
+        "related_ids": [
+          "how2sign-cleaned-protocol"
+        ]
+      },
+      {
+        "text": "How was English text normalized before computing WER and BLEU on How2Sign?",
+        "related_ids": [
+          "english-wer-convention"
+        ]
+      },
+      {
+        "text": "Which seed and version of the cited recipe and features were used for PHOENIX?",
+        "related_ids": [
+          "guess-1"
+        ]
+      }
+    ]
+  },
+  "contacts": []
 }

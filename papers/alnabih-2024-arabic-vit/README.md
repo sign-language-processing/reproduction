@@ -108,3 +108,15 @@ Modal billing attributes 0.5658 GPU-hours and USD 1.5482 in app charges to the r
 ## Evidence verification (2026-11-23)
 
 Retrieved 3 retained result files through the `repro-sign` wrapper and verified each SHA-256 against the run ledger. Recomputed accuracy from saved predictions and checked that the three partitions are disjoint, exhaustive, and match the test prediction indices. The audit used the retained outputs and did not execute a model.
+
+## Author and team contact
+
+**Decision:** `pending_human`. Table 2's split sizes conflict with the 54,049 images stated in the text, and the training settings are unstated. Only the authors can settle these. The questions have not been sent.
+
+Draft questions, awaiting a human to send them:
+
+1. Table 2 totals 54,075 images, while Sections 3.2 and 4.1 and the dataset give 54,049. Which images formed the training, validation and test splits, and can the split be shared? (`split-discrepancy`, `authorized-reconstruction`, `split-conflict`)
+2. Which epochs, batch size, optimizer, learning rate and schedule were used, which layers were frozen, and which checkpoint is reported? (`authorized-reconstruction`)
+3. Table 3 gives precision and F1 of 99.3 and 99.4 for the large model, but the conclusion states 99.4 and 99.3. Which is correct? (`secondary-reporting-inconsistency`)
+
+No contacts were made.

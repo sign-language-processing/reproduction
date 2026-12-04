@@ -110,7 +110,7 @@ The four corrected runs consumed 2.712 measured GPU-hours in parallel, with a pl
 
 Every native checkpoint, probability/prediction array, split, model definition, hardware record, freeze and raw metric is retained under the corresponding `modal://taqiyya-2025-efficientnetv2b0-results/` Volume, in the model-specific full-run directories listed in reproduction.json, with its checksum and run linkage in reproduction.json. Sanitized logs and the invalid historical source are retained separately. No checkpoint or dataset is committed or republished.
 
-No remaining question requires human action. Exact historical seed, augmentation draws, optimizer/defaults, freezing and stopping monitor are disclosed reconstruction assumptions; numerical proximity cannot resolve those unpublished choices. No original author was contacted.
+Exact historical seed, augmentation draws, optimizer/defaults, freezing and stopping monitor are disclosed reconstruction assumptions; numerical proximity cannot resolve those unpublished choices. No original author was contacted.
 
 ## Conclusion assessment (2026-10-03)
 
@@ -158,3 +158,16 @@ Modal billing attributes 3.9230 GPU-hours and USD 7.4817 in app charges to the r
 Retrieved 8 retained result files through the `repro-sign` wrapper and verified each SHA-256 against the run ledger. Recomputed all four accuracies on the same test indices and verified the prediction argmax for each saved probability array. The audit used the retained outputs and did not execute a model.
 
 For an independent repeat, choose an unused `--run-suffix` and declare its ceilings before launch. The original commands and source hashes remain in the historical ledger.
+
+## Author and team contact
+
+**Decision:** `pending_human`. The split, augmentation, optimizer, head, input scaling and freezing are unstated. Only the authors can supply them. The questions have not been sent.
+
+Draft questions, awaiting a human to send them:
+
+1. Which images formed each split, which seed was used, and was augmentation applied before splitting? (`guess-1`, `guess-6`)
+2. How many augmented NULL images were added, and with which transforms? (`guess-2`)
+3. Which optimizer, learning rate, loss, dense-layer activation and framework were used, and which backbone layers were trainable? (`guess-3`)
+4. How were inputs scaled for each pretrained backbone? (`guess-4`)
+
+No contacts were made.

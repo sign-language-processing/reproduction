@@ -100,3 +100,16 @@ Modal billing attributes 0.7456 GPU-hours and USD 1.0764 in app charges to the r
 Retrieved 2 retained result files through the `repro-sign` wrapper and verified each SHA-256 against the run ledger. Recomputed accuracy and macro F1 from the saved BDSL49 predictions. The audit used the retained outputs and did not execute a model.
 
 For an independent repeat, choose an unused `--run-suffix` and declare its ceilings before launch. The original commands and source hashes remain in the historical ledger.
+
+## Author and team contact
+
+**Decision:** `pending_human`. The seed, augmentation ranges, test-time transforms and optimizer settings are unstated. Only the authors can supply them. The questions have not been sent.
+
+Draft questions, awaiting a human to send them:
+
+1. Which seed was used? (`guess-1`)
+2. Which ColorJitter ranges were used? (`guess-2`)
+3. Were the training augmentations also applied at test time, as Section 4 and Figure 4 suggest? (`guess-3`)
+4. Which epoch is reported, and which Adam settings, precision, resizing and fill were used? (`guess-5`)
+
+No contacts were made.
