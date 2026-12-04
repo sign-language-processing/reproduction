@@ -156,6 +156,26 @@ unset environment variable, a skipped discussion — sits in `guesses_and_deviat
 `noncompliance`, and the converse. An empty array is a claim that there are none, so it deserves the
 same scrutiny as a full one.
 
+**Author contact is decided and justified.** The validator checks that `author_contact_decision`
+and `contacts` are consistent, not that they are true. For `human_declined`, check that the
+evidence shows a human made the decision. For the `not_needed_*` codes, check the guesses for
+questions the authors could answer. `pending_human` may merge; someone should then decide and send
+the questions. Neither the questions nor any message may contain reproduced values. To list what
+is waiting for a human or for a reply:
+
+```bash
+python3 - <<'EOF'
+import json, pathlib
+for path in sorted(pathlib.Path("papers").glob("*/reproduction.json")):
+    record = json.loads(path.read_text())
+    if record["author_contact_decision"]["reason_code"] == "pending_human":
+        print(path.parent.name, "pending_human")
+    for contact in record["contacts"]:
+        if contact["response"] is None:
+            print(path.parent.name, contact["id"], "no reply as of", contact["no_reply_as_of"])
+EOF
+```
+
 **Pins are immutable.** Every Git source pinned to a full commit SHA, never a branch or tag;
 non-Git artifacts carrying a checksum; Hugging Face revisions pinned. A reviewer should be able
 to fetch exactly what ran.
@@ -199,3 +219,17 @@ conflict of interest and hand it to someone else.
 
 Interpretation of outcomes is Team C's job. Reviewers here confirm that the numbers and evidence
 are sound, not whether a paper "passed".
+
+## Releasing the base image
+
+The base image `ghcr.io/sign-language-processing/reproduction` is versioned separately from the
+repository. Repository releases (`v2.0.0`, …) never build it; only image tags do.
+
+1. Merge the `Dockerfile` change to `main`.
+2. Push a tag `image-v<NGC version>.<build>` on that commit, for example `image-v26.04.01` for the
+   first build on NGC PyTorch 26.04. The workflow publishes the image as `v26.04.01` and moves
+   `:latest`.
+3. The workflow run's summary shows the new digest. Open a PR that updates the pinned digest in
+   `AGENTS.md`. Agents start using the new image only once that PR merges.
+
+Existing reproductions keep the digest they pinned; never repoint them to a newer image.

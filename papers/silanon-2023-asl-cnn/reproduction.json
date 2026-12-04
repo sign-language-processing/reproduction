@@ -268,5 +268,44 @@
       "basis": "Final tensors before the inferred dense classifier stages; defaults are explicit rather than score-tuned"
     }
   ],
-  "noncompliance": []
+  "noncompliance": [],
+  "author_contact_decision": {
+    "reason_code": "pending_human",
+    "detail": "The paper states the overall protocol, but the split, input size, padding, optimizer, checkpoint rule and SVM settings are unstated, and only the authors can supply them. The questions have not been sent.",
+    "questions": [
+      {
+        "text": "Which images formed the 80:20 split, and which seed was used? Can the split, or the saved offline-augmented validation images, be shared?",
+        "related_ids": [
+          "random-split-seed",
+          "augmentation-samples"
+        ]
+      },
+      {
+        "text": "Which input size and convolution padding did both networks use?",
+        "related_ids": [
+          "image-resizing",
+          "convolution-padding"
+        ]
+      },
+      {
+        "text": "Which optimizer and learning rate were used?",
+        "related_ids": [
+          "optimizer-learning-rate"
+        ]
+      },
+      {
+        "text": "Which checkpoint does Table III report for each CNN?",
+        "related_ids": [
+          "cnn-checkpoint-rule"
+        ]
+      },
+      {
+        "text": "Which layer's features did the RBF-SVMs use, and with which C and gamma?",
+        "related_ids": [
+          "rbf-svm-details"
+        ]
+      }
+    ]
+  },
+  "contacts": []
 }

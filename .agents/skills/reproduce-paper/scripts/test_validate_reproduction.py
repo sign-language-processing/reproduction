@@ -149,6 +149,11 @@ def valid_document() -> dict:
         "gates": [],
         "guesses_and_deviations": [],
         "noncompliance": [],
+        "author_contact_decision": {
+            "reason_code": "not_needed_artifacts_sufficient",
+            "detail": "The released code specifies the protocol.",
+        },
+        "contacts": [],
     }
 
 
@@ -172,6 +177,13 @@ def readme_text(document: dict) -> str:
             "Guesses and deviations", document.get("guesses_and_deviations") or []
         )
         + readme_section("Noncompliance", document.get("noncompliance") or [])
+        + readme_section(
+            "Author and team contact",
+            [
+                {"id": document["author_contact_decision"].get("reason_code")},
+                *document.get("contacts", []),
+            ],
+        )
     )
 
 
@@ -198,7 +210,10 @@ def tracker_export(**paper: object) -> dict:
 
 class ValidatorTest(unittest.TestCase):
     def validate(
-        self, document: dict, readme: str | None = None
+        self,
+        document: dict,
+        readme: str | None = None,
+        files: dict[str, str] | None = None,
     ) -> subprocess.CompletedProcess[str]:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -214,6 +229,8 @@ class ValidatorTest(unittest.TestCase):
             if readme is None:
                 readme = readme_text(document)
             (root / "README.md").write_text(readme, encoding="utf-8")
+            for name, text in (files or {}).items():
+                (root / name).write_text(text, encoding="utf-8")
             return subprocess.run(
                 ["python3", str(VALIDATOR), str(root)],
                 check=False,
@@ -269,6 +286,32 @@ class ValidatorTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         del document["artifacts"][1]["uri"]
         self.assert_invalid(document, "needs uri; use null")
+
+    def test_base_images_are_pinned(self) -> None:
+        image = "ghcr.io/sign-language-processing/reproduction"
+        pinned = f"FROM {image}@sha256:{'a' * 64}\nRUN echo ok:latest\n"
+        result = self.validate(valid_document(), files={"Dockerfile": pinned})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        cases = {
+            "Dockerfile": (
+                f"FROM {image}:latest\n",
+                "references the study base image by tag",
+            ),
+            "Dockerfile.gpu": (
+                f"FROM {image}:v26.02.02\n",
+                "references the study base image by tag",
+            ),
+            "modal_app.py": (
+                "image = modal.Image.from_registry('python:latest')\n",
+                "uses a :latest base image",
+            ),
+            "Dockerfile.cpu": ("FROM python:latest\n", "uses a :latest base image"),
+        }
+        for name, (text, message) in cases.items():
+            with self.subTest(name):
+                result = self.validate(valid_document(), files={name: text})
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(f"{name} {message}", result.stderr)
 
     def test_readme_paper_id_matches_record(self) -> None:
         document = valid_document()
@@ -451,6 +494,11 @@ class ValidatorTest(unittest.TestCase):
             "gate_ids": ["evaluation-split"],
             "evidence": ["Table 1 gives counts but no split identifiers."],
         }
+        document["author_contact_decision"] = {
+            "reason_code": "human_declined",
+            "detail": "A reply is unlikely.",
+            "evidence": ["2026-12-01: the operator decided."],
+        }
         result = self.validate(document)
         self.assertEqual(result.returncode, 0, result.stderr)
 
@@ -579,6 +627,180 @@ class ValidatorTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("needs a non-empty requirement", result.stderr)
         self.assertIn("references unknown run 'missing-run'", result.stderr)
+
+    def contact_document(self, **changes: object) -> dict:
+        document = valid_document()
+        document["guesses_and_deviations"] = [
+            {"id": "split", "kind": "guess", "description": "Split unpublished."}
+        ]
+        document["author_contact_decision"] = {
+            "reason_code": "contacted",
+            "detail": "The authors were asked for the split.",
+        }
+        document["contacts"] = [
+            {
+                "id": "author-questions-1",
+                "kind": "post_attempt_author_clarification",
+                "party": "Paper authors",
+                "sent_at": "2026-12-02",
+                "sent_by_role": "study team member",
+                "purpose": "Ask for the split.",
+                "related_ids": ["split"],
+                "results_disclosed": False,
+                "response": None,
+                "response_at": None,
+                "no_reply_as_of": "2026-12-20",
+                "changed": None,
+                **changes,
+            }
+        ]
+        return document
+
+    def decision_document(self, reason_code: str, **fields: object) -> dict:
+        document = self.contact_document()
+        document["contacts"] = []
+        document["author_contact_decision"] = {
+            "reason_code": reason_code,
+            "detail": "Fixture.",
+            **fields,
+        }
+        return document
+
+    def assert_valid(self, document: dict) -> None:
+        result = self.validate(document)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_contact_decision_and_contacts_are_required(self) -> None:
+        readme = readme_text(valid_document())
+        for key, message in (
+            ("author_contact_decision", "author_contact_decision must be an object"),
+            ("contacts", "contacts must be an array"),
+        ):
+            document = valid_document()
+            del document[key]
+            result = self.validate(document, readme)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(message, result.stderr)
+
+    def test_legacy_author_contact_is_rejected(self) -> None:
+        document = valid_document()
+        document["author_contact"] = "None."
+        self.assert_invalid(document, "author_contact is no longer supported")
+
+    def test_contact_entries_are_controlled(self) -> None:
+        self.assert_valid(self.contact_document())
+        answered = {
+            "response": "Split supplied.",
+            "response_at": "2026-12-10",
+            "no_reply_as_of": None,
+            "changed": "The guess was replaced.",
+        }
+        self.assert_valid(self.contact_document(**answered))
+        for changes, message in (
+            ({"kind": "email"}, "has invalid kind"),
+            ({"note": "x"}, "unknown field 'note'"),
+            ({"related_ids": ["missing"]}, "unknown gate or guess 'missing'"),
+            ({"sent_at": "2026-02-30"}, "sent_at must be null or a YYYY-MM-DD"),
+            ({"no_reply_as_of": None}, "needs a response or no_reply_as_of"),
+            ({"response_at": "2026-12-10"}, "has response_at but no response"),
+            (answered | {"changed": None}, "so it needs changed"),
+            (answered | {"no_reply_as_of": "2026-12-20"}, "both a response and"),
+            ({"results_disclosed": None}, "must be true or false"),
+            ({"purpose": " "}, "needs a non-empty purpose"),
+            ({"changed": " "}, "changed must be null or non-empty"),
+        ):
+            with self.subTest(changes=changes):
+                self.assert_invalid(self.contact_document(**changes), message)
+        document = self.contact_document()
+        del document["contacts"][0]["response_at"]
+        self.assert_invalid(document, "needs response_at")
+
+    def test_disclosed_results_need_noncompliance(self) -> None:
+        self.assert_valid(
+            self.contact_document(results_disclosed=True, sent_at="2026-11-30")
+        )
+        for sent_at in ("2026-12-01", None):
+            document = self.contact_document(results_disclosed=True, sent_at=sent_at)
+            self.assert_invalid(document, "disclosed results; record the lapse")
+            document["noncompliance"] = [
+                {
+                    "id": "results-disclosed",
+                    "description": "The message contained reproduced values.",
+                    "requirement": "AGENTS.md, Reporting integrity.",
+                    "contact_ids": ["author-questions-1"],
+                }
+            ]
+            self.assert_valid(document)
+            document["noncompliance"][0]["contact_ids"] = ["missing"]
+            self.assert_invalid(document, "unknown contact 'missing'")
+
+    def test_contact_decision_must_fit_the_record(self) -> None:
+        question = {"text": "Which split?", "related_ids": ["split"]}
+        self.assert_valid(self.decision_document("pending_human", questions=[question]))
+        self.assert_valid(
+            self.decision_document("human_declined", evidence=["2026-12-01: operator."])
+        )
+        agrees = self.decision_document("not_needed_agrees")
+        self.assert_invalid(agrees, "needs numerical_agreement agrees")
+        agrees["status"]["numerical_agreement"] = "agrees"
+        self.assert_valid(agrees)
+        for document, message in (
+            (self.decision_document("not_authorized"), "invalid reason_code"),
+            (self.decision_document("contacted"), "needs an author contact"),
+            (self.decision_document("third_party_blocker"), "needs pipeline blocked"),
+            (self.decision_document("human_declined"), "evidence must be an array"),
+            (
+                self.decision_document("human_declined", evidence=[]),
+                "evidence must be an array",
+            ),
+            (
+                self.decision_document("contacted", evidence=["x"]),
+                "unknown field 'evidence'",
+            ),
+            (self.decision_document("pending_human"), "must be a non-empty array"),
+            (
+                self.decision_document(
+                    "pending_human", questions=[question | {"related_ids": []}]
+                ),
+                "related_ids must not be empty",
+            ),
+            (
+                self.decision_document("pending_human", questions=["Which split?"]),
+                "questions[0] must be an object",
+            ),
+            (
+                self.decision_document(
+                    "pending_human", questions=[question | {"text": ""}]
+                ),
+                "questions[0] needs text",
+            ),
+            (self.decision_document("human_declined", detail=""), "needs detail"),
+        ):
+            with self.subTest(message=message):
+                self.assert_invalid(document, message)
+
+    def test_artifacts_cannot_suffice_when_information_is_missing(self) -> None:
+        for pipeline in ("insufficient_information", "blocked_on_data"):
+            document = self.decision_document("not_needed_artifacts_sufficient")
+            document["status"]["pipeline"] = pipeline
+            self.assert_invalid(document, "contradicts pipeline")
+
+    def test_data_contacts_are_not_author_contact(self) -> None:
+        document = self.contact_document(kind="data_access")
+        self.assert_invalid(document, "contacted needs an author contact")
+        self.assert_valid(self.contact_document(kind="author_artifact_request"))
+
+    def test_readme_lists_decision_and_contacts(self) -> None:
+        document = self.contact_document()
+        readme = readme_text(document)
+        for old, new in (
+            ("`contacted`", "x"),
+            ("`author-questions-1`", "x"),
+            ("## Author and team contact", "## Contact"),
+        ):
+            result = self.validate(document, readme.replace(old, new))
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Author and team contact", result.stderr)
 
     def test_legacy_deviation_and_guess_keys_are_rejected(self) -> None:
         document = valid_document()

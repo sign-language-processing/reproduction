@@ -378,13 +378,6 @@ gate applies.
 
 ## Author and team contact
 
-The author-contact email at `author-contact.md` was **sent 2026-09-08** by a study team member,
-from a personal mail client outside this repository, to c.partaourides@cut.ac.cy and
-sotirios.chatzis@cut.ac.cy, cc ai.voskou@edu.cut.ac.cy and dkosmo@upatras.gr. It listed every
-missing hyperparameter with the value this attempt used, gave the reproduced-vs-paper
-numbers, and asked whether code is available.
+**Decision:** `contacted`. The authors were asked after the independent attempt for every missing hyperparameter and for code. The attempt was closed on 2026-09-30 without a reply. The later encoder fix and re-runs came from an internal review (issue #103), not from the authors.
 
-**No reply had been received by 2026-09-30 (22 days), and the attempt was closed on that
-basis.** Nothing in this report came from the authors: every hyperparameter under "Guesses
-and deviations" is an independent inference from the paper text. This was
-post-independent-attempt author help, not Team S data coordination.
+- `author-questions-1` (`post_attempt_author_clarification`): The paper's four authors: c.partaourides@cut.ac.cy and sotirios.chatzis@cut.ac.cy, cc ai.voskou@edu.cut.ac.cy and dkosmo@upatras.gr. Sent: 2026-09-08, by: study team member. Request the unspecified training and SB-GRU hyperparameters and ask whether code is available. Lists every guessed value and the reproduced-vs-paper numbers. Sent from a personal mail client outside this repository; the text at author-contact.md is the email sent. No reply as of 2026-09-30. Reproduced values were disclosed. Changed: Nothing. No author information reached this attempt, so every hyperparameter in guesses_and_deviations remains an independent inference from the paper text.

@@ -129,7 +129,7 @@ The cache is an optimization, never a source of provenance. Pin every Hugging Fa
 
 Run Modal commands through `.agents/skills/reproduce-paper/scripts/modal_repro_sign.sh`. The wrapper forces `MODAL_PROFILE=repro-sign` and verifies the profile and token before forwarding the command. Do not bypass it with bare `modal`, a different profile, or credentials supplied in command arguments; the user-run authentication bootstrap below is the sole exception.
 
-If the Modal CLI is unavailable, install it with `python3 -m pip install modal`. The user must then run the interactive authentication bootstrap:
+If the Modal CLI is unavailable, install it with `python3 -m pip install modal`. Ask for permission before installing packages into a system or shared interpreter. The user must then run the interactive authentication bootstrap:
 
 ```bash
 modal setup
@@ -139,13 +139,13 @@ If the `repro-sign` profile or authentication is unavailable or invalid, ask the
 
 ## Environment and compute gate
 
-GPU reproductions normally start from:
+GPU reproductions normally start from the study base image, pinned by digest:
 
 ```dockerfile
-FROM ghcr.io/sign-language-processing/reproduction:latest
+FROM ghcr.io/sign-language-processing/reproduction@sha256:305b6165d306192996358ca312d9a751fa409f43063a76dc7758880a8f905291
 ```
 
-The image supplies NVIDIA NGC PyTorch, FFmpeg 4.x, decord, and `INSTALLED_STABLE_PACKAGES`. CPU-only reproductions should use a small `python:3.X-slim` matching the paper. Consult `libraries/*.md` for each heavy dependency before changing the environment.
+That digest is image release `v26.02.02`, the current `:latest`. `:latest` is mutable and moves with every image release, so never commit it in a `FROM` or `from_registry`; use it only to look up the current digest (`docker pull ghcr.io/sign-language-processing/reproduction:latest` prints it), then pin that digest and record it in the run entry. The image supplies NVIDIA NGC PyTorch, FFmpeg 4.x, decord, and `INSTALLED_STABLE_PACKAGES`. CPU-only reproductions should use a small `python:3.X-slim` matching the paper. Consult `libraries/*.md` for each heavy dependency before changing the environment.
 
 Choose CUDA and framework versions for the hardware that will actually run the job. Blackwell GPUs require recent kernels; A100/H100 jobs may use older versions when needed. Try the repository base image first and prefer a small compatibility patch over downgrading CUDA.
 
@@ -253,9 +253,13 @@ A reproduction is ready for review only when:
 
 ## Reporting integrity
 
-Never reproduce your own work. Contact original authors only after an independent attempt, except for Team S-coordinated data-access requests, and always report what the contact changed.
+Never reproduce your own work. Contact original authors only after an independent attempt, except for Team S-coordinated data-access requests, and always report what the contact changed. An attempt is finished once it reaches a terminal status, including a documented stop without runs.
 
-`README.md` is the complete human-readable report. It must include agent model/application attribution and its evidence or limits, citation and target scope, all source artifacts and pins, data provenance and permission basis, exact commands and environment, evidence and run IDs, hardware/runtime/GPU-hours/cost when available, target-by-target original and reproduced metrics, copied baselines, every guess and deviation, failed attempts, and author contact.
+Every record states in `author_contact_decision` why the authors were or were not contacted, and lists every contact in `contacts`; both are defined in `.agents/skills/reproduce-paper/references/evidence-and-retries.md`. When the authors could resolve an open question, draft the questions, record them as `pending_human`, and raise them with a human, who decides and sends them. Not being authorized to contact authors is the reason to ask a human, not the end of the matter.
+
+Never disclose reproduced values, or their difference from the paper, to the authors.
+
+`README.md` is the complete human-readable report. It must include agent model/application attribution and its evidence or limits, citation and target scope, all source artifacts and pins, data provenance and permission basis, exact commands and environment, evidence and run IDs, hardware/runtime/GPU-hours/cost when available, target-by-target original and reproduced metrics, copied baselines, every guess and deviation, failed attempts, the author-contact decision, and every contact.
 
 ## Repository tooling
 

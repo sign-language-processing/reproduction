@@ -116,7 +116,9 @@ This was a direct assignment rather than a queue candidate. It introduced no par
 
 ## Author and team contact
 
-No new author or Team S/R contact was required. The public author response supplied the previously missing feature files, and the run stayed within the declared single-GPU compute gate.
+**Decision:** `not_needed_artifacts_sufficient`. An earlier public author response had already supplied the missing feature files, and the published code and config specify the protocol. No new author or Team S/R contact was required.
+
+No contacts were made.
 
 ## Use and limitations
 

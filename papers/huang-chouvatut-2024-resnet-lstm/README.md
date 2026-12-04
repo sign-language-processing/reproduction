@@ -109,3 +109,18 @@ The data command verifies/populates `datasets/lsa64`. Training builds from the r
 | Dataset | [Official LSA64 release](https://midusi.github.io/lsa64/) | Original archive SHA-256 `218197acaa188583c1f06d149750af6af0d6b2bd44a627550d55773f5eefb20e` | 3,200 original RGB MP4s |
 
 All video decoding uses `simple-video-utils==0.7.4`. The dataset manifest on the shared `datasets` Volume records the source archive, paths, and 3,200-clip count.
+
+## Author and team contact
+
+**Decision:** `pending_human`. The two held-out signers are unpublished and only the authors know them. The questions have not been sent.
+
+Draft questions, awaiting a human to send them:
+
+1. Which two LSA64 signers form the test set? (`paper-signer-split`, `signer-split`)
+2. Was Table 3's 30-epoch row a separate run, or epoch 30 of a 50-epoch run? (`epoch-count`)
+3. How were the 16 frames chosen, and which resizing and normalization were applied? (`frame-selection`, `resize-policy`, `normalization`)
+4. What are the widths of the modified fully-connected layer and the LSTM, and how many LSTM layers are there? (`projection-and-lstm`)
+5. Which optimizer, label-smoothing factor, scheduler quantity and seed were used? (`optimizer`, `label-smoothing`, `scheduler-monitor`, `seed`)
+6. Which ImageNet-pretrained ResNet-18 weights were used? (`pretrained-encoder`)
+
+No contacts were made.

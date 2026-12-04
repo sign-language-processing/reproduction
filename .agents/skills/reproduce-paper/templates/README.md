@@ -92,9 +92,9 @@ Mirror `reproduction.json.guesses_and_deviations`: one column per field the vali
 
 ## Noncompliance
 
-| ID | Description | Requirement | Run IDs | Effect | Resolution |
-| --- | --- | --- | --- | --- | --- |
-|  |  |  |  |  |  |
+| ID | Description | Requirement | Run IDs | Contact IDs | Effect | Resolution |
+| --- | --- | --- | --- | --- | --- | --- |
+|  |  |  |  |  |  |  |
 
 Mirror `reproduction.json.noncompliance` the same way, one column per allowed field: every point where this attempt did not meet a requirement of the study's own contract, such as a ceiling not declared before launch. These concern the process, not fidelity to the paper, so they never belong under Guesses and deviations. Write "None." when the list is empty.
 
@@ -108,4 +108,10 @@ Record how queue comments, copied-score, ethics, and human-evaluation flags were
 
 ## Author and team contact
 
-State none, or who was contacted, when, why, the response, and what it changed. Distinguish Team S data-access coordination from post-attempt author help.
+**Decision:** the `reason_code` from `reproduction.json.author_contact_decision` in backticks, then its detail, and its evidence or draft questions if it has them.
+
+| ID | Kind | Party | Sent | Sent by (role) | Purpose | Related IDs | Results disclosed | Response and date, or no reply as of | Changed |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+|  |  |  |  |  |  |  |  |  |  |
+
+Mirror `reproduction.json.contacts`, with each ID in backticks; write "No contacts were made." when it is empty. Never write reproduced values into questions or messages to authors.

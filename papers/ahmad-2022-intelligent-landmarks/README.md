@@ -186,3 +186,18 @@ evidence, so a fresh output Volume is required for an independent rerun.
 Every Modal operation uses the `repro-sign` wrapper and mounts the shared
 `huggingface-cache` volume. There are no model publications, author contacts,
 or human participants.
+
+## Author and team contact
+
+**Decision:** `pending_human`. Table III's evaluation protocol is unpublished and only the authors can supply it. The questions have not been sent.
+
+Draft questions, awaiting a human to send them:
+
+1. Which split or cross-validation produced Table III for each dataset, how were folds formed and aggregated, and which seed was used? (`table-iii-evaluation-protocol`, `isl-hs-evaluation`, `asl-evaluation`)
+2. Which feature-reduction rule and threshold were applied, and was it fitted on training data only? (`feature-reduction`)
+3. For ISL-HS, were frames or whole videos scored, and how were frame predictions combined? (`isl-hs-evaluation`)
+4. Which 28 ASL Alphabet classes were used, and how were images without a detected hand handled? (`asl-class-set`, `asl-missing-detections`)
+5. Which MediaPipe version and settings were used, were landmarks in pixels or normalized units, and how were undefined slopes and angles handled? (`landmark-implementation-isl-hs`, `landmark-implementation-asl`, `landmark-coordinates`, `zero-division`)
+6. Which Random Forest settings besides the 100 trees differ from the library defaults? (`random-forest`)
+
+No contacts were made.
