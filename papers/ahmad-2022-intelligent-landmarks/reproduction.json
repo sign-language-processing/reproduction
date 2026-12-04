@@ -555,5 +555,54 @@
       ],
       "effect": "Modal billing cannot be matched to the run, so its GPU-hours and cost cannot be read from billing."
     }
-  ]
+  ],
+  "author_contact_decision": {
+    "reason_code": "pending_human",
+    "detail": "Table III's evaluation protocol is unpublished and only the authors can supply it. The questions have not been sent.",
+    "questions": [
+      {
+        "text": "Which split or cross-validation produced Table III for each dataset, how were folds formed and aggregated, and which seed was used?",
+        "related_ids": [
+          "table-iii-evaluation-protocol",
+          "isl-hs-evaluation",
+          "asl-evaluation"
+        ]
+      },
+      {
+        "text": "Which feature-reduction rule and threshold were applied, and was it fitted on training data only?",
+        "related_ids": [
+          "feature-reduction"
+        ]
+      },
+      {
+        "text": "For ISL-HS, were frames or whole videos scored, and how were frame predictions combined?",
+        "related_ids": [
+          "isl-hs-evaluation"
+        ]
+      },
+      {
+        "text": "Which 28 ASL Alphabet classes were used, and how were images without a detected hand handled?",
+        "related_ids": [
+          "asl-class-set",
+          "asl-missing-detections"
+        ]
+      },
+      {
+        "text": "Which MediaPipe version and settings were used, were landmarks in pixels or normalized units, and how were undefined slopes and angles handled?",
+        "related_ids": [
+          "landmark-implementation-isl-hs",
+          "landmark-implementation-asl",
+          "landmark-coordinates",
+          "zero-division"
+        ]
+      },
+      {
+        "text": "Which Random Forest settings besides the 100 trees differ from the library defaults?",
+        "related_ids": [
+          "random-forest"
+        ]
+      }
+    ]
+  },
+  "contacts": []
 }
