@@ -99,3 +99,9 @@ The first single-A100 segment reached a verified checkpoint at step 91,000 befor
 | Resumed | `ap-ndaVyaD00TOsiDttMuXGvX` | exit 0, all target scores produced | 16.17 h |
 
 The source checkpoint, prediction files, and configuration are recorded with immutable Hugging Face revision URLs and SHA-256 hashes in `reproduction.json`.
+
+## Author and team contact
+
+**Decision:** `not_needed_agrees`. Both in-scope targets agree with the published values. No new author contact was made.
+
+No contacts were made.

@@ -170,3 +170,19 @@ python3 papers/xie-2021-mltsf/scripts/test_pipeline.py
 ## Attribution
 
 Codex (GPT-6 Astra) implemented and ran the reproduction; session metadata identified GPT-6.1 Sol for part of the early execution and monitoring. Claude Code (Opus 5.5) then reviewed it and wrote up this report. Per-agent details are in `reproduction.json.agents`.
+
+## Author and team contact
+
+**Decision:** `pending_human`. No code was found, and the architecture, training and decoding details are incomplete. The questions have not been sent.
+
+Draft questions, awaiting a human to send them:
+
+1. Can the code or trained models be shared? (`reconstruction-protocol`)
+2. Is Table 2's channel sequence the one used, given that it differs from the cited FCN paper's? (`backbone-channels`)
+3. Which batch size, padding, normalization behaviour, precision and seed were used? (`batch-size`, `seed-and-precision`, `per-video-batchnorm-evaluation`)
+4. Which Adam settings, loss reduction and learning-rate decay epochs were used? (`optimizer-details`, `lr-milestones`)
+5. Were crops shared across frames, and how was temporal augmentation done, including for clips that became too short for CTC? (`spatial-crop`, `temporal-augmentation`, `ctc-valid-augmentation`)
+6. Which decoding, checkpoint rule, vocabulary and WER scorer were used? (`decoding`, `checkpoint-selection`, `vocabulary`, `scoring`)
+7. Which GFE loss weight, blank balancing and activation schedule were used? (`gfe-settings`)
+
+No contacts were made.

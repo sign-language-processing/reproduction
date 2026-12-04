@@ -4370,7 +4370,6 @@
       "status": "superseded: superseded by conditional_cost_revision and current conditional_architecture/conditional_optimization; original text retained as decision history."
     }
   ],
-  "contacts": [],
   "limitations": [
     "Absence of located code is not proof no code exists.",
     "References 36-39 were inspected (reference 38 in the accepted author manuscript). Four baseline accuracies match results on different datasets; the remaining accuracies and all 44 non-accuracy baseline values could not be traced to corresponding results. Copying remains an inference, not a confirmed fact.",
@@ -5404,5 +5403,97 @@
       }
     ]
   },
-  "noncompliance": []
+  "noncompliance": [],
+  "author_contact_decision": {
+    "reason_code": "pending_human",
+    "detail": "The image subset, split, fusion layout and search configuration are unpublished, which blocks every target. The questions have not been sent.",
+    "questions": [
+      {
+        "text": "Which images form the subset, how were they split, and can the file lists and seed be shared?",
+        "related_ids": [
+          "published-protocol",
+          "conditional-58000-subset",
+          "conditional-stratified-split",
+          "randomness"
+        ]
+      },
+      {
+        "text": "Which Wiener filter settings, resizing, normalization and augmentation were used?",
+        "related_ids": [
+          "conditional-wiener-filter",
+          "conditional-input-pipeline",
+          "conditional-no-augmentation"
+        ]
+      },
+      {
+        "text": "Which backbone variants, weights and output layers were used, and how were the three feature sets fused into a sequence?",
+        "related_ids": [
+          "conditional-feature-extractors",
+          "conditional-feature-endpoints",
+          "conditional-spatial-fusion"
+        ]
+      },
+      {
+        "text": "What are the BiGRU depth, width, dropout and classifier head?",
+        "related_ids": [
+          "conditional-bigru-classifier"
+        ]
+      },
+      {
+        "text": "Which layers were fine-tuned, for how many epochs, and with which optimizer, learning rates, loss and checkpoint rule?",
+        "related_ids": [
+          "conditional-two-stage-finetuning",
+          "final-training-duration",
+          "gradient-optimizer",
+          "conditional-loss-final-checkpoint"
+        ]
+      },
+      {
+        "text": "Which parameters did the search tune, over which bounds, with how many agents and iterations, and with which fitness?",
+        "related_ids": [
+          "search-parameters",
+          "conditional-search-budget",
+          "conditional-search-iterations",
+          "conditional-search-fitness"
+        ]
+      },
+      {
+        "text": "Are Equation 7's extra division, the error-proportional leader weights, Equation 12 and the crow branch rule as printed what was run?",
+        "related_ids": [
+          "conditional-equation7-interpretation",
+          "conditional-leader-weighting",
+          "conditional-mutation-selection",
+          "conditional-crow-branch-selection"
+        ]
+      },
+      {
+        "text": "How were the multiclass metrics averaged, and were the comparison rows run by the authors or copied?",
+        "related_ids": [
+          "conditional-evaluation-metrics",
+          "published-protocol"
+        ]
+      },
+      {
+        "text": "How exactly does the search proceed: the definitions of A, C and D in the leader proposals; how mutation is applied and combined; what X_N(t+1) and the flight length are in the crow step; whether the population is updated once per iteration or agent by agent; how positions are encoded and initialized; and how long each candidate is trained?",
+        "related_ids": [
+          "conditional-gwo-proposals",
+          "conditional-mutation-proposals",
+          "conditional-crow-starting-position",
+          "conditional-crow-flight-length",
+          "conditional-synchronous-search",
+          "search-coordinates-1d",
+          "search-initialization-1d",
+          "candidate-training-cached"
+        ]
+      },
+      {
+        "text": "Which layers were frozen and when, were frozen layers kept in evaluation mode, and how was the ViT gradually unfrozen?",
+        "related_ids": [
+          "module-modes",
+          "executed-cost-reduction-protocol"
+        ]
+      }
+    ]
+  },
+  "contacts": []
 }

@@ -99,3 +99,18 @@ To validate the report locally:
 ```bash
 python3 .agents/skills/reproduce-paper/scripts/validate_reproduction.py papers/alharthi-2023-arsl
 ```
+
+## Author and team contact
+
+**Decision:** `pending_human`. The official repository is empty, and the split, training settings and metric definitions are unpublished. The questions have not been sent.
+
+Draft questions, awaiting a human to send them:
+
+1. Can the code for the empty official repository be shared? (`training-protocol`)
+2. Which images or signers form each split, and which seed was used? (`split-and-randomness`, `training-protocol`)
+3. Which optimizer, learning rate, schedule and batch size were used, and which layers were trained? (`optimizer-lr-batch`, `trainable-layers`)
+4. What are the exact classifier heads and the full CNN-3 architecture? (`classifier-head`, `cnn3-architecture`)
+5. Which pretrained checkpoints were used, including the ViT variant, and how were images preprocessed and augmented? (`pretrained-checkpoints`, `input-processing`, `cnn-augmentation`)
+6. How were loss, precision, recall, F1 and AUC computed and averaged, and which epoch is reported? (`metric-protocol`, `loss-and-metrics`, `checkpoint-and-precision`)
+
+No contacts were made.
