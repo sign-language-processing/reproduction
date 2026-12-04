@@ -160,4 +160,6 @@ The queue record flags no ethical concern and no human evaluation; none was perf
 
 ## Author and team contact
 
-After run `full-1` had finished, a study team member sent the authors 25 questions on 2026-11-26, covering every guess listed above and asking for the original code. No result of this attempt was disclosed. No reply as of 2026-11-26, so the contact has changed nothing yet. The dataset owners gave the study access to the data and confirmed the permission to process it in the study's cloud workspace (gate `bsign22k-data-cloud-use`).
+**Decision:** `contacted`. The authors were asked after run full-1 to confirm or correct every guessed protocol detail and to share the code. Data access came earlier from the dataset owners.
+
+After run `full-1` had finished, a study team member sent the authors 25 questions on 2026-11-26 (`author-protocol-questions-1`), covering every guess listed above and asking for the original code. No result of this attempt was disclosed. No reply as of 2026-11-26, so the contact has changed nothing yet. Earlier, the dataset owners gave the study access to the data (`data-access-1`) and confirmed the permission to process it in the study's cloud workspace (gate `bsign22k-data-cloud-use`).
