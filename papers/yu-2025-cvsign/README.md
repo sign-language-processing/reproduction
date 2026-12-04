@@ -221,3 +221,9 @@ About 2.1 L40S GPU-hours of diagnostics and preflights plus about 1.5 CPU-hours 
   - Two frame-preparation attempts were stopped by our own checks: running CorrNet's script on the CSVs found no frames because of the `{id}/1/` path, and counting all files instead of PNGs tripped on the `.lprof` file.
 - **Out-of-memory restarts in `full-phoenix14t-002`.** Three CUDA OOMs occurred during upstream's fp32 dev evaluation (2026-09-27T22:31Z, 2026-09-28T02:57Z and 05:43Z). Each was a single 10.41 GiB CCA affinity allocation, failing with about 11 GiB reserved but unallocated, i.e. fragmentation. Modal retries resumed each time from the previous epoch's checkpoint, costing about 35 minutes each and using all three retries. The run was stopped after the complete epoch-22 checkpoint and relaunched with `PYTORCH_ALLOC_CONF=expandable_segments:True`. That setting changes only the allocator, not the computation, and there was no OOM in the remaining 40 evaluations.
 - **`preflight-phoenix14t-003`** is classified `invalid_run`: all commands exited 0, but almost every update was skipped (cuDNN CTC NaN).
+
+## Author and team contact
+
+**Decision:** `not_needed_agrees`. The assessed values agree with the paper. No author contact was made.
+
+No contacts were made.

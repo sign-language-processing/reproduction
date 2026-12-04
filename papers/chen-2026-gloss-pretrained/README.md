@@ -346,4 +346,15 @@ No queue record exists for this paper (direct user assignment), so there are no 
 
 ## Author and team contact
 
-None yet. Per policy, author contact (Yan Wang, corresponding author) is considered only after an independent reproduction attempt is complete, except for Team S-coordinated data-access requests — which are not needed here since CSL-Daily access already exists for this project.
+**Decision:** `pending_human`. The independent attempt is complete, so author contact (Yan Wang, corresponding author) is now permitted. The questions have not been sent.
+
+Draft questions, awaiting a human to send them:
+
+1. Are Table 6's values single runs or averages over several seeds? (`seed-policy-table6`, `table6-seed-policy`)
+2. Which implementations of BLEU, ROUGE-L and METEOR were used, and how was Chinese text tokenized for scoring? (`metric-implementation`, `metric-toolkit`, `csl-daily-scoring-tokenization`)
+3. Which batch size, training budget, checkpoint rule and decoding settings were used for mBART and mT5? (`finetuning-step-budget`, `checkpoint-selection`, `decoding-settings`)
+4. How was attention dropout set for mT5? (`mt5-attention-dropout`)
+5. Which hyperparameters were used for the Transformer-tiny and back-translation baselines, and which 30K German sentences were back-translated? (`baseline-hyperparameters`, `backtranslation-data`)
+6. Can the code be shared? (`finetuning-step-budget`)
+
+No contacts were made.

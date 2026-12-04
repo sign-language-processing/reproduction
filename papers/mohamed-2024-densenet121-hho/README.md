@@ -159,3 +159,24 @@ The paper leaves out a lot of implementation detail, so here's everywhere I had 
 | --- | --- | --- | --- | --- | --- |
 | `first-attempt-overwritten` | The first set of eight full runs (whole backbone frozen; 2026-08-30 06:03-07:18 UTC; recorded in commit aaa7d1a) was dropped from `runs` when the second set (partial unfreezing) was recorded under the same run IDs as attempt 1, and the second set overwrote its artifacts at the same paths on the results volume. | `reproduction.json.runs` records every meaningful retained attempt (AGENTS.md, evidence and completion contract) |  | The first attempt's test accuracies (CNN 96.28, CNN-HHO 87.32, EfficientNet-B0 91.09, EfficientNet-B3 86.85, ResNet50 81.09, DenseNet201 70.72, DenseNet121 85.74, DenseNet121-HHO 81.43) and artifact hashes survive only in commit aaa7d1a; its raw outputs are gone | Open: the run entries can be restored from commit aaa7d1a; the artifacts cannot |
 | `failed-attempts-removed` | Commit a3cb787 deleted the README's "What went wrong along the way" section (CNN and CNN-HHO runs at chance before the learning-rate change, EfficientNet runs killed by hand, a ResNet50 run that finished at 33.7%, reruns that reused or resumed from broken outputs until volume folders were deleted) and its "Contacting the authors" section (no contact made). | README.md reports every failed attempt and any author contact (AGENTS.md, reporting integrity) |  | These dead ends and the no-contact statement are absent from the current report | Open: both sections can be restored from commit aaa7d1a |
+
+## Author and team contact
+
+**Decision:** `pending_human`. Several model, split and search details are unpublished or contradictory, and only the authors can settle them. The questions have not been sent.
+
+Draft questions, awaiting a human to send them:
+
+1. Which images form the training, validation and test splits, and which seed was used? (`split`)
+2. Which layers of each pretrained backbone were trainable? (`backbone-freezing`)
+3. Was horizontal flipping used, and was validation data augmented? (`horizontal-flip`, `validation-augmentation`)
+4. How were grayscale images turned into RGB and scaled for each backbone? (`rgb-channels`)
+5. Which learning rates were used where the paper omits them, and what is the ResNet50 dropout rate? (`learning-rate`, `resnet50-dropout`)
+6. What are the search ranges, population, iterations and fitness of the HHO search? (`hho-search`)
+7. Which epoch does Table II report, how were the metrics averaged, and are Table II or the prose accuracies correct? (`checkpoint-selection`, `metric-averaging`, `results-prose-values`)
+8. Fig. 2's feature-map sizes (64x64x32, 32x32x32, 16x16x64, 14x14x128, 7x7x128, Flatten 6272) do not follow from its four listed convolutions. What is the CNN's exact layer stack, including padding and pooling? (`cnn-architecture`)
+9. Does DenseNet121's head include the Dropout (0.3) before Flatten shown in Fig. 6? (`densenet121-head`)
+10. Does DenseNet121's last layer use sigmoid, as stated, or softmax? (`densenet121-activation`)
+11. Were the pretrained backbones fed the [0, 1] images from Algorithm 1, or each backbone's own preprocessing? (`backbone-input-preprocessing`)
+12. How were the 64x64 images turned into the 224x224 input that Fig. 4 shows for EfficientNet-B0 and B3? (`efficientnet-input-size`)
+
+No contacts were made.

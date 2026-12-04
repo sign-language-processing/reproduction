@@ -166,3 +166,16 @@ Syntax, shell parsing, patch application and repository metadata checks passed. 
 ```bash
 python3 .agents/skills/reproduce-paper/scripts/validate_reproduction.py papers/pu-2024-siformer
 ```
+
+## Author and team contact
+
+**Decision:** `pending_human`. The released code answers most protocol questions, but it conflicts with the paper on the decoder heads, and the WLASL100 partition history and checkpoint rule are unknown. Only the authors can settle these. The questions have not been sent.
+
+Draft questions, awaiting a human to send them:
+
+1. Table 6 used how many decoder attention heads: the 6 stated in Section 4.5, or the 9 in the released code? (`decoder-configuration`, `table6-protocol`)
+2. How were the released WLASL100 3,200/800 partitions produced: which videos are held out, and was oversampling applied before or after the split? (`wlasl100-partitions`, `wlasl-provenance`)
+3. Which seed and LSA64 split produced Table 6, and was the README's additional 0.8 training reduction applied? (`lsa64-split`, `continuation-seed-and-workers`)
+4. Which checkpoint does Table 6 report, and was it selected on the held-out data? (`checkpoint-selection`)
+
+No contacts were made.
