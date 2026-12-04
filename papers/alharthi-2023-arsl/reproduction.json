@@ -20402,7 +20402,8 @@
       "paper_says": "\"random rotation with 0.2 degrees and random horizontal and vertical flipping\" (§3.3)",
       "used": "Horizontal/vertical flips and rotation within ±0.2 degrees. No random augmentation for transfer models.",
       "basis": "Literal reading of \"0.2 degrees\" (scripts/models.py: RandomRotation(0.2/360.))",
-      "effect": "If the paper's 0.2 is the Keras RandomRotation factor, the intended range is ±0.2 × 360° = ±72°; the literal reading makes rotation negligible"
+      "effect": "If the paper's 0.2 is the Keras RandomRotation factor, the intended range is ±0.2 × 360° = ±72°; the literal reading makes rotation negligible",
+      "status": "Reviewed 2026-11-20 (#108): probably the Keras RandomRotation factor 0.2 (±72°) mistyped as degrees. The literal reading is kept and CNN-3 is not re-run, because the reviewer judged the effect on the conclusions immaterial."
     },
     {
       "id": "loss-and-metrics",
@@ -21025,7 +21026,7 @@
         ]
       },
       {
-        "text": "Which pretrained checkpoints were used, including the ViT variant, and how were images preprocessed and augmented?",
+        "text": "Which pretrained checkpoints were used, including the ViT variant, and how were images preprocessed and augmented? In particular, does \"random rotation with 0.2 degrees\" (Section 3.3) mean ±0.2°, or the Keras RandomRotation factor 0.2 (±72°)?",
         "related_ids": [
           "pretrained-checkpoints",
           "input-processing",
