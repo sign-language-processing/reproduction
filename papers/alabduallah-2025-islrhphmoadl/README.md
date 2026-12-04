@@ -130,3 +130,22 @@ To check the report locally:
 ```bash
 python3 .agents/skills/reproduce-paper/scripts/validate_reproduction.py papers/alabduallah-2025-islrhphmoadl
 ```
+
+## Author and team contact
+
+**Decision:** `pending_human`. The image subset, split, fusion layout and search configuration are unpublished, which blocks every target. The questions have not been sent.
+
+Draft questions, awaiting a human to send them:
+
+1. Which images form the subset, how were they split, and can the file lists and seed be shared? (`published-protocol`, `conditional-58000-subset`, `conditional-stratified-split`, `randomness`)
+2. Which Wiener filter settings, resizing, normalization and augmentation were used? (`conditional-wiener-filter`, `conditional-input-pipeline`, `conditional-no-augmentation`)
+3. Which backbone variants, weights and output layers were used, and how were the three feature sets fused into a sequence? (`conditional-feature-extractors`, `conditional-feature-endpoints`, `conditional-spatial-fusion`)
+4. What are the BiGRU depth, width, dropout and classifier head? (`conditional-bigru-classifier`)
+5. Which layers were fine-tuned, for how many epochs, and with which optimizer, learning rates, loss and checkpoint rule? (`conditional-two-stage-finetuning`, `final-training-duration`, `gradient-optimizer`, `conditional-loss-final-checkpoint`)
+6. Which parameters did the search tune, over which bounds, with how many agents and iterations, and with which fitness? (`search-parameters`, `conditional-search-budget`, `conditional-search-iterations`, `conditional-search-fitness`)
+7. Are Equation 7's extra division, the error-proportional leader weights, Equation 12 and the crow branch rule as printed what was run? (`conditional-equation7-interpretation`, `conditional-leader-weighting`, `conditional-mutation-selection`, `conditional-crow-branch-selection`)
+8. How were the multiclass metrics averaged, and were the comparison rows run by the authors or copied? (`conditional-evaluation-metrics`, `published-protocol`)
+9. How exactly does the search proceed: the definitions of A, C and D in the leader proposals; how mutation is applied and combined; what X_N(t+1) and the flight length are in the crow step; whether the population is updated once per iteration or agent by agent; how positions are encoded and initialized; and how long each candidate is trained? (`conditional-gwo-proposals`, `conditional-mutation-proposals`, `conditional-crow-starting-position`, `conditional-crow-flight-length`, `conditional-synchronous-search`, `search-coordinates-1d`, `search-initialization-1d`, `candidate-training-cached`)
+10. Which layers were frozen and when, were frozen layers kept in evaluation mode, and how was the ViT gradually unfrozen? (`module-modes`, `executed-cost-reduction-protocol`)
+
+No contacts were made.

@@ -4983,7 +4983,6 @@
     "The REPRO-SIGN survey tool record for this paper (repro-sign-survey-frontend.fly.dev/paper.html?id=550614802c03abf554dd1f3a4e65abfa34e6c07a) required authenticated PocketBase access with no public read rule; could not be used as the assignment source.",
     "No code/data-availability statement, GitHub repository, or project page was found for this paper itself despite searching the DOI/IEEE landing page, ResearchGate mirror, exact-title and author-name searches, and the corresponding author's personal homepage (libertywing.github.io/yanwang.github.io). Preference level 3 (reimplementation) applies to the mBART/mT5 finetuning systems; only the Transformer-tiny baseline can reuse published code (ref [33]'s kayoyin/transformer-slt), a preference-level-2 path."
   ],
-  "author_contact": "No author contact made yet; independent attempt has not been completed.",
   "ethics": "No new participants or human evaluation. CSL-Daily is restricted research-use data already covered by an existing signed institutional agreement for this project (see gate 'csl-daily-license'); no new access was requested and no restricted data will be redistributed.",
   "noncompliance": [
     {
@@ -5004,5 +5003,54 @@
       ],
       "effect": "The preflight cannot be repeated exactly. It produced no target value; every reported score comes from later runs."
     }
-  ]
+  ],
+  "author_contact_decision": {
+    "reason_code": "pending_human",
+    "detail": "The independent attempt is complete, so author contact (Yan Wang, corresponding author) is now permitted. The questions have not been sent.",
+    "questions": [
+      {
+        "text": "Are Table 6's values single runs or averages over several seeds?",
+        "related_ids": [
+          "seed-policy-table6",
+          "table6-seed-policy"
+        ]
+      },
+      {
+        "text": "Which implementations of BLEU, ROUGE-L and METEOR were used, and how was Chinese text tokenized for scoring?",
+        "related_ids": [
+          "metric-implementation",
+          "metric-toolkit",
+          "csl-daily-scoring-tokenization"
+        ]
+      },
+      {
+        "text": "Which batch size, training budget, checkpoint rule and decoding settings were used for mBART and mT5?",
+        "related_ids": [
+          "finetuning-step-budget",
+          "checkpoint-selection",
+          "decoding-settings"
+        ]
+      },
+      {
+        "text": "How was attention dropout set for mT5?",
+        "related_ids": [
+          "mt5-attention-dropout"
+        ]
+      },
+      {
+        "text": "Which hyperparameters were used for the Transformer-tiny and back-translation baselines, and which 30K German sentences were back-translated?",
+        "related_ids": [
+          "baseline-hyperparameters",
+          "backtranslation-data"
+        ]
+      },
+      {
+        "text": "Can the code be shared?",
+        "related_ids": [
+          "finetuning-step-budget"
+        ]
+      }
+    ]
+  },
+  "contacts": []
 }

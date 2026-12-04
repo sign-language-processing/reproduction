@@ -977,5 +977,80 @@
       ],
       "effect": "Modal billing cannot be matched to the run, so its GPU-hours and cost cannot be read from billing."
     }
+  ],
+  "author_contact_decision": {
+    "reason_code": "pending_human",
+    "detail": "Only the authors can state which ten frames Table III used. Earlier contact concerned data access only. The questions have not been sent.",
+    "questions": [
+      {
+        "text": "Which ten frames of each clip form an input sample, and where does the window start if they are consecutive?",
+        "related_ids": [
+          "frame-window-ambiguity",
+          "frame-sampling",
+          "window-position"
+        ]
+      },
+      {
+        "text": "How was the dataset split, and how many samples were used?",
+        "related_ids": [
+          "train-test-split",
+          "sample-count"
+        ]
+      },
+      {
+        "text": "Were landmark coordinates normalized, and how were frames without a detected pose handled?",
+        "related_ids": [
+          "coordinates",
+          "undetected-pose"
+        ]
+      },
+      {
+        "text": "How were the per-class metrics averaged?",
+        "related_ids": [
+          "metric-averaging"
+        ]
+      },
+      {
+        "text": "Which seeds and software versions were used?",
+        "related_ids": [
+          "seed",
+          "software-versions"
+        ]
+      }
+    ]
+  },
+  "contacts": [
+    {
+      "id": "arabsign-author-access",
+      "kind": "data_access",
+      "party": "Hamzah Luqman (KFUPM), ArabSign dataset author",
+      "sent_at": null,
+      "sent_by_role": "assignee",
+      "purpose": "Request access to ArabSign for the study. The sending date was not recorded.",
+      "related_ids": [
+        "arabsign-access"
+      ],
+      "results_disclosed": false,
+      "response": "Supplied the official download page for REPRO-SIGN use.",
+      "response_at": "2026-09-18",
+      "no_reply_as_of": null,
+      "changed": "Established the permission basis for the dataset; no methodological help was requested or received. The response date is the date it was reported."
+    },
+    {
+      "id": "arabsign-team-s-copy",
+      "kind": "data_access",
+      "party": "Hamzah Luqman (KFUPM), ArabSign dataset author",
+      "sent_at": null,
+      "sent_by_role": "Team S member",
+      "purpose": "Request a copy of ArabSign. The sending and reply dates were not recorded.",
+      "related_ids": [
+        "arabsign-access"
+      ],
+      "results_disclosed": false,
+      "response": "Provided a copy, transferred 2026-09-10.",
+      "response_at": null,
+      "no_reply_as_of": null,
+      "changed": "Data access only; no methodological help was requested or received."
+    }
   ]
 }

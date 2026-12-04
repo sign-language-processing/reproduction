@@ -9234,7 +9234,6 @@
     },
     "compute": "A100-80GB preflight-3 completed in 271.44 seconds, peak allocated memory 16.35 GB. Full training not launched."
   },
-  "contacts": [],
   "guesses_and_deviations": [
     {
       "id": "batch-size",
@@ -9572,5 +9571,62 @@
       ],
       "effect": "Cache reuse only; the run's outputs do not depend on it."
     }
-  ]
+  ],
+  "author_contact_decision": {
+    "reason_code": "pending_human",
+    "detail": "No code was found, and the architecture, training and decoding details are incomplete. The questions have not been sent.",
+    "questions": [
+      {
+        "text": "Can the code or trained models be shared?",
+        "related_ids": [
+          "reconstruction-protocol"
+        ]
+      },
+      {
+        "text": "Is Table 2's channel sequence the one used, given that it differs from the cited FCN paper's?",
+        "related_ids": [
+          "backbone-channels"
+        ]
+      },
+      {
+        "text": "Which batch size, padding, normalization behaviour, precision and seed were used?",
+        "related_ids": [
+          "batch-size",
+          "seed-and-precision",
+          "per-video-batchnorm-evaluation"
+        ]
+      },
+      {
+        "text": "Which Adam settings, loss reduction and learning-rate decay epochs were used?",
+        "related_ids": [
+          "optimizer-details",
+          "lr-milestones"
+        ]
+      },
+      {
+        "text": "Were crops shared across frames, and how was temporal augmentation done, including for clips that became too short for CTC?",
+        "related_ids": [
+          "spatial-crop",
+          "temporal-augmentation",
+          "ctc-valid-augmentation"
+        ]
+      },
+      {
+        "text": "Which decoding, checkpoint rule, vocabulary and WER scorer were used?",
+        "related_ids": [
+          "decoding",
+          "checkpoint-selection",
+          "vocabulary",
+          "scoring"
+        ]
+      },
+      {
+        "text": "Which GFE loss weight, blank balancing and activation schedule were used?",
+        "related_ids": [
+          "gfe-settings"
+        ]
+      }
+    ]
+  },
+  "contacts": []
 }

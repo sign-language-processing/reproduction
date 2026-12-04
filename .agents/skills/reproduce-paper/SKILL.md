@@ -47,7 +47,7 @@ Read [references/modal-data-compute.md](references/modal-data-compute.md) before
 .agents/skills/reproduce-paper/scripts/modal_repro_sign.sh <modal arguments>
 ```
 
-The wrapper installs Modal with `python3 -m pip install modal` when the CLI is absent, then stops so the user can run `modal setup`. It forces and verifies `MODAL_PROFILE=repro-sign`; if the profile, workspace, or credentials are unavailable, stop all Modal work and ask the user to run `modal setup`. Never fall back to another workspace.
+The wrapper never installs Modal: when the CLI is absent it prints install instructions and stops. Ask for permission before installing packages into a system or shared interpreter. It forces and verifies `MODAL_PROFILE=repro-sign`; if the profile, workspace, or credentials are unavailable, stop all Modal work and ask the user to run `modal setup`. Never fall back to another workspace.
 
 ## Work through terminal stages
 
@@ -144,6 +144,8 @@ When within the gate, launch autonomously. Before launch, confirm both `datasets
 ### 10. Close every target
 
 Read [references/evidence-and-retries.md](references/evidence-and-retries.md) for the evidence bundle and target eligibility rules, and [references/stopping-criteria.md](references/stopping-criteria.md) for the terminal contract. Set each target's `in_scope` field before running it. For every target, embed exactly one result marked `produced` or `not_produced`; use a predefined reason code, specific detail, and internal evidence references when no value was produced. A materially under-specified conditional run remains evidence and cannot become a produced target because its score is close. Derive `status.pipeline` from in-scope target coverage, record the selected structured `status.blocker` when none produced, assess `status.numerical_agreement` only on comparable produced values, record `status.numerical_agreement_basis`, and use the same statuses in `README.md`.
+
+Decide `author_contact_decision` on every record, as defined in [references/evidence-and-retries.md](references/evidence-and-retries.md). If the authors could answer any open question, guess, or conflict, draft the questions by gate and guess, stating what this attempt assumed but no reproduced values. Record them as `pending_human` and raise them with a human before closing. Never send them yourself, and never close with "not authorized" as the reason.
 
 Summarize each agent’s model, application, contribution, attribution evidence, and unknowns in the README. Historical run attribution that cannot be recovered uses `agent_ids: []` with an `agent_attribution_note`; never infer an executor from a commit coauthor alone.
 
