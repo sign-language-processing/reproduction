@@ -253,9 +253,13 @@ A reproduction is ready for review only when:
 
 ## Reporting integrity
 
-Never reproduce your own work. Contact original authors only after an independent attempt, except for Team S-coordinated data-access requests, and always report what the contact changed.
+Never reproduce your own work. Contact original authors only after an independent attempt, except for Team S-coordinated data-access requests, and always report what the contact changed. An attempt is finished once it reaches a terminal status, including a documented stop without runs.
 
-`README.md` is the complete human-readable report. It must include agent model/application attribution and its evidence or limits, citation and target scope, all source artifacts and pins, data provenance and permission basis, exact commands and environment, evidence and run IDs, hardware/runtime/GPU-hours/cost when available, target-by-target original and reproduced metrics, copied baselines, every guess and deviation, failed attempts, and author contact.
+Every record states in `author_contact_decision` why the authors were or were not contacted, and lists every contact in `contacts`; both are defined in `.agents/skills/reproduce-paper/references/evidence-and-retries.md`. When the authors could resolve an open question, draft the questions, record them as `pending_human`, and raise them with a human, who decides and sends them. Not being authorized to contact authors is the reason to ask a human, not the end of the matter.
+
+Never disclose reproduced values, or their difference from the paper, to the authors.
+
+`README.md` is the complete human-readable report. It must include agent model/application attribution and its evidence or limits, citation and target scope, all source artifacts and pins, data provenance and permission basis, exact commands and environment, evidence and run IDs, hardware/runtime/GPU-hours/cost when available, target-by-target original and reproduced metrics, copied baselines, every guess and deviation, failed attempts, the author-contact decision, and every contact.
 
 ## Repository tooling
 
