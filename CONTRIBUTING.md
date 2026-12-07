@@ -160,7 +160,9 @@ same scrutiny as a full one.
 and `contacts` are consistent, not that they are true. For `human_declined`, check that the
 evidence shows a human made the decision. For the `not_needed_*` codes, check the guesses for
 questions the authors could answer. `pending_human` may merge; someone should then decide and send
-the questions. Neither the questions nor any message may contain reproduced values. To list what
+the questions, using the email template linked in `evidence-and-retries.md`. A message must ask for
+the experiment code as well as the specific questions, and neither the questions nor any message
+may contain reproduced values. To list what
 is waiting for a human or for a reply:
 
 ```bash
