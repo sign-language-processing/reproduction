@@ -236,8 +236,18 @@ image = (
         "/results": results,
     },
 )
-def stage(name: str, out: str = "full", limit: int = 0, seed: int = 0, epochs: int = 0):
-    """Run one taf.py stage (seg, masks, train or self-check) into /results/<out>."""
+def stage(
+    name: str,
+    out: str = "full",
+    limit: int = 0,
+    seed: int = 0,
+    epochs: int = 0,
+    extra: str = "",
+):
+    """Run one taf.py stage (seg, masks, train or self-check) into /results/<out>.
+
+    extra: further taf.py options, e.g. "--keyframes 6 --static none --masks /results/fl6/masks".
+    """
     import subprocess
 
     command = [
@@ -252,6 +262,7 @@ def stage(name: str, out: str = "full", limit: int = 0, seed: int = 0, epochs: i
     command += ["--limit", str(limit)] * bool(limit) + ["--epochs", str(epochs)] * bool(
         epochs
     )
+    command += extra.split()
     print(" ".join(command), flush=True)
     subprocess.run(
         "nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv; pip freeze > /tmp/freeze.txt",
@@ -294,6 +305,38 @@ def full(out: str = "full"):
             if name == "masks":
                 open(f"/results/{out}/{marker}", "w").close()
                 results.commit()
+
+
+@app.function(
+    image=image,
+    gpu="A10G",
+    cpu=8,
+    memory=40960,
+    timeout=24 * 3600,
+    volumes={
+        "/datasets": datasets.read_only(),
+        "/cache/huggingface": cache,
+        "/results": results,
+    },
+)
+def fl6(prefix: str = "fl6"):
+    """Table 5's FL-6 rows: keyshot masks for 6 keyframes, then None / Keyframe / Keyshot for seeds 0, 1, 2.
+
+    Reuses the segmentation model of run full-1. Finished stages are skipped, as in full().
+    """
+    import os
+
+    masks = f"/results/{prefix}/masks"
+    common = f"--keyframes 6 --masks {masks} --seg /results/full/seg.pt"
+    if not os.path.exists(f"/results/{prefix}/masks.done"):
+        stage.local("masks", prefix, 0, 0, 0, common)
+        open(f"/results/{prefix}/masks.done", "w").close()
+        results.commit()
+    for static in ("none", "keyframe", "keyshot"):
+        for seed in (0, 1, 2):
+            out = f"{prefix}-{static}"
+            if not os.path.exists(f"/results/{out}/classifier-seed{seed}/metrics.json"):
+                stage.local("train", out, 0, seed, 0, f"{common} --static {static}")
 
 
 @app.function(

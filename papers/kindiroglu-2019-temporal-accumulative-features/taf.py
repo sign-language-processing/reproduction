@@ -39,7 +39,7 @@ HGR = [  # (images, skin masks); in the masks skin is False/black (checked at th
     ),
 ]
 W, H = 116, 64  # Sec. 3.1.1: heatmaps scaled to 116 x 64
-K = 4  # FL-4: four keyframes kept (guess)
+K = 4  # FL-4 (Table 5); --keyframes sets FL-#
 SHOT = 5  # Sec. 3.3: keyshot = five consecutive frames centered at the keyframe
 SIGMA = 2.0  # guess: Gaussian standard deviation in heatmap pixels
 # Sec. 3.1.1: left and right upper arms (guess: shoulders), elbows, wrists, hand tips, thumbs
@@ -326,15 +326,15 @@ def seg(args) -> None:
 
 
 def masks(args) -> None:
-    """Per video: keyframes and the 20 keyshot hand masks at 116 x 64 (both hands, binary)."""
+    """Per video: keyframes and the 5K keyshot hand masks at 116 x 64 (both hands, binary)."""
     from simple_video_utils.frames import read_frames_exact
     from simple_video_utils.metadata import open_video
 
     rows = general_rows()[: args.limit or None]
     model = seg_model().cuda().eval()
-    model.load_state_dict(torch.load(args.out / "seg.pt"))
+    model.load_state_dict(torch.load(args.seg or args.out / "seg.pt"))
     mean, std = MEAN.cuda(), STD.cuda()
-    out = args.out / "masks"
+    out = args.masks or args.out / "masks"
     started, hand_fraction = time.time(), []
     for count, row in enumerate(rows):
         target = out / f"{row['stem']}.npz"
@@ -342,7 +342,7 @@ def masks(args) -> None:
             continue
         skeleton = load_skeleton(row["stem"])
         total = len(skeleton.HandRight)
-        keys = keyframes(skeleton)
+        keys = keyframes(skeleton, args.keyframes)
         wanted = keyshot_frames(keys, total)
         with open_video(
             str(BSIGN / "videos" / f"{row['stem']}.mp4"), thread_type="AUTO"
@@ -421,13 +421,26 @@ def classifier(channels: int, classes: int) -> nn.Module:
     return model
 
 
-def features(row: dict, mask_dir: Path) -> np.ndarray:
+def static_masks(saved_masks: np.ndarray, static: str) -> np.ndarray:
+    """Table 5's static subunits: none, one mask per keyframe, or the 5 keyshot masks per keyframe."""
+    # Sec. 3.3: a keyshot is five frames centered at the keyframe, so the keyframe's own mask is its middle frame.
+    return {
+        "none": saved_masks[:0],
+        "keyframe": saved_masks[SHOT // 2 :: SHOT],
+        "keyshot": saved_masks,
+    }[static]
+
+
+def features(row: dict, mask_dir: Path, k: int, static: str) -> np.ndarray:
     saved = np.load(mask_dir / f"{row['stem']}.npz")
     skeleton = load_skeleton(row["stem"])
     keys = [int(key) for key in saved["keys"]]
-    assert keys == keyframes(skeleton), row["stem"]
+    assert keys == keyframes(skeleton, k), row["stem"]
     return np.concatenate(
-        [taf(heatmaps(skeleton), keys), saved["masks"].astype(np.float32)]
+        [
+            taf(heatmaps(skeleton), keys),
+            static_masks(saved["masks"], static).astype(np.float32),
+        ]
     ).astype(np.float16)
 
 
@@ -436,16 +449,22 @@ def train(args) -> None:
     from functools import partial
 
     rows = general_rows()
+    mask_dir = args.masks or args.out / "masks"
     if args.limit:
-        rows = [
-            row for row in rows if (args.out / "masks" / f"{row['stem']}.npz").exists()
-        ]
+        rows = [row for row in rows if (mask_dir / f"{row['stem']}.npz").exists()]
     classes = sorted({row["ClassID"] for row in rows})
     with ProcessPoolExecutor(args.workers) as pool:
         data = np.stack(
             list(
                 pool.map(
-                    partial(features, mask_dir=args.out / "masks"), rows, chunksize=16
+                    partial(
+                        features,
+                        mask_dir=mask_dir,
+                        k=args.keyframes,
+                        static=args.static,
+                    ),
+                    rows,
+                    chunksize=16,
                 )
             )
         )
@@ -465,7 +484,8 @@ def train(args) -> None:
         flush=True,
     )
     if not args.limit:
-        assert data.shape[1:] == (97, H, W) and (
+        statics = {"none": 0, "keyframe": 1, "keyshot": SHOT}[args.static]
+        assert data.shape[1:] == (77 + statics * args.keyframes, H, W) and (
             (~test).sum(),
             test.sum(),
             len(classes),
@@ -544,6 +564,8 @@ def train(args) -> None:
     metrics = {
         "seed": args.seed,
         "epochs": args.epochs,
+        "keyframes": args.keyframes,
+        "static": args.static,
         "accuracy": accuracy,
         "top5_accuracy": top5,
         "test_videos": int(test.sum()),
@@ -592,6 +614,14 @@ def self_check() -> None:
         and keys[-1] < len(path) - 1
     ), keys
     assert len(keyshot_frames(keys, len(path))) == K * SHOT
+    six = keyframes(skeleton, 6)
+    assert len(six) == 6 and six == sorted(six), six
+    saved = np.arange(6 * SHOT)[:, None, None]
+    assert static_masks(saved, "keyframe")[:, 0, 0].tolist() == [2, 7, 12, 17, 22, 27]
+    assert (
+        len(static_masks(saved, "none")) == 0
+        and len(static_masks(saved, "keyshot")) == 30
+    )
     maps = heatmaps(skeleton)
     assert maps.shape == (len(path), 11, H, W) and abs(maps[0, 0, 32, 58] - 1) < 0.1
     feature = taf(maps, keys)
@@ -614,6 +644,14 @@ if __name__ == "__main__":
         "--limit", type=int, default=0, help="preflight only: use this many items"
     )
     parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument("--keyframes", type=int, default=K, help="FL-#: keyframes kept")
+    parser.add_argument(
+        "--static", choices=["none", "keyframe", "keyshot"], default="keyshot"
+    )
+    parser.add_argument("--masks", type=Path, help="masks folder (default OUT/masks)")
+    parser.add_argument(
+        "--seg", type=Path, help="segmentation weights (default OUT/seg.pt)"
+    )
     args = parser.parse_args()
     args.epochs = args.epochs or {"seg": 20, "train": 100}.get(args.stage)
     {"seg": seg, "masks": masks, "train": train, "self-check": lambda _: self_check()}[
