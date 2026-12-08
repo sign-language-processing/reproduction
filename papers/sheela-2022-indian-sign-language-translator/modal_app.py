@@ -62,7 +62,7 @@ def manifest():
     volumes={"/datasets": datasets, "/cache/huggingface": cache},
     secrets=[modal.Secret.from_name("isl-jntuh-2022-download")],
     cpu=8,
-    ephemeral_disk=100 * 1024,
+    ephemeral_disk=512 * 1024,  # Modal minimum; the zip needs ~68 GB
     timeout=8 * 3600,
 )
 def download():
