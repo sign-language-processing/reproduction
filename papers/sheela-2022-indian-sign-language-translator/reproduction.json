@@ -12,6 +12,18 @@
         "Session metadata on 2026-11-26: the session's system context names the model 'Fable 5.2' with model ID 'claude-fable-5-2'.",
         "Command output on 2026-11-26: 'claude --version' printed '2.1.332 (Claude Code)'."
       ]
+    },
+    {
+      "agent_id": "full-dataset-agent",
+      "model": "Opus 5.5",
+      "model_id": "claude-opus-5-5",
+      "harness": "Claude Code",
+      "harness_version": "2.1.337",
+      "scope": "The download job for the complete dataset archive and its execution (populate-dataset-2). Extended as the attempt proceeds.",
+      "evidence": [
+        "Session metadata on 2026-12-08: the session's system context names the model 'Opus 5.5' with model ID 'claude-opus-5-5'.",
+        "Command output on 2026-12-08: 'claude --version' printed '2.1.337 (Claude Code)'."
+      ]
     }
   ],
   "assignment": {
@@ -238,6 +250,50 @@
         "gate_ids": []
       },
       "observed": "MANIFEST.sha256 (829 lines) SHA-256 b2940333d6c9ee7c5ebd7f0e503988aeb62139a9676e90f1d2f10cc71eed25da; every line equals the SHA-256 computed on the local files. check_modal_dataset.sh confirmed isl-jntuh-2022/ and its manifest. A disposable probe (ffprobe on all files): 817 videos are 1920x1080 at 50 fps and 12 at 30 fps, all H.264 with an audio track; durations 0.48 to 7.2 s, median 2.4 s, 426 outside the paper's 2-4 s. Three pairs of files are byte-identical (accident/C0426.MP4 and N0.mp4; accident/P93.mp4 and P94.mp4; nice to meet you/E96.mp4 and 'E96 - Copy.mp4'). Checked after the run, on 2026-11-30, by listing the shared Drive folder directly with rclone: 76 folders, 829 files, 17,518,867,425 bytes, no trashed files, every folder last modified 2026-11-23; the MD5 Drive reports for each of the 829 files equals the MD5 of the local file that was uploaded. So nothing was lost in download or upload, and the missing videos are absent at the source."
+    },
+    {
+      "run_id": "populate-dataset-2",
+      "kind": "data_population",
+      "purpose": "Download the complete dataset archive the dataset owners shared by a FileSender link (one zip, 67,407,910,787 bytes), extract its videos over the 829 uploaded by populate-dataset-1 at /datasets/isl-jntuh-2022/videos, and rewrite the SHA-256 manifest. The link is held in Modal secret isl-jntuh-2022-download and is not recorded.",
+      "agent_ids": [
+        "full-dataset-agent"
+      ],
+      "command": "modal run --detach papers/sheela-2022-indian-sign-language-translator/modal_app.py::download",
+      "exit_code": null,
+      "started_at_utc": "2026-12-08T09:53:56Z",
+      "finished_at_utc": null,
+      "recording": {
+        "mode": "contemporaneous",
+        "source_record_sha256": null,
+        "unknown_fields": []
+      },
+      "attempt": {
+        "group_id": "populate-dataset",
+        "number": 2,
+        "max_attempts": 3
+      },
+      "stop_policy": {
+        "declared_at_utc": "2026-12-08T09:53:56Z",
+        "max_wall_time_seconds": 28800,
+        "max_gpu_hours": null,
+        "max_cost_usd": 5.0
+      },
+      "compute": {
+        "platform": "modal",
+        "modal_profile": "repro-sign",
+        "modal_app_ids": [],
+        "gpu_count": 0,
+        "shared_cache": {
+          "modal_volume": "huggingface-cache",
+          "mount_path": "/cache/huggingface",
+          "environment": {
+            "HF_HOME": "/cache/huggingface",
+            "HF_HUB_CACHE": "/cache/huggingface/hub"
+          }
+        },
+        "cpu": 8
+      },
+      "artifact_ids": []
     }
   ],
   "artifacts": [],
