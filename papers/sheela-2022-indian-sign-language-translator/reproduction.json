@@ -259,17 +259,17 @@
         "full-dataset-agent"
       ],
       "command": "modal run --detach papers/sheela-2022-indian-sign-language-translator/modal_app.py::download",
-      "exit_code": null,
+      "exit_code": 0,
       "started_at_utc": "2026-12-08T09:53:56Z",
-      "finished_at_utc": null,
+      "finished_at_utc": "2026-12-08T11:37:38Z",
       "recording": {
         "mode": "contemporaneous",
         "source_record_sha256": null,
         "unknown_fields": []
       },
       "attempt": {
-        "group_id": "populate-dataset",
-        "number": 2,
+        "group_id": "populate-full-dataset",
+        "number": 1,
         "max_attempts": 3
       },
       "stop_policy": {
@@ -281,7 +281,10 @@
       "compute": {
         "platform": "modal",
         "modal_profile": "repro-sign",
-        "modal_app_ids": [],
+        "modal_app_ids": [
+          "ap-ajPf8r2vcHZXgEKaw9eAEz",
+          "ap-t5g8TG17s1vC86Aoq7SYck"
+        ],
         "gpu_count": 0,
         "shared_cache": {
           "modal_volume": "huggingface-cache",
@@ -293,7 +296,16 @@
         },
         "cpu": 8
       },
-      "artifact_ids": []
+      "artifact_ids": [],
+      "terminal": {
+        "state": "succeeded",
+        "reason_code": "completed",
+        "detail": "Archive downloaded in one pass (67,407,910,787 bytes, equal to the server's Content-Length; SHA-256 0bcfeeaa699db200ca5a16363f719706214a66f4f67c60e167539f7f15f8cc2d), extracted with every member's CRC checked, and the manifest rewritten: 3,802 files, 76,573,715,862 bytes. Every file uploaded by populate-dataset-1 is present in the archive under the same path. The first app, ap-ajPf8r2vcHZXgEKaw9eAEz, was refused at creation because the job asked for 100 GiB of ephemeral disk and Modal's minimum is 512 GiB; nothing ran. The job was relaunched with 512 GiB as ap-t5g8TG17s1vC86Aoq7SYck. Billed cost USD 1.00 (CPU 0.65, memory 0.35, egress 0.01).",
+        "failure_class": null,
+        "retry_decision": "not_needed",
+        "gate_ids": []
+      },
+      "observed": "MANIFEST.sha256 (3,802 lines) SHA-256 685630100717a89d67f9456757da2a0b5207f80ae3fc3fe329e695ae306f94be; download.json records the archive size and hash. Contents: 3,801 MP4 videos in 76 sign folders plus one macOS metadata file at videos/.DS_Store. 73 folders hold 50 videos; 'bye' holds 49, 'c' 51 and 'nice to meet you' 51 (the paper states 3,800 videos, 50 per sign). 52 groups of byte-identical videos (110 files, 58 redundant copies) exist, all within one sign folder each, for example 'm/C0006.MP4', 'C0006 - Copy.MP4' and 'C0006 - Copy (2).MP4'; welcome (16 groups) and cancer (12) have the most. A random split would place identical files in both training and test sets."
     }
   ],
   "artifacts": [],
