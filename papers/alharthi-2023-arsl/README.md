@@ -69,7 +69,7 @@ The paper defines MSE but reports losses as high as 17.744, which probability-sp
 | `pretrained-checkpoints` | `guess` | Exact pretrained checkpoints and ViT variant. | Model families only; ViT variants "ViT_b16 and ViT_132", BiT "BiT-m-r50x1 and BiT-m-r50x3", Swin "SwinV2Tiny256" | Pinned ImageNet weights; ImageNet-21k BiT-M; ImageNet-21k+ImageNet-2012 ViT weights. Interpret `ViT_132` as ViT-L/32. |  |  |  |  |  |  |  |  |
 | `input-processing` | `guess` | Input processing. | "ArSL images with three RGB color channels were resized to 224 × 224 pixels" (§3.3, for the CNN models) | Convert to grayscale and repeat into RGB; bilinear resize to 224×224, or 256×256 for Swin; backbone-specific normalization. |  |  |  |  |  |  |  | `arasl2018` |
 | `cnn3-architecture` | `guess` | CNN-3 architecture details. | Table 4, CNN-3V4: filters 256, 126, 64, 62, 16; 3 × 3 convolutions; 2 × 2 max pooling; "+1 batch normalization, 1 dropout"; leaky ReLU | Table 4's V4 filters: 256, 126, 64, 62, 16. Same-padded 3×3 convolutions, valid 2×2 pooling, LeakyReLU 0.01, batch normalization after the last convolution, dropout 0.5 and Dense(128), which Table 4 does not list (see Implementation differences). |  |  |  |  |  | `classifier-head` |  |  |
-| `cnn-augmentation` | `guess` | CNN augmentation. | "random rotation with 0.2 degrees and random horizontal and vertical flipping" (§3.3) | Horizontal/vertical flips and rotation within ±0.2 degrees. No random augmentation for transfer models. | Literal reading of "0.2 degrees" (scripts/models.py: RandomRotation(0.2/360.)) | If the paper's 0.2 is the Keras RandomRotation factor, the intended range is ±0.2 × 360° = ±72°; the literal reading makes rotation negligible |  |  |  |  |  |  |
+| `cnn-augmentation` | `guess` | CNN augmentation. | "random rotation with 0.2 degrees and random horizontal and vertical flipping" (§3.3) | Horizontal/vertical flips and rotation within ±0.2 degrees. No random augmentation for transfer models. | Literal reading of "0.2 degrees" (scripts/models.py: RandomRotation(0.2/360.)) | If the paper's 0.2 is the Keras RandomRotation factor, the intended range is ±0.2 × 360° = ±72°; the literal reading makes rotation negligible |  | Reviewed 2026-11-20 (#108): probably the Keras RandomRotation factor 0.2 (±72°) mistyped as degrees. The literal reading is kept and CNN-3 is not re-run, because the reviewer judged the effect on the conclusions immaterial. |  |  |  |  |
 | `loss-and-metrics` | `guess` | Loss and multiclass metric definitions. | Loss defined as MSE, 1/N ∑(ypred − ytrue)² (§4.4), while reported losses reach 17.744 (VGG19, Table 7); precision, recall, F1 and AUC given as binary formulas with no averaging rule | Train with cross-entropy; report cross-entropy and probability MSE separately. Use argmax accuracy, macro precision/recall/F1 and macro one-vs-rest AUC. |  |  |  |  |  |  |  |  |
 | `checkpoint-and-precision` | `guess` | Checkpoint selection and precision. | Not stated | Report epoch one and the final epoch, without best-score selection. Float32 with TensorFlow's default TF32 enabled. |  |  |  |  |  |  |  |  |
 
@@ -99,3 +99,18 @@ To validate the report locally:
 ```bash
 python3 .agents/skills/reproduce-paper/scripts/validate_reproduction.py papers/alharthi-2023-arsl
 ```
+
+## Author and team contact
+
+**Decision:** `pending_human`. The official repository is empty, and the split, training settings and metric definitions are unpublished. The questions have not been sent.
+
+Draft questions, awaiting a human to send them:
+
+1. Can the code for the empty official repository be shared? (`training-protocol`)
+2. Which images or signers form each split, and which seed was used? (`split-and-randomness`, `training-protocol`)
+3. Which optimizer, learning rate, schedule and batch size were used, and which layers were trained? (`optimizer-lr-batch`, `trainable-layers`)
+4. What are the exact classifier heads and the full CNN-3 architecture? (`classifier-head`, `cnn3-architecture`)
+5. Which pretrained checkpoints were used, including the ViT variant, and how were images preprocessed and augmented? In particular, does "random rotation with 0.2 degrees" (Section 3.3) mean ±0.2°, or the Keras RandomRotation factor 0.2 (±72°)? (`pretrained-checkpoints`, `input-processing`, `cnn-augmentation`)
+6. How were loss, precision, recall, F1 and AUC computed and averaged, and which epoch is reported? (`metric-protocol`, `loss-and-metrics`, `checkpoint-and-precision`)
+
+No contacts were made.

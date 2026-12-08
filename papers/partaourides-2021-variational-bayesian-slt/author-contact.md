@@ -2,7 +2,7 @@
 
 Status: drafted and sent 2026-09-08 by a study team member, from a personal mail client outside
 this repository. No reply as of 2026-09-30 (22 days); the reproduction was closed on that
-basis. See `reproduction.json.author_contact`.
+basis. See `reproduction.json.contacts`.
 
 **To:** c.partaourides@cut.ac.cy; sotirios.chatzis@cut.ac.cy
 **Cc:** ai.voskou@edu.cut.ac.cy; dkosmo@upatras.gr

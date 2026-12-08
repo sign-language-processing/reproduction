@@ -16,6 +16,8 @@ Subcommands:
     preflight  tiny CPU smoke test of the whole path
     train      train one model, checkpoint best dev BLEU-4, write results JSON
     evaluate   score an existing checkpoint on dev+test (optionally --quantize-bits)
+    drift      padded-batch vs single-sentence encoder final states for a checkpoint
+    weights    top-encoder-layer weight/noise diagnostics for a checkpoint
 """
 
 from __future__ import annotations
@@ -274,9 +276,10 @@ class SBGRULayer(nn.Module):
                 W = W * mask
         return W
 
-    def forward(self, x, gumbel_tau: float, train: bool):
-        # x: (B, T, in_dim)
+    def forward(self, x, lengths, gumbel_tau: float, train: bool):
+        # x: (B, T, in_dim); h stops updating after each sentence's last real step
         B, T, _ = x.shape
+        lengths = lengths.to(x.device)
         h = x.new_zeros(B, self.hid_dim)
         W_y = self.effective_W(gumbel_tau, train)
         outs = []
@@ -287,7 +290,8 @@ class SBGRULayer(nn.Module):
             r = torch.sigmoid(self.W_r(cat))
             cat_c = torch.cat([r * h, xt], dim=-1)
             y_tilde = torch.tanh(cat_c @ W_y + self.b_y)
-            h = (1 - m) * h + m * y_tilde
+            h_new = (1 - m) * h + m * y_tilde
+            h = torch.where((t < lengths).unsqueeze(1), h_new, h)
             outs.append(h)
         return torch.stack(outs, dim=1), h  # (B,T,H), (B,H)
 
@@ -320,15 +324,20 @@ class Seq2Seq(nn.Module):
                           dropout=p if L > 1 else 0.0)
         self.out = nn.Linear(H, tgt_vocab)
 
-    def encode(self, src, gumbel_tau: float, train: bool):
+    def encode(self, src, src_len, gumbel_tau: float, train: bool):
+        # final states are taken at each sentence's true length, not after padding
+        # (Camgoz 2018 [10] passes sequence lengths to its encoder RNN)
         x = self.drop(self.src_emb(src))
-        low, h_low = self.enc_lower(x)          # h_low: (L-1, B, H)
-        top_seq, h_top = self.enc_top(self.drop(low), gumbel_tau, train)  # (B,T,H),(B,H)
+        packed = nn.utils.rnn.pack_padded_sequence(x, src_len.cpu(), batch_first=True,
+                                                   enforce_sorted=False)
+        low, h_low = self.enc_lower(packed)     # h_low: (L-1, B, H)
+        low, _ = nn.utils.rnn.pad_packed_sequence(low, batch_first=True, total_length=src.size(1))
+        top_seq, h_top = self.enc_top(self.drop(low), src_len, gumbel_tau, train)  # (B,T,H),(B,H)
         h = torch.cat([h_low, h_top.unsqueeze(0)], dim=0)  # (L, B, H)
         return h
 
     def forward(self, batch: Batch, gumbel_tau: float, train: bool):
-        h0 = self.encode(batch.src, gumbel_tau, train)
+        h0 = self.encode(batch.src, batch.src_len, gumbel_tau, train)
         y = self.drop(self.tgt_emb(batch.tgt_in))
         dec_out, _ = self.dec(y, h0.contiguous())
         logits = self.out(dec_out)
@@ -346,7 +355,8 @@ def beam_decode(model: Seq2Seq, batch: Batch, beam: int, max_len: int, lp: float
     model.eval()
     device = batch.src.device
     B = batch.src.size(0)
-    h0 = model.encode(batch.src, gumbel_tau=float(GUESSES["gumbel_tau_end"]), train=False)  # (L,B,H)
+    h0 = model.encode(batch.src, batch.src_len, gumbel_tau=float(GUESSES["gumbel_tau_end"]),
+                      train=False)  # (L,B,H)
 
     results = []
     for b in range(B):
@@ -552,16 +562,21 @@ def _quantize_mantissa(t: torch.Tensor, bits: int) -> torch.Tensor:
     return q / levels * (hi - lo) + lo
 
 
-def evaluate(args):
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    limit = getattr(args, "limit", 0)
-    blob = torch.load(args.checkpoint, map_location=device)
+def _load(checkpoint, device):
+    blob = torch.load(checkpoint, map_location=device)
     global GUESSES
     GUESSES = {k: (tuple(v) if isinstance(v, list) else v) for k, v in blob["guesses"].items()}
     sv = Vocab.__new__(Vocab); sv.itos = blob["sv"]; sv.stoi = {t: i for i, t in enumerate(sv.itos)}
     tv = Vocab.__new__(Vocab); tv.itos = blob["tv"]; tv.stoi = {t: i for i, t in enumerate(tv.itos)}
     model = Seq2Seq(len(sv), len(tv), blob["mode"]).to(device)
     model.load_state_dict(blob["model"])
+    return blob, model, sv, tv
+
+
+def evaluate(args):
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    limit = getattr(args, "limit", 0)
+    blob, model, sv, tv = _load(args.checkpoint, device)
 
     if args.quantize_bits:
         with torch.no_grad():
@@ -589,6 +604,132 @@ def evaluate(args):
         (Path(args.out_dir) / "eval.json").write_text(json.dumps(res, indent=2))
     print("EVAL " + json.dumps(res), flush=True)
     return res
+
+
+@torch.no_grad()
+def drift(args):
+    """Padding check: encoder final state of each sentence inside a padded batch vs the
+    same sentence encoded alone (batch of 1, no padding). Relative L2 per layer."""
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    _, model, sv, tv = _load(args.checkpoint, device)
+    model.eval()
+    tau = float(GUESSES["gumbel_tau_end"])
+    random.seed(int(GUESSES["seed"]))
+    data = Path(args.data_dir)
+    splits = {  # the two batching regimes the model actually sees
+        "train_shuffled": (load_corpus(data / "PHOENIX-2014-T.train.corpus.csv"),
+                           int(GUESSES["batch_size"]), True),
+        "dev_sorted": (load_corpus(data / "PHOENIX-2014-T.dev.corpus.csv"), 64, False),
+    }
+    out = {"checkpoint": args.checkpoint, "batches_per_split": args.batches}
+    for name, (pairs, bs, shuf) in splits.items():
+        rows = []
+        for bi, batch in enumerate(make_batches(pairs, sv, tv, bs, shuf, device)):
+            if bi >= args.batches:
+                break
+            h = model.encode(batch.src, batch.src_len, tau, train=False)  # (L,B,H)
+            T = batch.src.size(1)
+            for i, n in enumerate(batch.src_len.tolist()):
+                h1 = model.encode(batch.src[i:i + 1, :n], batch.src_len[i:i + 1], tau,
+                                  train=False)[:, 0]
+                rel = ((h[:, i] - h1).norm(dim=-1) / h1.norm(dim=-1)).tolist()
+                rows.append({"pad_steps": T - n, "rel_l2": rel})
+        padded = [r for r in rows if r["pad_steps"] > 0]
+        L = len(rows[0]["rel_l2"])
+        out[name] = {
+            "sentences": len(rows),
+            "padded_sentences": len(padded),
+            "mean_pad_steps": sum(r["pad_steps"] for r in rows) / len(rows),
+            "mean_rel_l2_per_layer": [sum(r["rel_l2"][l] for r in rows) / len(rows) for l in range(L)],
+            "mean_rel_l2_per_layer_padded_only": [
+                sum(r["rel_l2"][l] for r in padded) / max(1, len(padded)) for l in range(L)],
+            "max_rel_l2": max(max(r["rel_l2"]) for r in rows),
+            "max_rel_l2_unpadded": max((max(r["rel_l2"]) for r in rows if r["pad_steps"] == 0),
+                                       default=None),
+        }
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(json.dumps(out, indent=2))
+    print("DRIFT " + json.dumps(out), flush=True)
+    return out
+
+
+def _stats(t):
+    t = t.detach().flatten().float()
+    qs = torch.quantile(t, torch.tensor([0.05, 0.5, 0.95], device=t.device)).tolist()
+    return {"mean": t.mean().item(), "std": t.std().item(), "p05": qs[0], "p50": qs[1], "p95": qs[2]}
+
+
+@torch.no_grad()
+def weights(args):
+    """Top-encoder-layer diagnostics for a checkpoint: candidate-weight scale, posterior
+    sigma and its drift from init, and on real training batches the size of the sampled
+    weight noise vs the posterior-mean signal at the tanh pre-activation (Eq. 7)."""
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    _, model, sv, tv = _load(args.checkpoint, device)
+    model.eval()
+    layer, mode = model.enc_top, model.enc_top.mode
+    tau = float(GUESSES["gumbel_tau_end"])
+    out = {"checkpoint": args.checkpoint, "mode": mode}
+    mu = layer.W_y_mu if mode in {"repar", "sb"} else layer.W_y
+    out["abs_mu"] = _stats(mu.abs())
+    noise_scale = None
+    if mode in {"repar", "sb"}:
+        sigma = _softplus(layer.W_y_rho)
+        rho0 = math.log(math.expm1(float(GUESSES["wy_sigma_init"])))
+        out["sigma"] = _stats(sigma)
+        out["sigma_init"] = float(GUESSES["wy_sigma_init"])
+        out["abs_rho_drift_from_init"] = _stats((layer.W_y_rho - rho0).abs())
+        out["abs_mu_over_sigma"] = _stats(mu.abs() / sigma)
+        noise_scale = sigma
+    if mode in {"bp", "sb"}:
+        keep = torch.sigmoid(layer.z_logits)
+        out["q_keep"] = _stats(keep)
+        out["frac_kept_at_cutoff"] = (keep >= float(GUESSES["cutoff_tau"])).float().mean().item()
+        if noise_scale is not None:
+            noise_scale = noise_scale * keep  # noise passes through the (soft) utility mask
+    W_eval = layer.effective_W(tau, train=False)
+
+    random.seed(int(GUESSES["seed"]))
+    pairs = load_corpus(Path(args.data_dir) / "PHOENIX-2014-T.train.corpus.csv")
+    sig, noi, sat_mean, sat_sampled = [], [], [], []
+    for bi, batch in enumerate(make_batches(pairs, sv, tv, int(GUESSES["batch_size"]), True, device)):
+        if bi >= args.batches:
+            break
+        # inputs to the top layer, exactly as Seq2Seq.encode builds them (eval: no dropout)
+        x = model.src_emb(batch.src)
+        packed = nn.utils.rnn.pack_padded_sequence(x, batch.src_len.cpu(), batch_first=True,
+                                                   enforce_sorted=False)
+        low, _ = model.enc_lower(packed)
+        low, _ = nn.utils.rnn.pad_packed_sequence(low, batch_first=True,
+                                                  total_length=batch.src.size(1))
+        seq, _ = layer(low, batch.src_len, tau, train=False)
+        h_prev = torch.cat([seq.new_zeros(seq[:, :1].shape), seq[:, :-1]], dim=1)
+        valid = torch.arange(seq.size(1), device=device)[None, :] < batch.src_len[:, None]
+        cat = torch.cat([h_prev, low], dim=-1)[valid]           # (N, H+in) real steps only
+        r = torch.sigmoid(layer.W_r(cat))
+        c = torch.cat([r * cat[:, :layer.hid_dim], cat[:, layer.hid_dim:]], dim=-1)
+        pre = c @ W_eval + layer.b_y
+        sig.append(pre.abs().flatten())
+        sat_mean.append((pre.abs() > 2).float().flatten())
+        if noise_scale is not None:
+            n_std = ((c ** 2) @ (noise_scale ** 2)).sqrt()      # std of c @ (noise * eps)
+            noi.append(n_std.flatten())
+            sampled = pre + n_std * torch.randn_like(n_std)
+            sat_sampled.append((sampled.abs() > 2).float().flatten())
+    out["batches"] = args.batches
+    out["preact_abs_signal"] = _stats(torch.cat(sig))
+    out["frac_tanh_saturated_mean_weights"] = torch.cat(sat_mean).mean().item()
+    if noi:
+        n, sg = torch.cat(noi), torch.cat(sig)
+        out["preact_noise_std"] = _stats(n)
+        out["preact_noise_over_abs_signal"] = _stats(n / sg.clamp_min(1e-6))
+        out["frac_tanh_saturated_sampled_weights"] = torch.cat(sat_sampled).mean().item()
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(json.dumps(out, indent=2))
+    print("WEIGHTS " + json.dumps(out), flush=True)
+    return out
 
 
 def preflight(args):
@@ -631,6 +772,20 @@ def main():
     p.add_argument("--quantize-bits", type=int, default=0)
     p.add_argument("--limit", type=int, default=0)
     p.set_defaults(func=evaluate)
+
+    p = sub.add_parser("drift")
+    p.add_argument("--data-dir", required=True)
+    p.add_argument("--checkpoint", required=True)
+    p.add_argument("--batches", type=int, default=10)
+    p.add_argument("--out", default="")
+    p.set_defaults(func=drift)
+
+    p = sub.add_parser("weights")
+    p.add_argument("--data-dir", required=True)
+    p.add_argument("--checkpoint", required=True)
+    p.add_argument("--batches", type=int, default=4)
+    p.add_argument("--out", default="")
+    p.set_defaults(func=weights)
 
     p = sub.add_parser("preflight")
     p.add_argument("--data-dir", required=True)

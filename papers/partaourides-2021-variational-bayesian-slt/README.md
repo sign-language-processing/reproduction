@@ -13,9 +13,9 @@ LNCS 12536, pp. 251–262. Springer (2021). arXiv:2102.06143v1 [stat.ML] 11 Feb 
 
 **Pipeline status:** `partial` — the Baseline row produced comparable values; the five variational / weight-compression rows were not produced (protocol under-specified) and are retained as conditional evidence.
 
-**Numerical agreement:** `does_not_agree` — the four produced Baseline values are ~4× below the paper (dev BLEU-4 4.66 vs 16.3; test 3.82 vs 16.3; dev ROUGE 19.35 vs 40.3; test 16.75 vs 40.7).
+**Numerical agreement:** `does_not_agree` — under a strict basis: the paper's reported one-decimal precision, since it gives no seeds or variance. The four produced Baseline values (run `train-plain-e400`, length-aware encoder, 400-epoch cap) are close to the paper: dev BLEU-4 16.55 vs 16.3 (+0.25); test 15.91 vs 16.3 (−0.39); dev ROUGE 39.18 vs 40.3 (−1.12); test 38.02 vs 40.7 (−2.68). A reviewer applying a seed-variance tolerance may judge otherwise.
 
-**Attempt date:** 2026-09-08
+**Attempt date:** 2026-09-08 (Baseline re-run 2026-11-20)
 
 > **Attempt closed 2026-09-30 — final.** Per the assignment instruction ("try the full
 > reproduction, but if it requires a lot of debugging, stop and re-evaluate given the
@@ -28,15 +28,36 @@ LNCS 12536, pp. 251–262. Springer (2021). arXiv:2102.06143v1 [stat.ML] 11 Feb 
 > reimplementation stands as evidence that the SB-GRU protocol is under-specified; the
 > gap on the Baseline row is documented but unexplained.
 
+> **Reopened 2026-11-20 for the Baseline only.** The project coordinator found, while
+> migrating guesses (#102), that the encoder ignored `src_len`: right-padded batches went
+> through an unpacked `nn.GRU` and the top SB-GRU loop ran over every padded step, so the
+> decoder (no attention) received the encoder state *after* the padding. Run
+> `drift-plain-prefix` measured it on the retained Baseline checkpoint: in shuffled
+> training batches 99% of sentences were padded (mean 13.8 steps) and their final states
+> differed from the same sentence encoded alone by a relative L2 of 0.8–1.5 per layer.
+> The encoder now packs the lower layers and freezes the SB-GRU state after each
+> sentence's true length, as the [10] reference code does (`nslt/model.py`:
+> `dynamic_rnn(..., sequence_length=source_sequence_length)`); `drift-plain-lenfix`
+> confirms the drift is gone (~1e-4, numerical noise). Retrained with nothing else changed,
+> the Baseline went from dev BLEU-4 4.66 to 13.89, and it had not converged at the
+> 250-epoch cap. Retrained with the script's default 400-epoch cap (all four models, same
+> early stopping), the Baseline reached dev/test BLEU-4 16.55 / 15.91 against the paper's
+> 16.3 / 16.3. The cap bound again (best epoch 392), but dev BLEU-4 moved only between
+> 16.27 and 16.55 over the last ~20 epochs. Conditionally, GRU_bp now learns (dev BLEU-4
+> 15.76 vs 18.4), while GRU_repar and SB-GRU still plateau at ~3.8 as in September, so
+> their problem lies elsewhere. Earlier runs are kept as superseded attempts.
+
 ## Reproduction agents
 
 | Agent ID | Model and version | Agent application | Contribution | Attribution evidence / unknowns |
 | --- | --- | --- | --- | --- |
 | `report-maintenance-agent` | Claude Sonnet 5 | unknown | Attempt closure and report maintenance: the 2026-09-30 commits that resolved the author-contact gate and corrected its send date. | `Co-Authored-By: Claude Sonnet 5` trailer on commits [`e000aed`](https://github.com/sign-language-processing/reproduction/commit/e000aed) and [`e8f513e`](https://github.com/sign-language-processing/reproduction/commit/e8f513e). The trailer names no agent application, so the harness is unknown. |
+| `length-fix-agent` | Claude Opus 5.5 (`claude-opus-5-5`) | Claude Code 2.1.329 | 2026-11-20 padding follow-up: drift diagnostic, length-aware encoder fix, runs `drift-plain-prefix`, `preflight-lenfix`, `train-plain-lenfix`, `drift-plain-lenfix`, the four `train-*-e400` runs, the two `eval-*-wc-e400` runs, the four `weights-*-e400` diagnostics, and the report update. | Session metadata (model ID, `claude --version`); commit trailer `Co-Authored-By: Claude Opus 5.5`. |
+| `report-update-agent` | Claude Opus 5.5 (`claude-opus-5-5`) | Claude Code 2.1.332 | 2026-11-30 report maintenance and code inspection only: billed usage for `weights-*-e400`, `kl-per-token-scaling`, wording corrections. Executed no runs. | Session metadata (model ID, `claude --version`). |
 | `original-reproduction-agent` | unknown | unknown | Implementation of the SB-GRU reimplementation and execution of all six retained runs. | Audited 2026-11-06: the introducing commit [`d492605`](https://github.com/sign-language-processing/reproduction/commit/d492605) and the run commits `b0dcb8f` / `7acaab7` carry no attribution trailer, and [PR #47](https://github.com/sign-language-processing/reproduction/pull/47) does not identify the executor in its body, commits, comments or reviews. |
 
 Mirrors `reproduction.json.agents`. No model or application has been inferred from a human
-author or a branch name. Each of the six retained runs therefore carries `agent_ids: []` with an
+author or a branch name. Each of the six September runs therefore carries `agent_ids: []` with an
 `agent_attribution_note`: the Sonnet 5 trailer appears only on the later attempt-closure commits,
 and `AGENTS.md` does not treat a commit coauthor as execution attribution.
 
@@ -85,50 +106,77 @@ Recurrent", "SB-GRU", the exact title. → preference level 3 (reimplement from 
 
 ## Results
 
-All numbers on a 0–100 scale. Differences are `reproduced − original`.
+All numbers on a 0–100 scale. Differences are `reproduced − original`. Baseline values are
+from `train-plain-e400` (2026-11-20, length-aware encoder, 400-epoch cap). The variational
+rows are conditional values from the 2026-11-20 `train-*-e400` / `eval-*-wc-e400` runs, which use the
+same encoder and cap, with the September value alongside.
 
 | Target | System | Split | Metric | Original | Reproduced | Diff | Status / reason |
 | --- | --- | --- | --- | ---: | ---: | ---: | --- |
-| table1-baseline-dev-bleu4 | Baseline | dev | BLEU-4 | 16.3 | 4.66 | −11.64 | **produced** · does_not_agree |
-| table1-baseline-dev-rouge | Baseline | dev | ROUGE-L | 40.3 | 19.35 | −20.95 | **produced** · does_not_agree |
-| table1-baseline-test-bleu4 | Baseline | test | BLEU-4 | 16.3 | 3.82 | −12.48 | **produced** · does_not_agree |
-| table1-baseline-test-rouge | Baseline | test | ROUGE-L | 40.7 | 16.75 | −23.95 | **produced** · does_not_agree |
-| table1-gru-repar-dev-bleu4 | GRU_repar | dev | BLEU-4 | 16.7 | 3.68 | −13.02 | not_produced · protocol_ambiguous (conditional) |
-| table1-gru-repar-dev-rouge | GRU_repar | dev | ROUGE-L | 41.1 | 11.66 | −29.44 | not_produced · protocol_ambiguous (conditional) |
-| table1-gru-repar-test-bleu4 | GRU_repar | test | BLEU-4 | 17.0 | 4.06 | −12.94 | not_produced · protocol_ambiguous (conditional) |
-| table1-gru-repar-test-rouge | GRU_repar | test | ROUGE-L | 41.5 | 11.29 | −30.21 | not_produced · protocol_ambiguous (conditional) |
-| table1-gru-repar-wc-dev-bleu4 | GRU_repar,wc | dev | BLEU-4 | 16.2 | 3.68 | −12.52 | not_produced · protocol_ambiguous (conditional) |
-| table1-gru-repar-wc-dev-rouge | GRU_repar,wc | dev | ROUGE-L | 40.6 | 11.66 | −28.94 | not_produced · protocol_ambiguous (conditional) |
-| table1-gru-repar-wc-test-bleu4 | GRU_repar,wc | test | BLEU-4 | 16.7 | 4.06 | −12.64 | not_produced · protocol_ambiguous (conditional) |
-| table1-gru-repar-wc-test-rouge | GRU_repar,wc | test | ROUGE-L | 40.7 | 11.29 | −29.41 | not_produced · protocol_ambiguous (conditional) |
-| table1-gru-bp-dev-bleu4 | GRU_bp | dev | BLEU-4 | 18.4 | 3.35 | −15.05 | not_produced · protocol_ambiguous (conditional) |
-| table1-gru-bp-dev-rouge | GRU_bp | dev | ROUGE-L | 43.9 | 12.51 | −31.39 | not_produced · protocol_ambiguous (conditional) |
-| table1-gru-bp-test-bleu4 | GRU_bp | test | BLEU-4 | 17.0 | 3.66 | −13.34 | not_produced · protocol_ambiguous (conditional) |
-| table1-gru-bp-test-rouge | GRU_bp | test | ROUGE-L | 43.1 | 11.92 | −31.18 | not_produced · protocol_ambiguous (conditional) |
-| table1-sb-gru-dev-bleu4 | SB-GRU | dev | BLEU-4 | 17.9 | 3.76 | −14.14 | not_produced · protocol_ambiguous (conditional) |
-| table1-sb-gru-dev-rouge | SB-GRU | dev | ROUGE-L | 43.0 | 12.09 | −30.91 | not_produced · protocol_ambiguous (conditional) |
-| table1-sb-gru-test-bleu4 | SB-GRU | test | BLEU-4 | 18.1 | 3.99 | −14.11 | not_produced · protocol_ambiguous (conditional) |
-| table1-sb-gru-test-rouge | SB-GRU | test | ROUGE-L | 43.5 | 11.46 | −32.04 | not_produced · protocol_ambiguous (conditional) |
-| table1-sb-gru-wc-dev-bleu4 | SB-GRU,wc | dev | BLEU-4 | 17.7 | 3.76 | −13.94 | not_produced · protocol_ambiguous (conditional) |
-| table1-sb-gru-wc-dev-rouge | SB-GRU,wc | dev | ROUGE-L | 43.0 | 12.09 | −30.91 | not_produced · protocol_ambiguous (conditional) |
-| table1-sb-gru-wc-test-bleu4 | SB-GRU,wc | test | BLEU-4 | 17.8 | 3.99 | −13.81 | not_produced · protocol_ambiguous (conditional) |
-| table1-sb-gru-wc-test-rouge | SB-GRU,wc | test | ROUGE-L | 42.8 | 11.46 | −31.34 | not_produced · protocol_ambiguous (conditional) |
+| table1-baseline-dev-bleu4 | Baseline | dev | BLEU-4 | 16.3 | 16.55 | +0.25 | **produced** · does_not_agree (superseded: `train-plain` 4.66, `train-plain-lenfix` 13.89) |
+| table1-baseline-dev-rouge | Baseline | dev | ROUGE-L | 40.3 | 39.18 | −1.12 | **produced** · does_not_agree (superseded: `train-plain` 19.35, `train-plain-lenfix` 35.34) |
+| table1-baseline-test-bleu4 | Baseline | test | BLEU-4 | 16.3 | 15.91 | −0.39 | **produced** · does_not_agree (superseded: `train-plain` 3.82, `train-plain-lenfix` 13.75) |
+| table1-baseline-test-rouge | Baseline | test | ROUGE-L | 40.7 | 38.02 | −2.68 | **produced** · does_not_agree (superseded: `train-plain` 16.75, `train-plain-lenfix` 34.89) |
+| table1-gru-repar-dev-bleu4 | GRU_repar | dev | BLEU-4 | 16.7 | 3.86 | −12.84 | not_produced · protocol_ambiguous (conditional; September 3.68) |
+| table1-gru-repar-dev-rouge | GRU_repar | dev | ROUGE-L | 41.1 | 11.81 | −29.29 | not_produced · protocol_ambiguous (conditional; September 11.66) |
+| table1-gru-repar-test-bleu4 | GRU_repar | test | BLEU-4 | 17.0 | 4.13 | −12.87 | not_produced · protocol_ambiguous (conditional; September 4.06) |
+| table1-gru-repar-test-rouge | GRU_repar | test | ROUGE-L | 41.5 | 11.18 | −30.32 | not_produced · protocol_ambiguous (conditional; September 11.29) |
+| table1-gru-repar-wc-dev-bleu4 | GRU_repar,wc | dev | BLEU-4 | 16.2 | 3.86 | −12.34 | not_produced · protocol_ambiguous (conditional; September 3.68) |
+| table1-gru-repar-wc-dev-rouge | GRU_repar,wc | dev | ROUGE-L | 40.6 | 11.81 | −28.79 | not_produced · protocol_ambiguous (conditional; September 11.66) |
+| table1-gru-repar-wc-test-bleu4 | GRU_repar,wc | test | BLEU-4 | 16.7 | 4.12 | −12.57 | not_produced · protocol_ambiguous (conditional; September 4.06) |
+| table1-gru-repar-wc-test-rouge | GRU_repar,wc | test | ROUGE-L | 40.7 | 11.18 | −29.52 | not_produced · protocol_ambiguous (conditional; September 11.29) |
+| table1-gru-bp-dev-bleu4 | GRU_bp | dev | BLEU-4 | 18.4 | 15.76 | −2.64 | not_produced · protocol_ambiguous (conditional; September 3.35) |
+| table1-gru-bp-dev-rouge | GRU_bp | dev | ROUGE-L | 43.9 | 37.75 | −6.15 | not_produced · protocol_ambiguous (conditional; September 12.51) |
+| table1-gru-bp-test-bleu4 | GRU_bp | test | BLEU-4 | 17.0 | 15.70 | −1.30 | not_produced · protocol_ambiguous (conditional; September 3.66) |
+| table1-gru-bp-test-rouge | GRU_bp | test | ROUGE-L | 43.1 | 37.11 | −5.99 | not_produced · protocol_ambiguous (conditional; September 11.92) |
+| table1-sb-gru-dev-bleu4 | SB-GRU | dev | BLEU-4 | 17.9 | 3.83 | −14.07 | not_produced · protocol_ambiguous (conditional; September 3.76) |
+| table1-sb-gru-dev-rouge | SB-GRU | dev | ROUGE-L | 43.0 | 12.06 | −30.94 | not_produced · protocol_ambiguous (conditional; September 12.09) |
+| table1-sb-gru-test-bleu4 | SB-GRU | test | BLEU-4 | 18.1 | 4.12 | −13.98 | not_produced · protocol_ambiguous (conditional; September 3.99) |
+| table1-sb-gru-test-rouge | SB-GRU | test | ROUGE-L | 43.5 | 11.55 | −31.95 | not_produced · protocol_ambiguous (conditional; September 11.46) |
+| table1-sb-gru-wc-dev-bleu4 | SB-GRU,wc | dev | BLEU-4 | 17.7 | 3.83 | −13.87 | not_produced · protocol_ambiguous (conditional; September 3.76) |
+| table1-sb-gru-wc-dev-rouge | SB-GRU,wc | dev | ROUGE-L | 43.0 | 12.06 | −30.94 | not_produced · protocol_ambiguous (conditional; September 12.09) |
+| table1-sb-gru-wc-test-bleu4 | SB-GRU,wc | test | BLEU-4 | 17.8 | 4.12 | −13.68 | not_produced · protocol_ambiguous (conditional; September 3.99) |
+| table1-sb-gru-wc-test-rouge | SB-GRU,wc | test | ROUGE-L | 42.8 | 11.55 | −31.25 | not_produced · protocol_ambiguous (conditional; September 11.46) |
 
 No original scores were copied from earlier work (queue `copied_scores = no`; the paper
 re-evaluates the [10] no-attention baseline itself). The Baseline reproduction does **not**
-reproduce [10]'s reported ~16 BLEU-4 either.
+reproduce [10]'s reported ~16 BLEU-4 either, though after the padding fix it is within
+2.5 BLEU-4 of it and still improving at the epoch cap.
 
 **Diagnosis.**
-- *Baseline / `plain`:* dev BLEU-4 rose from ~0 to ~4.3 by epoch 70 then stayed flat
+- *Baseline after the padding fix:* with a 250-epoch cap (`train-plain-lenfix`) dev
+  BLEU-4 was still rising at 13.89. With the 400-epoch default (`train-plain-e400`) it
+  reached 16.55 at epoch 392 (train NLL 1.37 at 400). The 400 cap bound too, but the last
+  ~20 epochs were 16.27–16.55. BLEU-4 is now within 0.4 of the paper; ROUGE-L stays
+  1.1 (dev) and 2.7 (test) below. The `no-attention-bridging` / `residual-connections` /
+  `source-reversal` / `lr-schedule` guesses remain untested.
+- *Variational rows with the fixed encoder (`train-*-e400`, conditional):* `repar`
+  early-stopped at epoch 122 (best 82) with dev BLEU-4 3.86; `sb` at 138 (best 98) with 3.83.
+  Both match their September plateau, so the padding bug was not what held them back.
+  `bp` now learns despite KL/N ≈ 3050 and ran to the 400 cap, at dev BLEU-4 15.76 (paper
+  18.4). The two variants that still fail share the Gaussian weight posterior on W_y;
+  `bp` does not use it.
+- *Why `repar` / `sb` plateau (`weights-*-e400` diagnostics):* the posterior σ on W_y is
+  still at its initial 1.0 (p05–p95 0.999–1.001; median |ρ − ρ_init| ≈ 5e-4), while |μ| ≈ 0.022. At the
+  tanh pre-activation of Eq. 7, the sampled-weight noise therefore has std ≈ 3.5 against a
+  posterior-mean signal of ≈ 0.06–0.07: noise ≈ 50× signal, with ~55% of units saturating
+  at random in every training step. At inference (posterior mean) the layer's
+  pre-activation is ~45× smaller than in `plain` / `bp` (median 2.6 / 3.1, 62–68%
+  saturated), so the top encoder state carries little source information either way.
+  σ has little room to shrink: Adam at lr 1e-5 moves ρ by ~1e-5 per step, so ~0.05 over the
+  ~5k steps to the best checkpoints, and the N(0,1) prior's KL pulls σ back to 1. The earlier alternative, σ-init ≈ 0.007, made the KL ≈ 140k. Both
+  failure modes follow from choices the paper leaves unstated (σ init, prior scale, KL
+  scaling; see `kl-per-token-scaling`); these runs measure the mechanism and tune nothing.
+- *Superseded Baseline / `plain` (September, padding-unaware encoder):* dev BLEU-4 rose from ~0 to ~4.3 by epoch 70 then stayed flat
   (4.0–4.7) through epoch 134; ROUGE ~19. Decoded output is fluent weather-domain German
   only loosely tied to the gloss (e.g. gloss `MITTWOCH REGEN KOENNEN NORDWEST … WIND` →
   "am samstag regnet es im süden und süden teilweise freundlich"). This is a functioning
   but content-weak seq2seq that has *converged to a plateau* far below the paper — not an
-  interrupted run. Likely causes: the no-attention single-vector bottleneck as implemented,
-  absence of an LR schedule, or a much longer training horizon than "until convergence"
-  reached here. Unresolved.
+  interrupted run. Cause found 2026-11-20: the decoder received the encoder state after
+  the padding steps, not at each sentence's end (see the reopening note above).
 - *`repar`:* Gaussian-posterior KL is well-behaved (~0.09 after the σ-init fix); still
-  plateaus at ~3.7 BLEU-4, tracking the baseline problem.
+  plateaus at ~3.7 BLEU-4, tracking the baseline problem. Trained with the padding-unaware
+  encoder; not re-run.
 - *`bp` / `sb`:* with α=1 the IBP stick-breaking KL term is ~3170 after dividing by N
   (vs NLL ≈ 5.5), so it dominates the loss ~500×; dev BLEU-4 freezes (identical values for
   60+ epochs) — the variational last encoder layer stops learning. This is the
@@ -146,9 +194,21 @@ APP=papers/partaourides-2021-variational-bayesian-slt/modal_app.py
 $S run $APP::check_env
 $S run $APP::preflight                                   # tiny 4-mode end-to-end check on real data
 
+# September runs (padding-unaware encoder): check out commit 5b53d7c first.
 for m in plain repar bp sb; do
   $S run --detach $APP::train --mode "$m" --max-epochs 250   # writes /outputs/$m/{results.json,best.pt}
 done
+
+# 2026-11-20 padding follow-up (current code):
+$S run $APP::drift --run-dir plain                                   # drift of a checkpoint -> /outputs/plain/drift_{first 12 hex of sbgru_slt.py sha256}.json
+$S run --detach $APP::train --mode plain --max-epochs 250 --out-name plain-lenfix
+$S run $APP::drift --run-dir plain-lenfix
+for m in plain repar bp sb; do                                       # --max-epochs 0 = GUESSES default 400
+  $S run --detach $APP::train --mode "$m" --max-epochs 0 --out-name "$m-lenfix-e400"
+done
+$S run $APP::evaluate --mode repar --quantize-bits 2 --run-dir repar-lenfix-e400
+$S run $APP::evaluate --mode sb    --quantize-bits 2 --run-dir sb-lenfix-e400
+for m in plain repar bp sb; do $S run $APP::weights --run-dir "$m-lenfix-e400"; done   # top-layer weight/noise diagnostic
 
 $S run --detach $APP::evaluate --mode repar --quantize-bits 2   # -> /outputs/repar/eval_q2/eval.json
 $S run --detach $APP::evaluate --mode sb    --quantize-bits 2
@@ -187,7 +247,7 @@ No upstream code is patched — there is no upstream code; the reimplementation 
 ## Execution evidence
 
 Modal profile `repro-sign`, app `partaourides-2021-variational-bayesian-slt`, results
-Volume `partaourides-2021-results`. All six runs exited 0.
+Volume `partaourides-2021-results`. All twenty runs exited 0.
 
 | Run | App ID | function-call | Start → End (UTC) | GPU | Terminal |
 | --- | --- | --- | --- | --- | --- |
@@ -197,11 +257,33 @@ Volume `partaourides-2021-results`. All six runs exited 0.
 | train-sb | `ap-KcpysRyUJ9PAbuxskpyxNY` | `fc-01M20QAK0XJTPWCXEXWABMM124` | 14:39:13 → 14:55:04 | A10G | succeeded / completed (best epoch 94/134; KL-frozen) |
 | eval-repar-wc | `ap-DTPMdzded597fvvZWMOCu9` | `fc-01M20S2E08Y08DAZZMR358QH7P` | 15:09:52 → 15:10:07 | A10G | succeeded / completed (2-bit quant) |
 | eval-sb-wc | `ap-0uFwmdSWXHnYOJx5K8s32Y` | `fc-01M20S2DYA246DF60KMF34FWDR` | 15:09:45 → 15:10:00 | A10G | succeeded / completed (2-bit quant) |
+| drift-plain-prefix | `ap-8mb9q7VJKSIlGuu9rlR9pO` | not recorded | 2026-11-20 14:42:22 → 14:42:51 | A10G | succeeded / completed (padding drift on the `train-plain` checkpoint, old encoder) |
+| preflight-lenfix | `ap-32bmKVdlWTSknRmuLFoyZm` | not recorded | 2026-11-20 14:43:30 → 14:44:16 | A10G | succeeded / completed (4-mode preflight, fixed encoder) |
+| train-plain-lenfix | `ap-Agw0513z8sa8ZrwaF7ZTAP` | `fc-01M7WPMZX340KC3XDJKNC62G81` | 2026-11-20 14:44:39 → 15:13:49 | A10G | succeeded / completed (250-epoch cap, best epoch 248, still improving) |
+| drift-plain-lenfix | `ap-h2ppgj8UEm2MdGuk1m6Bzx` | not recorded | 2026-11-20 15:15:29 → 15:21:59 | A10G | succeeded / completed (drift ~1e-4 after fix) |
+| train-plain-e400 | `ap-3gG3NrVYD6o49WD7QvbnTT` | `fc-01M7WS8HFFQ9E4YPVK086ST548` | 2026-11-20 15:39:55 → 16:26:10 | A10G | succeeded / completed (400-epoch cap, best epoch 392) |
+| train-repar-e400 | `ap-BYvwThujmG6r5wnd783dBZ` | `fc-01M7WS8HP4W29Q2H4EKXTGE4HM` | 2026-11-20 15:38:35 → 15:52:49 | A10G | succeeded / completed (early stop at 122, best 82) |
+| train-bp-e400 | `ap-kyDr28k1d4TC0jnLM6rJ7X` | `fc-01M7WS8HCKGKEJD6T2JNB3KNNV` | 2026-11-20 15:30:38 → 16:22:11 | A10G | succeeded / completed (400-epoch cap, best epoch 390) |
+| train-sb-e400 | `ap-yb5acS4T1ebGmbjKkzlRVy` | `fc-01M7WS8HSFKD163JXWJ0Z3V8XG` | 2026-11-20 15:31:00 → 15:48:40 | A10G | succeeded / completed (early stop at 138, best 98) |
+| eval-repar-wc-e400 | `ap-l5wniiMuvwWhaeDolCuRoG` | `fc-01M7WWG961SNGJ4SXHF9XRZ72Z` | 2026-11-20 16:26:53 → 16:27:08 | A10G | succeeded / completed (2-bit quant) |
+| eval-sb-wc-e400 | `ap-tCMgkxmXyXW928Q6F6G4IS` | `fc-01M7WWG98KR62RR9E251Y9H01W` | 2026-11-20 16:26:55 → 16:27:09 | A10G | succeeded / completed (2-bit quant) |
+| weights-plain-e400 | `ap-uqsJYnRjbiOREyQJ1uhYQv` | not recorded | 2026-11-20 16:39:53 → 16:40:20 | A10G | succeeded / completed (top-layer diagnostic) |
+| weights-repar-e400 | `ap-dqhjpSgLVx5Oa7Z2EIOfX5` | not recorded | 2026-11-20 16:39:53 → 16:40:18 | A10G | succeeded / completed (σ stuck at 1.0; noise ≈ 56× signal) |
+| weights-bp-e400 | `ap-kNDyCxw2UlLsgN7YMtxMFe` | not recorded | 2026-11-20 16:39:53 → 16:40:20 | A10G | succeeded / completed (top-layer diagnostic) |
+| weights-sb-e400 | `ap-EICmZJUkeJrg7mPow4eCHV` | not recorded | 2026-11-20 16:39:53 → 16:40:19 | A10G | succeeded / completed (σ stuck at 1.0; noise ≈ 48× signal) |
+
+The September runs are dated 2026-09-08. Billed usage of the 2026-11-20 runs: 0.0069,
+0.0114, 0.5316 and 0.0087 USD (0.006 / 0.010 / 0.458 / 0.008 A10G GPU-hours) for the padding
+follow-up, then 0.90 / 0.28 / 1.00 / 0.35 USD for `train-{plain,repar,bp,sb}-e400` and
+0.007 USD each for the two `-e400` compression evals. The four
+`weights-*-e400` diagnostics were billed 0.005 USD each (read 2026-11-30). Total billed for
+2026-11-20: 3.13 USD.
 
 Ceilings declared before launch: 24 h wall / 12 GPU-h / 15 CHF per training group, 3
 attempts; none approached (longest run 18 min, ~0.3 GPU-h). Raw metrics: artifacts
-`plain-results`, `repar-results`, `bp-results`, `sb-results`, `repar-wc-eval`, `sb-wc-eval`
-(`modal://partaourides-2021-results/...`, SHA-256 in `reproduction.json`).
+`plain-results`, `repar-results`, `bp-results`, `sb-results`, `repar-wc-eval`, `sb-wc-eval`,
+and from 2026-11-20 `drift-plain-prefix`, `plain-lenfix-results`, `plain-lenfix-checkpoint`,
+`drift-plain-lenfix`, `{plain,repar,bp,sb}-e400-results` / `-checkpoint`, `{repar,sb}-wc-e400-eval`, `weights-{plain,repar,bp,sb}-e400` (`modal://partaourides-2021-results/...`, SHA-256 in `reproduction.json`).
 
 ## Guesses and deviations
 
@@ -213,7 +295,7 @@ attempts; none approached (longest run 18 min, ~0.3 GPU-h). Raw metrics: artifac
 | `no-attention-bridging` | `guess` | How the encoder connects to the decoder without attention. | "the Gloss2Text GRU model without attention used in [10]" (§4.2); the bridging itself is not restated | decoder layers initialised from final encoder-layer states, no other connection |  | **Likely material** to the baseline gap |  |  |  |  |  |  |
 | `residual-connections` | `guess` | Residual connections between the stacked GRU layers. | Not restated; the paper takes its architecture from [10] (§4: "We use the model architecture from [10]"; the baseline is "the Gloss2Text GRU model without attention used in [10]") | No residual connections | [10]'s published NSLT recipe (neccam/nslt, reproduced in papers/camgoz-2018-nslt) uses residual GRU layers; whether its Gloss2Text configuration does too is not confirmed |  |  |  | sbgru_slt.py Seq2Seq: plain stacked nn.GRU encoder and decoder; papers/camgoz-2018-nslt/reproduction.json run configuration: "residual": true | `no-attention-bridging` |  |  |
 | `source-reversal` | `guess` | Whether the source sequence is reversed. | Not restated; the paper takes its architecture from [10] (§4: "We use the model architecture from [10]"; the baseline is "the Gloss2Text GRU model without attention used in [10]") | Source not reversed | [10]'s published NSLT recipe (neccam/nslt, reproduced in papers/camgoz-2018-nslt) uses a reversed source; whether its Gloss2Text configuration does too is not confirmed |  |  |  | sbgru_slt.py make_batches: glosses in original order; papers/camgoz-2018-nslt/reproduction.json run configuration: "source_reverse": true | `no-attention-bridging` |  |  |
-| `convergence-criterion` | `guess` | Convergence criterion. | "until convergence" | early stop on dev BLEU-4, patience 20 evals (≤250 epochs) |  | Baseline plateaued ~epoch 70, so longer training alone is unlikely to close the gap, but not ruled out |  |  |  |  |  |  |
+| `convergence-criterion` | `guess` | Convergence criterion. | "until convergence" | early stop on dev BLEU-4, patience 20 evals; epoch cap 250 (September runs, train-plain-lenfix) and 400, the GUESSES default (2026-11-20 *-e400 runs) |  | With the padding-unaware encoder (train-plain) the Baseline plateaued ~epoch 70 and early-stopped at 134. With the length-aware encoder the Baseline did not early-stop at a 250-epoch cap (dev BLEU-4 13.89, still rising) nor at 400 (best 16.55 at epoch 392; 16.27-16.55 over the last ~20 epochs). The reported Baseline values therefore depend on the cap; GRU_bp likewise ran to 400, while GRU_repar and SB-GRU early-stopped |  |  |  |  |  |  |
 | `lr-schedule` | `guess` | Learning-rate schedule. | "Adam [20], with learning rate 0.00001" (§4); no schedule | constant 1e-5, no warmup/decay |  | Possible cause of the plateau |  |  |  |  |  |  |
 | `checkpoint-selection` | `guess` | Checkpoint selection. | Not stated | best dev BLEU-4 |  | Standard |  |  |  |  |  |  |
 | `beam-search` | `guess` | Beam width and length penalty. | Not restated; the paper takes its architecture from [10] (§4: "We use the model architecture from [10]"; the baseline is "the Gloss2Text GRU model without attention used in [10]") | beam 3, lp 0 | [10]'s published recipe uses beam width 3 | Minor; greedy gives near-identical output |  |  |  |  |  |  |
@@ -224,6 +306,7 @@ attempts; none approached (longest run 18 min, ~0.3 GPU-h). Raw metrics: artifac
 | `gumbel-lambda-schedule` | `guess` | Gumbel-Softmax λ schedule. | "we anneal the values of the hyperparameter λ similar to [19]" (§3.2) | 1.0 → 0.5 linear over 20k steps |  | Relaxation tightness |  |  |  |  |  |  |
 | `mc-samples` | `guess` | MC samples in the ELBO. | "All the posterior expectations in the ELBO are computed by drawing MC samples" (§3.2); no sample count | 1 |  | Gradient variance |  |  |  |  |  |  |
 | `kl-warmup` | `guess` | KL warm-up. | Not stated | linear 0→1 over 2000 steps |  | Did not prevent KL domination |  |  |  |  |  |  |
+| `kl-per-token-scaling` | `paper_deviation` | Relative scale of the KL terms and the translation loss. | ELBO = NLL − KL terms (Eqs. 13–15); no separate KL weight stated | NLL averaged over non-pad target tokens (`CrossEntropyLoss` mean) + KL / N with N = number of training sentences |  | Relative to the per-token ELBO (KL / total target tokens) the KL is over-weighted by the mean target tokens per sentence. Affects the conditional `repar`/`bp`/`sb` runs; effect on scores not measured. `plain` has no KL term and is unaffected |  | found by code inspection 2026-11-30, after all retained runs; recorded, not changed |  |  |  |  |
 | `kumaraswamy-init` | `guess` | Kumaraswamy a,b initialisation. | Not stated | a=10, b=1 (sticks near 1 at init) |  | Changed from a=b=1 after preflight underflow of π_k |  |  |  |  |  |  |
 | `gaussian-sigma-init` | `guess` | Gaussian σ initialisation. | Not stated | σ≈1 (`wy_sigma_init=1.0`) |  | **Fix** — the initial −5 rho gave KL_w≈140k and crushed `repar`; corrected to the Bayes-by-Backprop convention |  |  |  |  |  |  |
 | `kl-z-estimator` | `paper_deviation` | KL(q(z)‖p(z)) estimator. | MC (Eq. 14) | analytic Bernoulli KL |  | Deviation for numerical stability; same quantity in expectation |  |  |  |  |  |  |
@@ -232,7 +315,11 @@ attempts; none approached (longest run 18 min, ~0.3 GPU-h). Raw metrics: artifac
 
 ## Noncompliance
 
-None.
+- `ceilings-not-declared-2026-11-20` — `drift-plain-prefix` and `preflight-lenfix` were
+  launched without GPU-hour or USD ceilings; only the 3600 s Modal function timeout limited
+  them (≤1 GPU-hour on one A10G). Their `declared_at_utc` is the smoke-test script's
+  modification time, which bounds when that timeout was fixed. Budget control only:
+  billed 0.0069 and 0.0114 USD. Recorded, not backfilled; the later runs declared ceilings.
 
 ## Attempts, failures, and dead ends
 
@@ -251,6 +338,35 @@ None.
    schedule / much longer training / alternative no-attention bridging for the baseline;
    an α / τ / λ / KL-weight sweep for the variational layer (would be score-seeking against
    an unspecified protocol without author input).
+6. **Padding follow-up (2026-11-20, coordinator issue from #102).** Hypothesis: the
+   decoder gets encoder states from after the padding. *Test:* new `drift` subcommand
+   compares each sentence's final state in its padded batch with the same sentence
+   encoded alone (`drift-plain-prefix`, old encoder): relative L2 0.8–1.5 in training
+   batches, 0.33–0.38 in dev batches, ≤2.3e-4 for unpadded sentences. *Kept:* pack the
+   lower `nn.GRU` and stop the SB-GRU update past `src_len` (matches [10]); CPU check on all
+   four modes and `drift-plain-lenfix` on GPU both bring the drift to noise level.
+   `preflight-lenfix` passed. `train-plain-lenfix` (otherwise identical): dev BLEU-4
+   4.66 → 13.89, test 3.82 → 13.75, still improving at the 250-epoch cap. The
+   `train-plain` values are kept as a superseded attempt.
+7. **Longer training (2026-11-20, at the user's request).** All four modes retrained with
+   the fixed encoder and `--max-epochs 0` (the existing 400-epoch default); early stopping
+   unchanged; fresh runs, since the checkpoints hold no optimizer state to resume from.
+   Baseline: dev/test BLEU-4 16.55 / 15.91, ROUGE-L 39.18 / 38.02 (cap bound, best epoch 392).
+   Conditional: `bp` 15.76 / 15.70 BLEU-4 (cap bound); `repar` 3.86 / 4.13 and `sb`
+   3.83 / 4.12 (early-stopped, unchanged from September). 2-bit compression again moved
+   `repar` / `sb` by <0.01. Not done: a cap beyond 400, a seed sweep for Baseline variance,
+   or diagnosing the `repar` / `sb` plateau (Gaussian posterior on W_y).
+8. **Checkpoint diagnostic for the `repar` / `sb` plateau (2026-11-20).** Hypothesis: the
+   sampled noise on W_y swamps the signal and σ cannot shrink. New `weights` subcommand,
+   run on all four `-e400` checkpoints: σ = 1.000 everywhere (drift ≈ 5e-4); noise ≈ 50×
+   the posterior-mean signal at the pre-activation; `plain` / `bp` show no such noise and
+   ~45× larger signals. Hypothesis supported. Measurement only, nothing retrained. Not done:
+   the follow-up experiments (smaller σ init with KL warm-up, a separate ρ learning rate).
+   They would be new guesses on conditional rows.
+9. **KL-scaling check (2026-11-30, code inspection only).** The loss adds a per-token mean
+   NLL to KL / N with N = training sentences, so the KL is over-weighted by the mean target
+   tokens per sentence (`kl-per-token-scaling`). Recorded, not changed: correcting it changes
+   the objective of the conditional rows and would need new runs. Not re-run.
 
 ## Candidate flags, ethics, and human evaluation
 
@@ -262,13 +378,6 @@ gate applies.
 
 ## Author and team contact
 
-The author-contact email at `author-contact.md` was **sent 2026-09-08** by a study team member,
-from a personal mail client outside this repository, to c.partaourides@cut.ac.cy and
-sotirios.chatzis@cut.ac.cy, cc ai.voskou@edu.cut.ac.cy and dkosmo@upatras.gr. It listed every
-missing hyperparameter with the value this attempt used, gave the reproduced-vs-paper
-numbers, and asked whether code is available.
+**Decision:** `contacted`. The authors were asked after the independent attempt for every missing hyperparameter and for code. The attempt was closed on 2026-09-30 without a reply. The later encoder fix and re-runs came from an internal review (issue #103), not from the authors.
 
-**No reply had been received by 2026-09-30 (22 days), and the attempt was closed on that
-basis.** Nothing in this report came from the authors: every hyperparameter under "Guesses
-and deviations" is an independent inference from the paper text. This was
-post-independent-attempt author help, not Team S data coordination.
+- `author-questions-1` (`post_attempt_author_clarification`): The paper's four authors: c.partaourides@cut.ac.cy and sotirios.chatzis@cut.ac.cy, cc ai.voskou@edu.cut.ac.cy and dkosmo@upatras.gr. Sent: 2026-09-08, by: study team member. Request the unspecified training and SB-GRU hyperparameters and ask whether code is available. Lists every guessed value and the reproduced-vs-paper numbers. Sent from a personal mail client outside this repository; the text at author-contact.md is the email sent. No reply as of 2026-09-30. Reproduced values were disclosed. Changed: Nothing. No author information reached this attempt, so every hyperparameter in guesses_and_deviations remains an independent inference from the paper text.
