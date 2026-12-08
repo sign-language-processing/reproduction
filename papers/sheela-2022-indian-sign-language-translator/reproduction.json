@@ -177,24 +177,543 @@
   },
   "sources": [
     {
-      "source_id": "published-code",
+      "source_id": "paper-pdf",
+      "kind": "paper",
+      "url": "https://doi.org/10.1109/iSES54909.2022.00015",
+      "revision_or_sha256": "60bf8465720d05bac814d922d607f695cf70e1f9828e313fc1bc53c534df6658",
+      "role": "Targets (Table IV) and the only description of the method. The authors released no code."
+    },
+    {
+      "source_id": "template-repo",
       "kind": "code",
-      "url": "Canonical source URL",
-      "revision_or_sha256": "Pinned revision or SHA-256",
-      "role": "Why this source is used"
+      "url": "https://github.com/hthuwal/sign-language-gesture-recognition",
+      "revision_or_sha256": "23419bb6193a601f2165063d9bc8b51f7a48004a",
+      "role": "Third-party code (MIT) of the paper's reference [6]: frames, TensorFlow retrain.py retraining of Inception v3, predict_spatial.py, and a tflearn LSTM. Its parameters match Table IV's columns (retrain.py --how_many_training_steps, default 4000, and --train_batch_size; LSTM batch size 32). Used as the implementation of every step the paper leaves unstated (gate islt-protocol); it is not the authors' code."
+    },
+    {
+      "source_id": "inception-v3-hub",
+      "kind": "weights",
+      "url": "https://tfhub.dev/google/imagenet/inception_v3/feature_vector/1",
+      "revision_or_sha256": "TF Hub module version 1; archive hash recorded with the first run",
+      "role": "ImageNet Inception v3 feature extractor that retrain.py loads by default."
+    },
+    {
+      "source_id": "ngc-tf1-image",
+      "kind": "container",
+      "url": "nvcr.io/nvidia/tensorflow:23.03-tf1-py3",
+      "revision_or_sha256": "sha256:9882254598d633bb2d6104787b5ea0bcb47b97aa56934192c28dc98ff7f6386a",
+      "role": "Last NVIDIA TensorFlow 1.15 container; runs the template's TF1 and tflearn code on Ampere GPUs."
     }
   ],
   "status": {
-    "pipeline": null,
-    "numerical_agreement": null,
-    "numerical_agreement_basis": "Why agreement was or was not assessed, including scope and criterion",
-    "preference_level": null,
-    "blocker": null
+    "pipeline": "insufficient_information",
+    "numerical_agreement": "not_assessed",
+    "numerical_agreement_basis": "Not assessed: by the decision at gate islt-protocol no target is produced; values from this attempt are conditional evidence.",
+    "preference_level": 3,
+    "blocker": {
+      "reason_code": "protocol_ambiguous",
+      "detail": "With no released code, the paper does not determine the video split, the MediaPipe output, or how either accuracy is computed; each can change every target.",
+      "target_ids": [
+        "row1-cnn-accuracy",
+        "row1-lstm75-accuracy",
+        "row1-lstm100-accuracy",
+        "row2-cnn-accuracy",
+        "row2-lstm75-accuracy",
+        "row2-lstm100-accuracy",
+        "row3-cnn-accuracy",
+        "row3-lstm75-accuracy",
+        "row3-lstm100-accuracy",
+        "row4-cnn-accuracy",
+        "row4-lstm75-accuracy",
+        "row4-lstm100-accuracy",
+        "row5-cnn-accuracy",
+        "row5-lstm75-accuracy",
+        "row5-lstm100-accuracy"
+      ]
+    }
   },
-  "datasets": [],
-  "metric_definitions": [],
-  "experiments": [],
-  "targets": [],
+  "datasets": [
+    {
+      "dataset_id": "isl-jntuh-2022",
+      "name": "Indian Sign Language recognition dataset of Sheela et al. 2022 (queue dataset 7oxf5j4at0gso5k)",
+      "version_or_subset": "Complete archive shared by the dataset owners through a FileSender link, downloaded 2026-12-08: 67,407,910,787 bytes, SHA-256 0bcfeeaa699db200ca5a16363f719706214a66f4f67c60e167539f7f15f8cc2d; 3,801 MP4 videos in 76 sign folders plus one .DS_Store file.",
+      "source": "The dataset owners; see contact data-access-1 and runs populate-dataset-1 and populate-dataset-2.",
+      "license_or_permission": "Not public. The queue records a data use agreement, permission to reproduce and permission to release model weights, and no licence. Gate isl-data-cloud-use records the instruction to store and process the videos in the study's Modal workspace.",
+      "cloud_processing_allowed": true,
+      "modal_volume": "datasets",
+      "modal_path": "isl-jntuh-2022",
+      "preprocessing": "The first 201 frames of each video, decoded with simple-video-utils; outside the hand regions MediaPipe Hands finds, every pixel is set to black; grayscale JPEG at full resolution; videos shorter than 201 frames are padded by repeating the last frame (template video-to-frame.py).",
+      "expected_counts": "Paper Sec. III.a: 76 signs, 50 videos each (the text also says 'a total of 380 videos'), 10 persons, 5 videos per person, 70.5 GB. The archive holds 3,801 videos: 49 for 'bye', 51 for 'c' and 'nice to meet you', 50 for every other sign; 52 groups of byte-identical videos (110 files).",
+      "splits": [
+        {
+          "name": "all",
+          "sample_count": 3801,
+          "files": [
+            {
+              "path": "isl-jntuh-2022/MANIFEST.sha256",
+              "sha256": "685630100717a89d67f9456757da2a0b5207f80ae3fc3fe329e695ae306f94be"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metric_definitions": [
+    {
+      "metric_id": "cnn-frame-accuracy",
+      "name": "CNN accuracy",
+      "direction": "higher_is_better",
+      "implementation": "retrain.py's 'Final test accuracy': top-1 accuracy of the retrained Inception v3 on the frames retrain.py assigns to its test partition (10 % of training-video frames, chosen by a hash of the file name)",
+      "version": "template-repo retrain.py at 23419bb",
+      "aggregation": "one run, all frames in retrain.py's test partition",
+      "unit_or_scale": "percent",
+      "paper_definition": "Table IV column 'CNN Accuracy'; the paper gives no definition."
+    },
+    {
+      "metric_id": "lstm-video-accuracy",
+      "name": "LSTM accuracy",
+      "direction": "higher_is_better",
+      "implementation": "rnn_eval.py's 'Accuracy': top-1 accuracy of the LSTM on the held-out test videos, one 201-frame sequence of CNN class probabilities per video",
+      "version": "template-repo rnn_eval.py at 23419bb",
+      "aggregation": "one run, all test videos",
+      "unit_or_scale": "percent",
+      "paper_definition": "Table IV column 'LSTM Accuracy'; the paper gives no definition."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "row1-cnn-b200-s4000",
+      "system": "Inception v3 (ImageNet) with its final layer retrained by retrain.py, batch size 200, 4000 training steps, on MediaPipe-masked frames; then a tflearn LSTM (256 units, batch size 32) on 201-frame sequences of the CNN's class probabilities, trained for 75 or 100 epochs",
+      "dataset_id": "isl-jntuh-2022",
+      "checkpoint_rule": "Not stated in the paper. CNN: the graph after the last training step (retrain.py). LSTM: the weights after the last epoch (rnn_train.py).",
+      "seed_policy": "The paper reports one value per configuration and no seed. One run per configuration; the video split uses seed 0.",
+      "paper_evidence": "Table IV, row 1 (CNN batch size 200, 4000 training steps); Secs. IV.A-C, V, VI."
+    },
+    {
+      "experiment_id": "row2-cnn-b500-s4000",
+      "system": "Inception v3 (ImageNet) with its final layer retrained by retrain.py, batch size 500, 4000 training steps, on MediaPipe-masked frames; then a tflearn LSTM (256 units, batch size 32) on 201-frame sequences of the CNN's class probabilities, trained for 75 or 100 epochs",
+      "dataset_id": "isl-jntuh-2022",
+      "checkpoint_rule": "Not stated in the paper. CNN: the graph after the last training step (retrain.py). LSTM: the weights after the last epoch (rnn_train.py).",
+      "seed_policy": "The paper reports one value per configuration and no seed. One run per configuration; the video split uses seed 0.",
+      "paper_evidence": "Table IV, row 2 (CNN batch size 500, 4000 training steps); Secs. IV.A-C, V, VI."
+    },
+    {
+      "experiment_id": "row3-cnn-b1000-s4000",
+      "system": "Inception v3 (ImageNet) with its final layer retrained by retrain.py, batch size 1000, 4000 training steps, on MediaPipe-masked frames; then a tflearn LSTM (256 units, batch size 32) on 201-frame sequences of the CNN's class probabilities, trained for 75 or 100 epochs",
+      "dataset_id": "isl-jntuh-2022",
+      "checkpoint_rule": "Not stated in the paper. CNN: the graph after the last training step (retrain.py). LSTM: the weights after the last epoch (rnn_train.py).",
+      "seed_policy": "The paper reports one value per configuration and no seed. One run per configuration; the video split uses seed 0.",
+      "paper_evidence": "Table IV, row 3 (CNN batch size 1000, 4000 training steps); Secs. IV.A-C, V, VI."
+    },
+    {
+      "experiment_id": "row4-cnn-b1000-s7000",
+      "system": "Inception v3 (ImageNet) with its final layer retrained by retrain.py, batch size 1000, 7000 training steps, on MediaPipe-masked frames; then a tflearn LSTM (256 units, batch size 32) on 201-frame sequences of the CNN's class probabilities, trained for 75 or 100 epochs",
+      "dataset_id": "isl-jntuh-2022",
+      "checkpoint_rule": "Not stated in the paper. CNN: the graph after the last training step (retrain.py). LSTM: the weights after the last epoch (rnn_train.py).",
+      "seed_policy": "The paper reports one value per configuration and no seed. One run per configuration; the video split uses seed 0.",
+      "paper_evidence": "Table IV, row 4 (CNN batch size 1000, 7000 training steps); Secs. IV.A-C, V, VI."
+    },
+    {
+      "experiment_id": "row5-cnn-b1000-s10000",
+      "system": "Inception v3 (ImageNet) with its final layer retrained by retrain.py, batch size 1000, 10000 training steps, on MediaPipe-masked frames; then a tflearn LSTM (256 units, batch size 32) on 201-frame sequences of the CNN's class probabilities, trained for 75 or 100 epochs",
+      "dataset_id": "isl-jntuh-2022",
+      "checkpoint_rule": "Not stated in the paper. CNN: the graph after the last training step (retrain.py). LSTM: the weights after the last epoch (rnn_train.py).",
+      "seed_policy": "The paper reports one value per configuration and no seed. One run per configuration; the video split uses seed 0.",
+      "paper_evidence": "Table IV, row 5 (CNN batch size 1000, 10000 training steps); Secs. IV.A-C, V, VI."
+    }
+  ],
+  "targets": [
+    {
+      "target_id": "row1-cnn-accuracy",
+      "paper_location": "Table IV (p. 11), row CNN batch size 200 / 4000 training steps, column 'CNN Accuracy'",
+      "metric_id": "cnn-frame-accuracy",
+      "original_value": 64.6,
+      "in_scope": true,
+      "experiment_id": "row1-cnn-b200-s4000",
+      "split": "This attempt's fixed video split (gate islt-protocol): per sign 10 test videos and the rest for training, chosen at random with seed 0, byte-identical videos kept on one side",
+      "copied_baseline": false,
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table IV holds the paper's own training runs.",
+      "result": {
+        "status": "not_produced",
+        "reason": {
+          "code": "protocol_ambiguous",
+          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. Runs pending."
+        },
+        "run_ids": [],
+        "artifact_ids": [],
+        "gate_ids": [
+          "islt-protocol"
+        ],
+        "evidence": [
+          "Gate islt-protocol, resolved 2026-12-08."
+        ]
+      }
+    },
+    {
+      "target_id": "row1-lstm75-accuracy",
+      "paper_location": "Table IV (p. 11), row CNN batch size 200 / 4000 training steps, column 'LSTM Accuracy, 75 epochs'",
+      "metric_id": "lstm-video-accuracy",
+      "original_value": 73.13,
+      "in_scope": true,
+      "experiment_id": "row1-cnn-b200-s4000",
+      "split": "This attempt's fixed video split (gate islt-protocol): per sign 10 test videos and the rest for training, chosen at random with seed 0, byte-identical videos kept on one side",
+      "copied_baseline": false,
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table IV holds the paper's own training runs.",
+      "result": {
+        "status": "not_produced",
+        "reason": {
+          "code": "protocol_ambiguous",
+          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. Runs pending."
+        },
+        "run_ids": [],
+        "artifact_ids": [],
+        "gate_ids": [
+          "islt-protocol"
+        ],
+        "evidence": [
+          "Gate islt-protocol, resolved 2026-12-08."
+        ]
+      }
+    },
+    {
+      "target_id": "row1-lstm100-accuracy",
+      "paper_location": "Table IV (p. 11), row CNN batch size 200 / 4000 training steps, column 'LSTM Accuracy, 100 epochs'",
+      "metric_id": "lstm-video-accuracy",
+      "original_value": 82.34,
+      "in_scope": true,
+      "experiment_id": "row1-cnn-b200-s4000",
+      "split": "This attempt's fixed video split (gate islt-protocol): per sign 10 test videos and the rest for training, chosen at random with seed 0, byte-identical videos kept on one side",
+      "copied_baseline": false,
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table IV holds the paper's own training runs.",
+      "result": {
+        "status": "not_produced",
+        "reason": {
+          "code": "protocol_ambiguous",
+          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. Runs pending."
+        },
+        "run_ids": [],
+        "artifact_ids": [],
+        "gate_ids": [
+          "islt-protocol"
+        ],
+        "evidence": [
+          "Gate islt-protocol, resolved 2026-12-08."
+        ]
+      }
+    },
+    {
+      "target_id": "row2-cnn-accuracy",
+      "paper_location": "Table IV (p. 11), row CNN batch size 500 / 4000 training steps, column 'CNN Accuracy'",
+      "metric_id": "cnn-frame-accuracy",
+      "original_value": 64.7,
+      "in_scope": true,
+      "experiment_id": "row2-cnn-b500-s4000",
+      "split": "This attempt's fixed video split (gate islt-protocol): per sign 10 test videos and the rest for training, chosen at random with seed 0, byte-identical videos kept on one side",
+      "copied_baseline": false,
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table IV holds the paper's own training runs.",
+      "result": {
+        "status": "not_produced",
+        "reason": {
+          "code": "protocol_ambiguous",
+          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. Runs pending."
+        },
+        "run_ids": [],
+        "artifact_ids": [],
+        "gate_ids": [
+          "islt-protocol"
+        ],
+        "evidence": [
+          "Gate islt-protocol, resolved 2026-12-08."
+        ]
+      }
+    },
+    {
+      "target_id": "row2-lstm75-accuracy",
+      "paper_location": "Table IV (p. 11), row CNN batch size 500 / 4000 training steps, column 'LSTM Accuracy, 75 epochs'",
+      "metric_id": "lstm-video-accuracy",
+      "original_value": 78.89,
+      "in_scope": true,
+      "experiment_id": "row2-cnn-b500-s4000",
+      "split": "This attempt's fixed video split (gate islt-protocol): per sign 10 test videos and the rest for training, chosen at random with seed 0, byte-identical videos kept on one side",
+      "copied_baseline": false,
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table IV holds the paper's own training runs.",
+      "result": {
+        "status": "not_produced",
+        "reason": {
+          "code": "protocol_ambiguous",
+          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. Runs pending."
+        },
+        "run_ids": [],
+        "artifact_ids": [],
+        "gate_ids": [
+          "islt-protocol"
+        ],
+        "evidence": [
+          "Gate islt-protocol, resolved 2026-12-08."
+        ]
+      }
+    },
+    {
+      "target_id": "row2-lstm100-accuracy",
+      "paper_location": "Table IV (p. 11), row CNN batch size 500 / 4000 training steps, column 'LSTM Accuracy, 100 epochs'",
+      "metric_id": "lstm-video-accuracy",
+      "original_value": 86.55,
+      "in_scope": true,
+      "experiment_id": "row2-cnn-b500-s4000",
+      "split": "This attempt's fixed video split (gate islt-protocol): per sign 10 test videos and the rest for training, chosen at random with seed 0, byte-identical videos kept on one side",
+      "copied_baseline": false,
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table IV holds the paper's own training runs.",
+      "result": {
+        "status": "not_produced",
+        "reason": {
+          "code": "protocol_ambiguous",
+          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. Runs pending."
+        },
+        "run_ids": [],
+        "artifact_ids": [],
+        "gate_ids": [
+          "islt-protocol"
+        ],
+        "evidence": [
+          "Gate islt-protocol, resolved 2026-12-08."
+        ]
+      }
+    },
+    {
+      "target_id": "row3-cnn-accuracy",
+      "paper_location": "Table IV (p. 11), row CNN batch size 1000 / 4000 training steps, column 'CNN Accuracy'",
+      "metric_id": "cnn-frame-accuracy",
+      "original_value": 64.9,
+      "in_scope": true,
+      "experiment_id": "row3-cnn-b1000-s4000",
+      "split": "This attempt's fixed video split (gate islt-protocol): per sign 10 test videos and the rest for training, chosen at random with seed 0, byte-identical videos kept on one side",
+      "copied_baseline": false,
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table IV holds the paper's own training runs.",
+      "result": {
+        "status": "not_produced",
+        "reason": {
+          "code": "protocol_ambiguous",
+          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. Runs pending."
+        },
+        "run_ids": [],
+        "artifact_ids": [],
+        "gate_ids": [
+          "islt-protocol"
+        ],
+        "evidence": [
+          "Gate islt-protocol, resolved 2026-12-08."
+        ]
+      }
+    },
+    {
+      "target_id": "row3-lstm75-accuracy",
+      "paper_location": "Table IV (p. 11), row CNN batch size 1000 / 4000 training steps, column 'LSTM Accuracy, 75 epochs'",
+      "metric_id": "lstm-video-accuracy",
+      "original_value": 78.6,
+      "in_scope": true,
+      "experiment_id": "row3-cnn-b1000-s4000",
+      "split": "This attempt's fixed video split (gate islt-protocol): per sign 10 test videos and the rest for training, chosen at random with seed 0, byte-identical videos kept on one side",
+      "copied_baseline": false,
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table IV holds the paper's own training runs.",
+      "result": {
+        "status": "not_produced",
+        "reason": {
+          "code": "protocol_ambiguous",
+          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. Runs pending."
+        },
+        "run_ids": [],
+        "artifact_ids": [],
+        "gate_ids": [
+          "islt-protocol"
+        ],
+        "evidence": [
+          "Gate islt-protocol, resolved 2026-12-08."
+        ]
+      }
+    },
+    {
+      "target_id": "row3-lstm100-accuracy",
+      "paper_location": "Table IV (p. 11), row CNN batch size 1000 / 4000 training steps, column 'LSTM Accuracy, 100 epochs'",
+      "metric_id": "lstm-video-accuracy",
+      "original_value": 90.13,
+      "in_scope": true,
+      "experiment_id": "row3-cnn-b1000-s4000",
+      "split": "This attempt's fixed video split (gate islt-protocol): per sign 10 test videos and the rest for training, chosen at random with seed 0, byte-identical videos kept on one side",
+      "copied_baseline": false,
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table IV holds the paper's own training runs.",
+      "result": {
+        "status": "not_produced",
+        "reason": {
+          "code": "protocol_ambiguous",
+          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. Runs pending."
+        },
+        "run_ids": [],
+        "artifact_ids": [],
+        "gate_ids": [
+          "islt-protocol"
+        ],
+        "evidence": [
+          "Gate islt-protocol, resolved 2026-12-08."
+        ]
+      }
+    },
+    {
+      "target_id": "row4-cnn-accuracy",
+      "paper_location": "Table IV (p. 11), row CNN batch size 1000 / 7000 training steps, column 'CNN Accuracy'",
+      "metric_id": "cnn-frame-accuracy",
+      "original_value": 70.5,
+      "in_scope": true,
+      "experiment_id": "row4-cnn-b1000-s7000",
+      "split": "This attempt's fixed video split (gate islt-protocol): per sign 10 test videos and the rest for training, chosen at random with seed 0, byte-identical videos kept on one side",
+      "copied_baseline": false,
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table IV holds the paper's own training runs.",
+      "result": {
+        "status": "not_produced",
+        "reason": {
+          "code": "protocol_ambiguous",
+          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. Runs pending."
+        },
+        "run_ids": [],
+        "artifact_ids": [],
+        "gate_ids": [
+          "islt-protocol"
+        ],
+        "evidence": [
+          "Gate islt-protocol, resolved 2026-12-08."
+        ]
+      }
+    },
+    {
+      "target_id": "row4-lstm75-accuracy",
+      "paper_location": "Table IV (p. 11), row CNN batch size 1000 / 7000 training steps, column 'LSTM Accuracy, 75 epochs'",
+      "metric_id": "lstm-video-accuracy",
+      "original_value": 75.65,
+      "in_scope": true,
+      "experiment_id": "row4-cnn-b1000-s7000",
+      "split": "This attempt's fixed video split (gate islt-protocol): per sign 10 test videos and the rest for training, chosen at random with seed 0, byte-identical videos kept on one side",
+      "copied_baseline": false,
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table IV holds the paper's own training runs.",
+      "result": {
+        "status": "not_produced",
+        "reason": {
+          "code": "protocol_ambiguous",
+          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. Runs pending."
+        },
+        "run_ids": [],
+        "artifact_ids": [],
+        "gate_ids": [
+          "islt-protocol"
+        ],
+        "evidence": [
+          "Gate islt-protocol, resolved 2026-12-08."
+        ]
+      }
+    },
+    {
+      "target_id": "row4-lstm100-accuracy",
+      "paper_location": "Table IV (p. 11), row CNN batch size 1000 / 7000 training steps, column 'LSTM Accuracy, 100 epochs'",
+      "metric_id": "lstm-video-accuracy",
+      "original_value": 87.65,
+      "in_scope": true,
+      "experiment_id": "row4-cnn-b1000-s7000",
+      "split": "This attempt's fixed video split (gate islt-protocol): per sign 10 test videos and the rest for training, chosen at random with seed 0, byte-identical videos kept on one side",
+      "copied_baseline": false,
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table IV holds the paper's own training runs.",
+      "result": {
+        "status": "not_produced",
+        "reason": {
+          "code": "protocol_ambiguous",
+          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. Runs pending."
+        },
+        "run_ids": [],
+        "artifact_ids": [],
+        "gate_ids": [
+          "islt-protocol"
+        ],
+        "evidence": [
+          "Gate islt-protocol, resolved 2026-12-08."
+        ]
+      }
+    },
+    {
+      "target_id": "row5-cnn-accuracy",
+      "paper_location": "Table IV (p. 11), row CNN batch size 1000 / 10000 training steps, column 'CNN Accuracy'",
+      "metric_id": "cnn-frame-accuracy",
+      "original_value": 79.8,
+      "in_scope": true,
+      "experiment_id": "row5-cnn-b1000-s10000",
+      "split": "This attempt's fixed video split (gate islt-protocol): per sign 10 test videos and the rest for training, chosen at random with seed 0, byte-identical videos kept on one side",
+      "copied_baseline": false,
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table IV holds the paper's own training runs.",
+      "result": {
+        "status": "not_produced",
+        "reason": {
+          "code": "protocol_ambiguous",
+          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. Runs pending."
+        },
+        "run_ids": [],
+        "artifact_ids": [],
+        "gate_ids": [
+          "islt-protocol"
+        ],
+        "evidence": [
+          "Gate islt-protocol, resolved 2026-12-08."
+        ]
+      }
+    },
+    {
+      "target_id": "row5-lstm75-accuracy",
+      "paper_location": "Table IV (p. 11), row CNN batch size 1000 / 10000 training steps, column 'LSTM Accuracy, 75 epochs'",
+      "metric_id": "lstm-video-accuracy",
+      "original_value": 96.26,
+      "in_scope": true,
+      "experiment_id": "row5-cnn-b1000-s10000",
+      "split": "This attempt's fixed video split (gate islt-protocol): per sign 10 test videos and the rest for training, chosen at random with seed 0, byte-identical videos kept on one side",
+      "copied_baseline": false,
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table IV holds the paper's own training runs.",
+      "result": {
+        "status": "not_produced",
+        "reason": {
+          "code": "protocol_ambiguous",
+          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. Runs pending."
+        },
+        "run_ids": [],
+        "artifact_ids": [],
+        "gate_ids": [
+          "islt-protocol"
+        ],
+        "evidence": [
+          "Gate islt-protocol, resolved 2026-12-08."
+        ]
+      }
+    },
+    {
+      "target_id": "row5-lstm100-accuracy",
+      "paper_location": "Table IV (p. 11), row CNN batch size 1000 / 10000 training steps, column 'LSTM Accuracy, 100 epochs'",
+      "metric_id": "lstm-video-accuracy",
+      "original_value": 94.26,
+      "in_scope": true,
+      "experiment_id": "row5-cnn-b1000-s10000",
+      "split": "This attempt's fixed video split (gate islt-protocol): per sign 10 test videos and the rest for training, chosen at random with seed 0, byte-identical videos kept on one side",
+      "copied_baseline": false,
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table IV holds the paper's own training runs.",
+      "result": {
+        "status": "not_produced",
+        "reason": {
+          "code": "protocol_ambiguous",
+          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. Runs pending."
+        },
+        "run_ids": [],
+        "artifact_ids": [],
+        "gate_ids": [
+          "islt-protocol"
+        ],
+        "evidence": [
+          "Gate islt-protocol, resolved 2026-12-08."
+        ]
+      }
+    }
+  ],
   "runs": [
     {
       "run_id": "populate-dataset-1",
@@ -321,8 +840,156 @@
       "required_action": "Confirm that the videos may be uploaded to and processed in the study's Modal workspace.",
       "resolved_at": "2026-11-26",
       "resolution": "A study team member supplied a local copy of the dataset owners' shared folder and instructed its upload to the shared datasets Volume in the repro-sign Modal workspace."
+    },
+    {
+      "gate_id": "islt-protocol",
+      "type": "protocol",
+      "status": "resolved",
+      "reason": "No code from the authors exists after a search of the paper, GitHub and the web (project name 'SignXter' included). The paper does not state the train/test split, what the MediaPipe Hands step passes to Inception v3, how 'CNN Accuracy' and 'LSTM Accuracy' are computed, frames per video, learning rate, or the LSTM's size. The closest artifact is the MIT-licensed code of the paper's reference [6], whose retrain.py and LSTM scripts expose exactly Table IV's parameters.",
+      "evidence": [
+        "Paper Secs. IV-VI and Table IV (p. 11).",
+        "template-repo at 23419bb: retrain.py --how_many_training_steps (default 4000) and --train_batch_size; rnn_train.py --batch_size (default 32), 10 epochs hard-coded; predict_spatial.py writes per-frame class probabilities ('Approach 1') or pooled features ('Approach 2').",
+        "Table IV's LSTM accuracy changes with every CNN row. Pooled features do not depend on the retrained final layer, so only Approach 1 can produce that.",
+        "File-name prefixes in the archive do not identify signers reliably (camera defaults such as C0426 mix with letter-coded names), so a signer-independent split cannot be reconstructed."
+      ],
+      "required_action": "Decide the implementation basis, the video split, the MediaPipe output, and whether values under these guesses count as produced targets.",
+      "resolved_at": "2026-12-08",
+      "resolution": "A study team member decided: (A) run the template's own code (retrain.py, predict_spatial.py, rnn_train.py, rnn_eval.py) in a TensorFlow 1 container, adding only the MediaPipe step; (B) per sign, 10 random test videos (seed 0) and the rest for training, byte-identical videos on one side; (C) MediaPipe output: every pixel outside the detected hand regions set to black, the analogue of the template's colour-based hand segmentation; (D) status insufficient_information: the whole pipeline runs, but its values are conditional evidence and no target is marked produced."
     }
   ],
-  "guesses_and_deviations": [],
-  "noncompliance": []
+  "guesses_and_deviations": [
+    {
+      "id": "implementation-basis",
+      "kind": "guess",
+      "description": "The steps the paper leaves unstated follow the code of the paper's reference [6].",
+      "paper_says": "Sec. V: frames, MediaPipe hand landmarks, Inception v3 'to extract spatial features', an LSTM 'to extract temporal features'. Table IV: CNN batch size and training steps; LSTM batch size and epochs.",
+      "used": "template-repo at 23419bb: retrain.py (final-layer retraining of TF Hub Inception v3, learning rate 0.01, 10 % validation and 10 % test frames by file-name hash), predict_spatial.py Approach 1 (per-frame class probabilities), rnn_train.py get_network_wide (one LSTM of 256 units, dropout 0.2, Adam), 201 frames per video. Table IV's CNN 'Batch Size' is passed as --train_batch_size, 'Training Steps' as --how_many_training_steps, LSTM epochs replace the hard-coded 10.",
+      "basis": "Gate islt-protocol (A).",
+      "effect": "Unknown; could change every target.",
+      "status": "adopted before the runs",
+      "affects": [
+        "train",
+        "evaluate"
+      ]
+    },
+    {
+      "id": "video-split",
+      "kind": "guess",
+      "description": "Train/test split of the videos.",
+      "paper_says": "Nothing.",
+      "used": "Per sign, groups of byte-identical videos are shuffled with seed 0 and assigned to the test set until it holds 10 videos; the rest train. Signer identity is unknown, so the split is not signer-independent.",
+      "basis": "Gate islt-protocol (B).",
+      "effect": "Unknown; could change every target.",
+      "status": "adopted before the runs",
+      "affects": [
+        "train",
+        "evaluate"
+      ],
+      "dataset_ids": [
+        "isl-jntuh-2022"
+      ]
+    },
+    {
+      "id": "mediapipe-output",
+      "kind": "guess",
+      "description": "What the MediaPipe Hands step gives Inception v3.",
+      "paper_says": "Sec. IV.A: 'only the region of hands is needed ... from each frame, we extract hand landmarks of both hands using Mediapipe Hands'. Sec. V: 'the landmarks of hands are extracted. The frames are trained on Inception v3'.",
+      "used": "MediaPipe Hands (two hands, tracking within a video) on each RGB frame; every pixel outside each detected hand's landmark bounding box, enlarged by 20 % of its size on every side, is set to black; frames without a detected hand are all black; grayscale JPEG at full resolution, as template video-to-frame.py writes its colour-segmented frames.",
+      "basis": "Gate islt-protocol (C); the margin is this attempt's choice so that fingertips at the box edge stay visible.",
+      "effect": "Unknown; could change every target.",
+      "status": "adopted before the runs",
+      "affects": [
+        "preprocess"
+      ],
+      "dataset_ids": [
+        "isl-jntuh-2022"
+      ]
+    },
+    {
+      "id": "accuracy-definitions",
+      "kind": "guess",
+      "description": "How Table IV's two accuracies are computed.",
+      "paper_says": "Table IV columns 'Accuracy' under CNN and under LSTM; no definition.",
+      "used": "CNN: retrain.py's final test accuracy on frames (its test frames come from training videos). LSTM: rnn_eval.py's accuracy on the held-out test videos.",
+      "basis": "Gate islt-protocol; these are the numbers the template's scripts print.",
+      "effect": "Unknown; frame accuracy on frames of training videos is not comparable with video accuracy.",
+      "status": "adopted before the runs",
+      "affects": [
+        "evaluate"
+      ]
+    },
+    {
+      "id": "dataset-counts",
+      "kind": "paper_deviation",
+      "description": "The archive differs slightly from the paper's description.",
+      "paper_says": "76 signs x 50 videos.",
+      "used": "All 3,801 videos as shipped: 'bye' 49, 'c' 51, 'nice to meet you' 51; 52 groups of byte-identical videos stay in, each group on one side of the split. The stray videos/.DS_Store is ignored.",
+      "basis": "No information on which files the authors used.",
+      "effect": "Small for counts; byte-identical copies inflate the effective weight of 58 videos.",
+      "status": "adopted before the runs",
+      "affects": [
+        "data"
+      ],
+      "dataset_ids": [
+        "isl-jntuh-2022"
+      ]
+    }
+  ],
+  "noncompliance": [],
+  "contacts": [
+    {
+      "id": "data-access-1",
+      "kind": "data_access",
+      "party": "The dataset owners",
+      "sent_at": null,
+      "sent_by_role": "study team member (data-access coordination)",
+      "purpose": "Ask for the complete recognition dataset after the shared Google Drive folder proved to hold only 829 of the paper's 3,800 videos (run populate-dataset-1).",
+      "related_ids": [
+        "isl-data-cloud-use",
+        "dataset-counts"
+      ],
+      "results_disclosed": false,
+      "response": "The owners shared the complete archive through a FileSender download link.",
+      "response_at": null,
+      "no_reply_as_of": null,
+      "changed": "Made the full dataset available: run populate-dataset-2 replaced the incomplete copy with 3,801 videos."
+    }
+  ],
+  "author_contact_decision": {
+    "reason_code": "pending_human",
+    "detail": "The authors could resolve every guess behind gate islt-protocol. Questions are drafted for a human to send after this attempt's runs finish; no reproduced value may be disclosed.",
+    "questions": [
+      {
+        "text": "How were the videos split into training and test data (which videos, or which persons, were held out)?",
+        "related_ids": [
+          "video-split"
+        ]
+      },
+      {
+        "text": "What exactly did Inception v3 receive from the MediaPipe Hands step: cropped hand regions, frames with everything except the hands removed, or the landmarks drawn on an image?",
+        "related_ids": [
+          "mediapipe-output"
+        ]
+      },
+      {
+        "text": "How were the 'CNN Accuracy' and 'LSTM Accuracy' in Table IV computed: on frames or on videos, and on which data?",
+        "related_ids": [
+          "accuracy-definitions"
+        ]
+      },
+      {
+        "text": "Did the implementation follow the code of reference [6] (TensorFlow retrain.py and a tflearn LSTM)? Which frames per video, learning rate and LSTM size were used?",
+        "related_ids": [
+          "implementation-basis"
+        ]
+      },
+      {
+        "text": "Could you share the training and evaluation code?",
+        "related_ids": [
+          "implementation-basis",
+          "islt-protocol"
+        ]
+      }
+    ]
+  }
 }
