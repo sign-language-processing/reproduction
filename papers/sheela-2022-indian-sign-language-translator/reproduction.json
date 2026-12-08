@@ -19,7 +19,7 @@
       "model_id": "claude-opus-5-5",
       "harness": "Claude Code",
       "harness_version": "2.1.337",
-      "scope": "The download job for the complete dataset archive and its execution (populate-dataset-2). Extended as the attempt proceeds.",
+      "scope": "The download job for the complete dataset archive and its execution (populate-dataset-2); the Table IV target ledger, the Table IV pipeline (modal_app.py, patches) and its preflights; execution of run full-1. Extended as the attempt proceeds.",
       "evidence": [
         "Session metadata on 2026-12-08: the session's system context names the model 'Opus 5.5' with model ID 'claude-opus-5-5'.",
         "Command output on 2026-12-08: 'claude --version' printed '2.1.337 (Claude Code)'."
@@ -188,7 +188,7 @@
       "kind": "code",
       "url": "https://github.com/hthuwal/sign-language-gesture-recognition",
       "revision_or_sha256": "23419bb6193a601f2165063d9bc8b51f7a48004a",
-      "role": "Third-party code (MIT) of the paper's reference [6]: frames, TensorFlow retrain.py retraining of Inception v3, predict_spatial.py, and a tflearn LSTM. Its parameters match Table IV's columns (retrain.py --how_many_training_steps, default 4000, and --train_batch_size; LSTM batch size 32). Used as the implementation of every step the paper leaves unstated (gate islt-protocol); it is not the authors' code."
+      "role": "Third-party code (MIT) of the paper's reference [6]: frames, TensorFlow retrain.py retraining of Inception v3, predict_spatial.py, and a tflearn LSTM. Its parameters match Table IV's columns (retrain.py --how_many_training_steps, default 4000, and --train_batch_size; LSTM batch size 32). Used as the implementation of every step the paper leaves unstated (gate islt-protocol); it is not the authors' code. Patches: 01-rnn-train-epochs.patch SHA-256 823d81bed8097411c18b415abab70a970a7a8cabb2a942522eb009d57fc2f819; 02-predict-spatial-frame-order.patch SHA-256 3607c58ce449f70d81bb8bea94390cd36f2e8cdcecdf1fcf64e5f118e5e302e3."
     },
     {
       "source_id": "inception-v3-hub",
@@ -825,6 +825,57 @@
         "gate_ids": []
       },
       "observed": "MANIFEST.sha256 (3,802 lines) SHA-256 685630100717a89d67f9456757da2a0b5207f80ae3fc3fe329e695ae306f94be; download.json records the archive size and hash. Contents: 3,801 MP4 videos in 76 sign folders plus one macOS metadata file at videos/.DS_Store. 73 folders hold 50 videos; 'bye' holds 49, 'c' 51 and 'nice to meet you' 51 (the paper states 3,800 videos, 50 per sign). 52 groups of byte-identical videos (110 files, 58 redundant copies) exist, all within one sign folder each, for example 'm/C0006.MP4', 'C0006 - Copy.MP4' and 'C0006 - Copy (2).MP4'; welcome (16 groups) and cancer (12) have the most. A random split would place identical files in both training and test sets."
+    },
+    {
+      "run_id": "full-1",
+      "kind": "full",
+      "purpose": "All 15 Table IV values under gate islt-protocol: split, MediaPipe-masked frames for 3,801 videos, then for each of the 5 rows retrain.py, per-sign predict_spatial.py, and rnn_train.py/rnn_eval.py at 75 and 100 epochs.",
+      "agent_ids": [
+        "full-dataset-agent"
+      ],
+      "command": ".agents/skills/reproduce-paper/scripts/modal_repro_sign.sh run --detach papers/sheela-2022-indian-sign-language-translator/modal_app.py::full",
+      "exit_code": null,
+      "started_at_utc": "2026-12-08T17:10:02Z",
+      "finished_at_utc": null,
+      "recording": {
+        "mode": "contemporaneous",
+        "source_record_sha256": null,
+        "unknown_fields": []
+      },
+      "attempt": {
+        "group_id": "full",
+        "number": 1,
+        "max_attempts": 2
+      },
+      "stop_policy": {
+        "declared_at_utc": "2026-12-08T17:10:02Z",
+        "max_wall_time_seconds": 86400,
+        "max_gpu_hours": 15.0,
+        "max_cost_usd": 50.0
+      },
+      "estimate": "From disposable preflights on 2026-12-08 (six apps, billed USD 0.77 together; listed in the README): 3 signs x 6 videos end to end. Frames about 100 per second per sign container; Inception bottlenecks about 95 images per second on an A10G (611k training frames: about 1.8 hours, once); predict_spatial.py about 32 frames per second per container, run on 152 CPU containers per row. Expected about 8 GPU-hours and USD 30.",
+      "compute": {
+        "platform": "modal",
+        "modal_profile": "repro-sign",
+        "modal_app_ids": [],
+        "gpu_count": 1,
+        "gpu": "Modal A10G (cnn and lstm steps); frames and predict steps on CPU containers",
+        "shared_cache": {
+          "modal_volume": "huggingface-cache",
+          "mount_path": "/cache/huggingface",
+          "environment": {
+            "HF_HOME": "/cache/huggingface",
+            "HF_HUB_CACHE": "/cache/huggingface/hub"
+          }
+        },
+        "image": "cnn/predict/lstm: nvcr.io/nvidia/tensorflow@sha256:9882254598d633bb2d6104787b5ea0bcb47b97aa56934192c28dc98ff7f6386a (TensorFlow 1.15.5, Python 3.8) plus tflearn==0.5.0, tensorflow-hub==0.12.0, scikit-learn==1.0.2, tqdm==4.66.5 and template-repo at 23419bb with patches/; frames: ghcr.io/sign-language-processing/reproduction@sha256:305b6165d306192996358ca312d9a751fa409f43063a76dc7758880a8f905291 plus simple-video-utils==0.7.4, av==18.1.1, mediapipe==0.10.18"
+      },
+      "source_sha256": {
+        "modal_app.py": "a5b6598620c6f03383329a4b612872b8cb65773c735db73543c0bb0a3e0782da",
+        "patches/01-rnn-train-epochs.patch": "823d81bed8097411c18b415abab70a970a7a8cabb2a942522eb009d57fc2f819",
+        "patches/02-predict-spatial-frame-order.patch": "3607c58ce449f70d81bb8bea94390cd36f2e8cdcecdf1fcf64e5f118e5e302e3"
+      },
+      "artifact_ids": []
     }
   ],
   "artifacts": [],
@@ -850,11 +901,12 @@
         "Paper Secs. IV-VI and Table IV (p. 11).",
         "template-repo at 23419bb: retrain.py --how_many_training_steps (default 4000) and --train_batch_size; rnn_train.py --batch_size (default 32), 10 epochs hard-coded; predict_spatial.py writes per-frame class probabilities ('Approach 1') or pooled features ('Approach 2').",
         "Table IV's LSTM accuracy changes with every CNN row. Pooled features do not depend on the retrained final layer, so only Approach 1 can produce that.",
-        "File-name prefixes in the archive do not identify signers reliably (camera defaults such as C0426 mix with letter-coded names), so a signer-independent split cannot be reconstructed."
+        "File-name prefixes in the archive do not identify signers reliably (camera defaults such as C0426 mix with letter-coded names), so a signer-independent split cannot be reconstructed.",
+        "Preflight on 2026-12-08: predict_spatial.py takes frames in filesystem listing order and rnn_utils.get_data cuts the stream into 201-frame LSTM sequences; on the Modal Volume the listing is name-sorted, so a video's frames arrive as 0, 1, 10, 100, 101, ... rather than in time."
       ],
       "required_action": "Decide the implementation basis, the video split, the MediaPipe output, and whether values under these guesses count as produced targets.",
       "resolved_at": "2026-12-08",
-      "resolution": "A study team member decided: (A) run the template's own code (retrain.py, predict_spatial.py, rnn_train.py, rnn_eval.py) in a TensorFlow 1 container, adding only the MediaPipe step; (B) per sign, 10 random test videos (seed 0) and the rest for training, byte-identical videos on one side; (C) MediaPipe output: every pixel outside the detected hand regions set to black, the analogue of the template's colour-based hand segmentation; (D) status insufficient_information: the whole pipeline runs, but its values are conditional evidence and no target is marked produced."
+      "resolution": "A study team member decided: (A) run the template's own code (retrain.py, predict_spatial.py, rnn_train.py, rnn_eval.py) in a TensorFlow 1 container, adding only the MediaPipe step; (B) per sign, 10 random test videos (seed 0) and the rest for training, byte-identical videos on one side; (C) MediaPipe output: every pixel outside the detected hand regions set to black, the analogue of the template's colour-based hand segmentation; (D) status insufficient_information: the whole pipeline runs, but its values are conditional evidence and no target is marked produced. Later the same day, after the preflight, the team member decided (E) to feed each video's frames to the LSTM in time order (patch patches/02-predict-spatial-frame-order.patch)."
     }
   ],
   "guesses_and_deviations": [
@@ -863,7 +915,7 @@
       "kind": "guess",
       "description": "The steps the paper leaves unstated follow the code of the paper's reference [6].",
       "paper_says": "Sec. V: frames, MediaPipe hand landmarks, Inception v3 'to extract spatial features', an LSTM 'to extract temporal features'. Table IV: CNN batch size and training steps; LSTM batch size and epochs.",
-      "used": "template-repo at 23419bb: retrain.py (final-layer retraining of TF Hub Inception v3, learning rate 0.01, 10 % validation and 10 % test frames by file-name hash), predict_spatial.py Approach 1 (per-frame class probabilities), rnn_train.py get_network_wide (one LSTM of 256 units, dropout 0.2, Adam), 201 frames per video. Table IV's CNN 'Batch Size' is passed as --train_batch_size, 'Training Steps' as --how_many_training_steps, LSTM epochs replace the hard-coded 10.",
+      "used": "template-repo at 23419bb: retrain.py (final-layer retraining of TF Hub Inception v3, learning rate 0.01, 10 % validation and 10 % test frames by file-name hash), predict_spatial.py Approach 1 (per-frame class probabilities), rnn_train.py get_network_wide (one LSTM of 256 units, dropout 0.2, Adam), 201 frames per video. Table IV's CNN 'Batch Size' is passed as --train_batch_size, 'Training Steps' as --how_many_training_steps, LSTM epochs replace the hard-coded 10. Two patches (patches/): rnn_train.py takes --epochs; predict_spatial.py sorts frames in time order (guess frame-order). predict_spatial.py runs once per sign folder on CPU containers and the 76 outputs are concatenated in sorted sign order, the order one run over the whole folder lists them on the Volume.",
       "basis": "Gate islt-protocol (A).",
       "effect": "Unknown; could change every target.",
       "status": "adopted before the runs",
@@ -932,6 +984,20 @@
       ],
       "dataset_ids": [
         "isl-jntuh-2022"
+      ]
+    },
+    {
+      "id": "frame-order",
+      "kind": "code_deviation",
+      "description": "Frame order inside each LSTM sequence.",
+      "paper_says": "Sec. IV.C and V: the LSTM extracts temporal features from the CNN outputs of a video's frames.",
+      "used": "Each video's 201 frames in time order: predict_spatial.py sorts each folder's frames by (video name, frame number). Unpatched, the template takes the filesystem listing order (name order on the Modal Volume, 0, 1, 10, 100, ...; arbitrary on ext4).",
+      "basis": "Gate islt-protocol (E), decided after the preflight and before the full run.",
+      "effect": "Unknown; changes what the LSTM sees in every row.",
+      "status": "adopted before the runs",
+      "affects": [
+        "evaluate",
+        "train"
       ]
     }
   ],

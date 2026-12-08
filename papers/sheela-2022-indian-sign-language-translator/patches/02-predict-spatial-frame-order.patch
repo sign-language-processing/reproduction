@@ -1,0 +1,20 @@
+Sort each folder's frames by (video, frame number) before prediction.
+Why: predict_spatial.py takes frames in filesystem listing order and rnn_utils.get_data cuts that stream
+into 201-frame LSTM sequences, so frame order inside a sequence depended on the filesystem (name order
+0, 1, 10, 100, ... on the Modal Volume; arbitrary on ext4). The paper's LSTM extracts temporal features,
+which needs time order. Behavior-changing; decided at gate islt-protocol (frame order) before the full run.
+Applies to hthuwal/sign-language-gesture-recognition at 23419bb6193a601f2165063d9bc8b51f7a48004a.
+
+diff --git a/predict_spatial.py b/predict_spatial.py
+index d6b441c..4718c4e 100644
+--- a/predict_spatial.py
++++ b/predict_spatial.py
+@@ -84,6 +84,8 @@ def predict_on_frames(frames_folder, model_file, input_layer, output_layer, batc
+ 
+     predictions = []
+     for each in frames:
++        # Feed each video's frames in time order: <video>_frame_<n>.jpeg sorted by (video, n).
++        each[2].sort(key=lambda name: (name.rsplit("_frame_", 1)[0], int(name.rsplit("_frame_", 1)[1].split(".")[0])))
+         label = each[0]
+         print("Predicting on frame of %s\n" % (label))
+         for i in tqdm(range(0, len(each[2]), batch_size), ascii=True):
