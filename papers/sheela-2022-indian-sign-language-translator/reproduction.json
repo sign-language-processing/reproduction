@@ -834,9 +834,9 @@
         "full-dataset-agent"
       ],
       "command": ".agents/skills/reproduce-paper/scripts/modal_repro_sign.sh run --detach papers/sheela-2022-indian-sign-language-translator/modal_app.py::full",
-      "exit_code": null,
+      "exit_code": 1,
       "started_at_utc": "2026-12-08T17:10:02Z",
-      "finished_at_utc": null,
+      "finished_at_utc": "2026-12-08T17:17:59Z",
       "recording": {
         "mode": "contemporaneous",
         "source_record_sha256": null,
@@ -849,6 +849,76 @@
       },
       "stop_policy": {
         "declared_at_utc": "2026-12-08T17:10:02Z",
+        "max_wall_time_seconds": 86400,
+        "max_gpu_hours": 15.0,
+        "max_cost_usd": 50.0
+      },
+      "estimate": "From disposable preflights on 2026-12-08 (six apps, billed USD 0.77 together; listed in the README): 3 signs x 6 videos end to end. Frames about 100 per second per sign container; Inception bottlenecks about 95 images per second on an A10G (611k training frames: about 1.8 hours, once); predict_spatial.py about 32 frames per second per container, run on 152 CPU containers per row. Expected about 8 GPU-hours and USD 30.",
+      "compute": {
+        "platform": "modal",
+        "modal_profile": "repro-sign",
+        "modal_app_ids": [
+          "ap-KiOgipdfk3NwY7PU8eiK1E"
+        ],
+        "gpu_count": 1,
+        "gpu": "Modal A10G (cnn and lstm steps); frames and predict steps on CPU containers",
+        "shared_cache": {
+          "modal_volume": "huggingface-cache",
+          "mount_path": "/cache/huggingface",
+          "environment": {
+            "HF_HOME": "/cache/huggingface",
+            "HF_HUB_CACHE": "/cache/huggingface/hub"
+          }
+        },
+        "image": "cnn/predict/lstm: nvcr.io/nvidia/tensorflow@sha256:9882254598d633bb2d6104787b5ea0bcb47b97aa56934192c28dc98ff7f6386a (TensorFlow 1.15.5, Python 3.8) plus tflearn==0.5.0, tensorflow-hub==0.12.0, scikit-learn==1.0.2, tqdm==4.66.5 and template-repo at 23419bb with patches/; frames: ghcr.io/sign-language-processing/reproduction@sha256:305b6165d306192996358ca312d9a751fa409f43063a76dc7758880a8f905291 plus simple-video-utils==0.7.4, av==18.1.1, mediapipe==0.10.18",
+        "usage": {
+          "gpu_hours": 0.0,
+          "gpu_hours_basis": "measured",
+          "cost_usd": 2.82,
+          "cost_basis": "billed",
+          "source": "modal_repro_sign.sh billing report --start 2026-12-08 --end 2026-12-10 --show-resources --json, read 2026-12-10: rows with object_id ap-KiOgipdfk3NwY7PU8eiK1E: CPU 2.2511, memory 0.5641, egress 0.0007; no GPU row (the run stopped during frame extraction)."
+        }
+      },
+      "source_sha256": {
+        "modal_app.py": "a5b6598620c6f03383329a4b612872b8cb65773c735db73543c0bb0a3e0782da",
+        "patches/01-rnn-train-epochs.patch": "823d81bed8097411c18b415abab70a970a7a8cabb2a942522eb009d57fc2f819",
+        "patches/02-predict-spatial-frame-order.patch": "3607c58ce449f70d81bb8bea94390cd36f2e8cdcecdf1fcf64e5f118e5e302e3"
+      },
+      "artifact_ids": [],
+      "terminal": {
+        "state": "interrupted",
+        "reason_code": "external_interruption",
+        "detail": "About 8 minutes after launch the local client lost its network connection ('[Errno 8] nodename nor servname provided, or not known'). The local entry point blocked on pipeline.remote(), so its exception stopped the app despite --detach, and Modal cancelled every running input at 17:17:59Z. By then frames existed for the training videos of 76 sign folders and the test videos of 25; no CNN step had started.",
+        "failure_class": "transient_infrastructure",
+        "retry_decision": "retry",
+        "next_run_id": "full-2",
+        "gate_ids": []
+      },
+      "observed": "Frame extraction resumes: frames() skips every video whose 201st frame exists, and rewrites any video cut off mid-way. The fix for the retry is in modal_app.py: full() now spawns the pipeline and returns, so the detached app no longer depends on the local client."
+    },
+    {
+      "run_id": "full-2",
+      "kind": "full",
+      "purpose": "All 15 Table IV values under gate islt-protocol: split, MediaPipe-masked frames for 3,801 videos, then for each of the 5 rows retrain.py, per-sign predict_spatial.py, and rnn_train.py/rnn_eval.py at 75 and 100 epochs. Resumes full-1: completed frames are reused.",
+      "agent_ids": [
+        "full-dataset-agent"
+      ],
+      "command": ".agents/skills/reproduce-paper/scripts/modal_repro_sign.sh run --detach papers/sheela-2022-indian-sign-language-translator/modal_app.py::full",
+      "exit_code": null,
+      "started_at_utc": "2026-12-10T13:36:29Z",
+      "finished_at_utc": null,
+      "recording": {
+        "mode": "contemporaneous",
+        "source_record_sha256": null,
+        "unknown_fields": []
+      },
+      "attempt": {
+        "group_id": "full",
+        "number": 2,
+        "max_attempts": 2
+      },
+      "stop_policy": {
+        "declared_at_utc": "2026-12-10T13:36:29Z",
         "max_wall_time_seconds": 86400,
         "max_gpu_hours": 15.0,
         "max_cost_usd": 50.0
@@ -871,7 +941,7 @@
         "image": "cnn/predict/lstm: nvcr.io/nvidia/tensorflow@sha256:9882254598d633bb2d6104787b5ea0bcb47b97aa56934192c28dc98ff7f6386a (TensorFlow 1.15.5, Python 3.8) plus tflearn==0.5.0, tensorflow-hub==0.12.0, scikit-learn==1.0.2, tqdm==4.66.5 and template-repo at 23419bb with patches/; frames: ghcr.io/sign-language-processing/reproduction@sha256:305b6165d306192996358ca312d9a751fa409f43063a76dc7758880a8f905291 plus simple-video-utils==0.7.4, av==18.1.1, mediapipe==0.10.18"
       },
       "source_sha256": {
-        "modal_app.py": "a5b6598620c6f03383329a4b612872b8cb65773c735db73543c0bb0a3e0782da",
+        "modal_app.py": "9bb69f08b6a115e789b6857fff72f1ada43418515723cba311f9d53f60703bfc",
         "patches/01-rnn-train-epochs.patch": "823d81bed8097411c18b415abab70a970a7a8cabb2a942522eb009d57fc2f819",
         "patches/02-predict-spatial-frame-order.patch": "3607c58ce449f70d81bb8bea94390cd36f2e8cdcecdf1fcf64e5f118e5e302e3"
       },

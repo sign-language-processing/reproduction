@@ -561,6 +561,6 @@ def pipeline():
 
 @app.local_entrypoint()
 def full():
-    """Runs remotely so that `modal run --detach` survives the local client."""
-    for metrics in pipeline.remote():
-        print(metrics)
+    """Spawn the pipeline and return: with `modal run --detach` it no longer depends on the local client."""
+    call = pipeline.spawn()
+    print("pipeline call:", call.object_id)
