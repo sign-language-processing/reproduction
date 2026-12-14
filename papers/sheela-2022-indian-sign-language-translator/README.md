@@ -141,8 +141,9 @@ The queue flags potential ethical concerns. The videos show signers' faces and w
 
 ## Author and team contact
 
-Decision: `pending_human`. The authors could resolve every guess behind gate `islt-protocol`. Draft questions, recorded in `reproduction.json.author_contact_decision.questions`, ask for the video split, what Inception v3 received from MediaPipe, how both accuracies were computed, whether reference [6]'s code was used (with frames per video, learning rate and LSTM size), and for the code itself. A human decides whether to send them; no reproduced value may be disclosed.
+Decision: `contacted`. After run `full-2`, the authors were asked to clarify every guess behind gate `islt-protocol` and to share the code. No reproduced value was disclosed.
 
 Contacts:
 
 - `data-access-1` (data access): after the Drive folder proved incomplete, a study team member asked the dataset owners for the complete dataset; they shared it through a FileSender link. It made the full dataset available. No results were disclosed.
+- `author-protocol-questions-1` (post-attempt clarification, sent 2026-12-14 by a study team member to the paper's authors): five questions on the video split, the MediaPipe output given to Inception v3, the definitions of both accuracies, the use and settings of reference [6]'s code, and the dataset version, plus a request for the code. No results were disclosed. No reply as of 2026-12-14; nothing has changed yet.

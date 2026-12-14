@@ -1750,43 +1750,32 @@
       "response_at": null,
       "no_reply_as_of": null,
       "changed": "Made the full dataset available: run populate-dataset-2 replaced the incomplete copy with 3,801 videos."
+    },
+    {
+      "id": "author-protocol-questions-1",
+      "kind": "post_attempt_author_clarification",
+      "party": "The paper's authors, by email (first author, other authors in copy)",
+      "sent_at": "2026-12-14",
+      "sent_by_role": "study team member",
+      "purpose": "After run full-2, ask the authors to state the video split, what Inception v3 received from MediaPipe Hands, how Table IV's CNN and LSTM accuracies were computed, whether the code of reference [6] was used and with which settings, and which dataset version and files were used; and ask for the code. Answers would replace the listed guesses and could make the Table IV targets producible.",
+      "related_ids": [
+        "islt-protocol",
+        "implementation-basis",
+        "video-split",
+        "mediapipe-output",
+        "accuracy-definitions",
+        "dataset-counts",
+        "frame-order"
+      ],
+      "results_disclosed": false,
+      "response": null,
+      "response_at": null,
+      "no_reply_as_of": "2026-12-14",
+      "changed": null
     }
   ],
   "author_contact_decision": {
-    "reason_code": "pending_human",
-    "detail": "The authors could resolve every guess behind gate islt-protocol. Questions are drafted for a human to send after this attempt's runs finish; no reproduced value may be disclosed.",
-    "questions": [
-      {
-        "text": "How were the videos split into training and test data (which videos, or which persons, were held out)?",
-        "related_ids": [
-          "video-split"
-        ]
-      },
-      {
-        "text": "What exactly did Inception v3 receive from the MediaPipe Hands step: cropped hand regions, frames with everything except the hands removed, or the landmarks drawn on an image?",
-        "related_ids": [
-          "mediapipe-output"
-        ]
-      },
-      {
-        "text": "How were the 'CNN Accuracy' and 'LSTM Accuracy' in Table IV computed: on frames or on videos, and on which data?",
-        "related_ids": [
-          "accuracy-definitions"
-        ]
-      },
-      {
-        "text": "Did the implementation follow the code of reference [6] (TensorFlow retrain.py and a tflearn LSTM)? Which frames per video, learning rate and LSTM size were used?",
-        "related_ids": [
-          "implementation-basis"
-        ]
-      },
-      {
-        "text": "Could you share the training and evaluation code?",
-        "related_ids": [
-          "implementation-basis",
-          "islt-protocol"
-        ]
-      }
-    ]
+    "reason_code": "contacted",
+    "detail": "The authors were asked after run full-2 to clarify every guessed protocol detail behind gate islt-protocol and to share the code; no reproduced value was disclosed. Data access came earlier from the dataset owners (data-access-1)."
   }
 }
