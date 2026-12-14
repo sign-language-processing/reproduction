@@ -33,7 +33,7 @@ Decisions taken at human gates, recorded in `reproduction.json.gates`:
 
 | Gate | Type | Decision |
 | --- | --- | --- |
-| `isl-data-cloud-use` | data | A study team member supplied the dataset owners' shared folder and instructed its upload to the shared `datasets` Volume in the repro-sign Modal workspace. |
+| `isl-data-cloud-use` | data | A study team member supplied a copy of the team's internal Google Drive folder of the dataset and instructed its upload to the shared `datasets` Volume in the repro-sign Modal workspace. |
 | `islt-protocol` | protocol | A study team member decided: (A) run the code of reference [6] for every step the paper leaves unstated, adding only the MediaPipe step; (B) per sign 10 random test videos (seed 0), identical files on one side; (C) black out everything outside the detected hand regions; (D) status `insufficient_information`, values are conditional evidence; (E, after the preflight) feed each video's frames to the LSTM in time order. |
 
 ## Source provenance
@@ -81,13 +81,13 @@ From the repository root, with the Modal CLI in the active Python environment:
 .agents/skills/reproduce-paper/scripts/modal_repro_sign.sh run papers/sheela-2022-indian-sign-language-translator/modal_app.py::evidence
 ```
 
-`data.sh` is the earlier upload path from a local copy of the Drive folder (run `populate-dataset-1`); the complete data come from `download`.
+`data.sh` is the earlier upload path from a local copy of the team's internal Drive folder (run `populate-dataset-1`); the complete data come from `download`.
 
 ## Data provenance and permissions
 
 - **Dataset:** the authors' ISL recognition recordings (queue dataset `7oxf5j4at0gso5k`), at `/datasets/isl-jntuh-2022` on the shared `datasets` Volume. Not public; the queue records a data use agreement, permission to reproduce and permission to release model weights, and no licence.
-- **First copy (populate-dataset-1):** the owners' Google Drive folder held only 829 videos in 19 sign folders (57 of 76 folders empty); the upload matched Drive's MD5s.
-- **Complete copy (populate-dataset-2, 2026-12-08):** the owners shared a FileSender link to one zip, 67,407,910,787 bytes, SHA-256 `0bcfeeaa699db200ca5a16363f719706214a66f4f67c60e167539f7f15f8cc2d`, downloaded on Modal with every member's CRC checked. It holds 3,801 MP4 videos in 76 folders ('bye' 49, 'c' and 'nice to meet you' 51, all others 50) and one `.DS_Store`. `MANIFEST.sha256` SHA-256 `685630100717a89d67f9456757da2a0b5207f80ae3fc3fe329e695ae306f94be`. The link is a credential and is not recorded.
+- **First copy (populate-dataset-1):** the study team's internal Google Drive copy held only 829 videos in 19 sign folders (57 of 76 folders empty), because videos were lost when the data was transferred within the team; the upload matched Drive's MD5s.
+- **Complete copy (populate-dataset-2, 2026-12-08):** a data team member who still had the owners' full copy shared it through a FileSender link to one zip, 67,407,910,787 bytes, SHA-256 `0bcfeeaa699db200ca5a16363f719706214a66f4f67c60e167539f7f15f8cc2d`, downloaded on Modal with every member's CRC checked. It holds 3,801 MP4 videos in 76 folders ('bye' 49, 'c' and 'nice to meet you' 51, all others 50) and one `.DS_Store`. `MANIFEST.sha256` SHA-256 `685630100717a89d67f9456757da2a0b5207f80ae3fc3fe329e695ae306f94be`. The link is a credential and is not recorded.
 - **Duplicates:** 52 groups of byte-identical videos (110 files) exist, each inside one sign folder; the split keeps each group on one side.
 - **Split:** 3,041 training and 760 test videos; `split.json` SHA-256 in `reproduction.json`. Signer identity is not recoverable from file names, so the split is not signer-independent.
 
@@ -127,7 +127,7 @@ Outputs live on the Modal Volume `sheela-2022-results`; `reproduction.json.artif
 
 ## Attempts, failures, and dead ends
 
-- The shared Drive folder was incomplete at the source (829 of 3,800 videos); the owners then provided the complete archive.
+- The team's internal Drive copy was incomplete (829 of 3,800 videos) after an internal transfer; a data team member then shared the owners' full copy.
 - The first download launch requested 100 GiB of ephemeral disk; Modal's minimum is 512 GiB, so it was refused before anything ran.
 - FileSender ignores most byte ranges, so the download cannot resume and the archive index could not be read remotely.
 - Preflight: predict_spatial.py's `np.squeeze` breaks a 1-frame last batch (201 frames per folder at batch 100); full-run folders never hit that, and the preflight used batch 64.

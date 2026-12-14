@@ -236,8 +236,8 @@
     {
       "dataset_id": "isl-jntuh-2022",
       "name": "Indian Sign Language recognition dataset of Sheela et al. 2022 (queue dataset 7oxf5j4at0gso5k)",
-      "version_or_subset": "Complete archive shared by the dataset owners through a FileSender link, downloaded 2026-12-08: 67,407,910,787 bytes, SHA-256 0bcfeeaa699db200ca5a16363f719706214a66f4f67c60e167539f7f15f8cc2d; 3,801 MP4 videos in 76 sign folders plus one .DS_Store file.",
-      "source": "The dataset owners; see contact data-access-1 and runs populate-dataset-1 and populate-dataset-2.",
+      "version_or_subset": "Complete copy as provided by the dataset owners, shared within the study by a data team member through a FileSender link, downloaded 2026-12-08: 67,407,910,787 bytes, SHA-256 0bcfeeaa699db200ca5a16363f719706214a66f4f67c60e167539f7f15f8cc2d; 3,801 MP4 videos in 76 sign folders plus one .DS_Store file.",
+      "source": "The dataset owners provided the complete dataset to the study's data team (contact data-access-1). A data team member shared it within the study through a FileSender link (run populate-dataset-2); an earlier internal Google Drive copy had lost videos in transfer (run populate-dataset-1).",
       "license_or_permission": "Not public. The queue records a data use agreement, permission to reproduce and permission to release model weights, and no licence. Gate isl-data-cloud-use records the instruction to store and process the videos in the study's Modal workspace.",
       "cloud_processing_allowed": true,
       "modal_volume": "datasets",
@@ -863,17 +863,17 @@
       "terminal": {
         "state": "succeeded",
         "reason_code": "completed",
-        "detail": "829 videos (17,518,867,425 bytes) in 19 sign folders uploaded and hashed. The dataset owners' shared Google Drive folder is itself incomplete against the paper (3,800 videos, 70.5 GB): 57 of its 76 sign folders are empty on Drive, and three more hold 23, 3 and 2 videos. The local copy this run uploads is a complete copy of that folder.",
+        "detail": "829 videos (17,518,867,425 bytes) in 19 sign folders uploaded and hashed. The study team's internal Google Drive folder of the dataset is incomplete against the paper (3,800 videos, 70.5 GB): 57 of its 76 sign folders are empty on Drive, and three more hold 23, 3 and 2 videos; videos were lost when the data was transferred within the team. The local copy this run uploads is a complete copy of that folder. (Corrected 2026-12-14 from information given by the data team: the folder is the team's internal copy, not the owners'.)",
         "failure_class": null,
         "retry_decision": "not_needed",
         "gate_ids": []
       },
-      "observed": "MANIFEST.sha256 (829 lines) SHA-256 b2940333d6c9ee7c5ebd7f0e503988aeb62139a9676e90f1d2f10cc71eed25da; every line equals the SHA-256 computed on the local files. check_modal_dataset.sh confirmed isl-jntuh-2022/ and its manifest. A disposable probe (ffprobe on all files): 817 videos are 1920x1080 at 50 fps and 12 at 30 fps, all H.264 with an audio track; durations 0.48 to 7.2 s, median 2.4 s, 426 outside the paper's 2-4 s. Three pairs of files are byte-identical (accident/C0426.MP4 and N0.mp4; accident/P93.mp4 and P94.mp4; nice to meet you/E96.mp4 and 'E96 - Copy.mp4'). Checked after the run, on 2026-11-30, by listing the shared Drive folder directly with rclone: 76 folders, 829 files, 17,518,867,425 bytes, no trashed files, every folder last modified 2026-11-23; the MD5 Drive reports for each of the 829 files equals the MD5 of the local file that was uploaded. So nothing was lost in download or upload, and the missing videos are absent at the source."
+      "observed": "MANIFEST.sha256 (829 lines) SHA-256 b2940333d6c9ee7c5ebd7f0e503988aeb62139a9676e90f1d2f10cc71eed25da; every line equals the SHA-256 computed on the local files. check_modal_dataset.sh confirmed isl-jntuh-2022/ and its manifest. A disposable probe (ffprobe on all files): 817 videos are 1920x1080 at 50 fps and 12 at 30 fps, all H.264 with an audio track; durations 0.48 to 7.2 s, median 2.4 s, 426 outside the paper's 2-4 s. Three pairs of files are byte-identical (accident/C0426.MP4 and N0.mp4; accident/P93.mp4 and P94.mp4; nice to meet you/E96.mp4 and 'E96 - Copy.mp4'). Checked after the run, on 2026-11-30, by listing the shared Drive folder directly with rclone: 76 folders, 829 files, 17,518,867,425 bytes, no trashed files, every folder last modified 2026-11-23; the MD5 Drive reports for each of the 829 files equals the MD5 of the local file that was uploaded. So nothing was lost in this run's download or upload; the missing videos were already absent from the team's internal Drive folder."
     },
     {
       "run_id": "populate-dataset-2",
       "kind": "data_population",
-      "purpose": "Download the complete dataset archive the dataset owners shared by a FileSender link (one zip, 67,407,910,787 bytes), extract its videos over the 829 uploaded by populate-dataset-1 at /datasets/isl-jntuh-2022/videos, and rewrite the SHA-256 manifest. The link is held in Modal secret isl-jntuh-2022-download and is not recorded.",
+      "purpose": "Download the complete dataset archive a data team member shared by a FileSender link from the full copy the dataset owners had provided (one zip, 67,407,910,787 bytes), extract its videos over the 829 uploaded by populate-dataset-1 at /datasets/isl-jntuh-2022/videos, and rewrite the SHA-256 manifest. The link is held in Modal secret isl-jntuh-2022-download and is not recorded.",
       "agent_ids": [
         "full-dataset-agent"
       ],
@@ -1610,7 +1610,7 @@
       ],
       "required_action": "Confirm that the videos may be uploaded to and processed in the study's Modal workspace.",
       "resolved_at": "2026-11-26",
-      "resolution": "A study team member supplied a local copy of the dataset owners' shared folder and instructed its upload to the shared datasets Volume in the repro-sign Modal workspace."
+      "resolution": "A study team member supplied a local copy of the study team's internal Google Drive folder of the dataset and instructed its upload to the shared datasets Volume in the repro-sign Modal workspace. The same permission covers the complete copy uploaded by run populate-dataset-2."
     },
     {
       "gate_id": "islt-protocol",
