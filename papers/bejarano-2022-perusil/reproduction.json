@@ -1122,6 +1122,20 @@
       "affects": [
         "train"
       ]
+    },
+    {
+      "id": "pyav-version",
+      "kind": "code_deviation",
+      "description": "PyAV version behind torchvision.io.read_video in the authors' data loader.",
+      "paper_says": "Authors' enviroment.yml: av==8.0.3.",
+      "used": "av==12.0.0, the oldest PyAV with a Python 3.9 wheel; 8.0.3 remains on PyPI only as source, which needs FFmpeg 4. An environment check (app ap-Bzq5ImTndEwfYSWTc935tv) decoded one second of AEC video through torchvision 0.8.2's read_video.",
+      "basis": "Compatibility only.",
+      "effect": "None expected if frames decode identically; not verified frame by frame.",
+      "status": "adopted before the runs",
+      "affects": [
+        "train",
+        "evaluate"
+      ]
     }
   ],
   "noncompliance": [],

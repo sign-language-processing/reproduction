@@ -105,7 +105,9 @@ env_image = (
         f"{PY39}/pip install --no-cache-dir setuptools==59.5.0",
         f"{PY39}/pip install --no-cache-dir torch==1.7.1+cu110 torchvision==0.8.2+cu110 "
         "-f https://download.pytorch.org/whl/torch_stable.html",
-        f"{PY39}/pip install --no-cache-dir numpy==1.21.2 pandas==1.3.4 scikit-learn==1.0.1 scipy==1.7.1 pillow==8.4.0 matplotlib==3.4.3 protobuf==3.17.2 opencv-python==4.5.4.58 opencv-contrib-python==4.5.4.58 pysrt==1.1.2 scenedetect==0.5.6.1 av==8.0.3 pytorch-lightning==1.5.2 torchmetrics==0.6.0 tensorboard==2.7.0 tqdm==4.62.3",
+        f"{PY39}/pip install --no-cache-dir numpy==1.21.2 pandas==1.3.4 scikit-learn==1.0.1 scipy==1.7.1 pillow==8.4.0 matplotlib==3.4.3 protobuf==3.17.2 opencv-python==4.5.4.58 opencv-contrib-python==4.5.4.58 pysrt==1.1.2 scenedetect==0.5.6.1 av==12.0.0 pytorch-lightning==1.5.2 torchmetrics==0.6.0 tensorboard==2.7.0 tqdm==4.62.3",
+        # av 8.0.3 (authors' pin) survives on PyPI only as source, which needs FFmpeg 4; 12.0.0 is the oldest
+        # PyAV with a Python 3.9 wheel (deviation pyav-version).
         # MediaPipe 0.8.9 (authors' pin) is no longer on PyPI; 0.10.15 is the oldest available. It needs
         # protobuf 4, which the authors' TensorBoard 2.7 cannot use, so it gets its own environment used
         # only for ConvertVideoToDict.py (deviation mediapipe-version, decided at gate mediapipe-unavailable).
@@ -246,6 +248,34 @@ def train_one(
     Path(f"{out_dir}/DONE").write_text(text)
     results.commit()
     return text
+
+
+CHECK = """
+import torch, torchvision, pytorch_lightning, torchmetrics, cv2, pandas, sklearn, pysrt, scenedetect, av
+from torchvision.io import read_video
+print(torch.__version__, torchvision.__version__, pytorch_lightning.__version__, torchmetrics.__version__,
+      cv2.__version__, av.__version__, torch.cuda.is_available())
+frames, _, info = read_video("/tmp/clip.mp4", pts_unit="sec", start_pts=0, end_pts=1)
+print("read_video", tuple(frames.shape), info)
+"""
+
+
+@app.function(image=env_image, volumes=RUN_VOLUMES, gpu="A10G", timeout=1200)
+def check_env():
+    """Import the pinned stack, decode one second of video through torchvision.io.read_video, run MediaPipe."""
+    import subprocess
+
+    subprocess.run(
+        "bsdtar -xOf /datasets/perusil-aec/portal/2020-2021_LSP_peru1235_videos.rar "
+        "Videos/RawVideo/ira_alegria.mp4 > /tmp/clip.mp4",
+        shell=True,
+        check=True,
+    )
+    Path("/tmp/check.py").write_text(CHECK)
+    run("python /tmp/check.py", "/tmp", "/tmp/check.log")
+    print(open("/tmp/check.log").read())
+    mp = "import mediapipe as mp; print('mediapipe', mp.__version__, mp.solutions.holistic.Holistic)"
+    subprocess.run(["/opt/mp/bin/python", "-c", mp], check=True)
 
 
 @app.function(volumes={"/results": results}, timeout=24 * 3600)
