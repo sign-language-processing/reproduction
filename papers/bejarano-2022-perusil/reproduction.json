@@ -295,6 +295,10 @@
             {
               "path": "perusil-aec/portal/XXXX_LSP_peru1235_meta.AEC.xlsx",
               "sha256": "7f0645982667e99c0239d596e95c5662bc6136b82f3ffb88a5b6f6d8b5aa11c5"
+            },
+            {
+              "path": "perusil-aec/MANIFEST.sha256",
+              "sha256": "696296840b339d272e5cc3394aa9efcf8eebf19c035deab897ba5ae73900be6b"
             }
           ]
         }
@@ -311,7 +315,18 @@
       "modal_path": "pucp-dgi",
       "preprocessing": "Rebuilt with the authors' pipeline at the pinned commit; test-only use (the authors' PUCP generation script sets splitRate 1.0 and --train 0).",
       "expected_counts": "Paper Sec. 5.2.2: 27 deaf signers, videos of 1-9 min; Table 3 lists 168 instances of the five signs over 25 subjects.",
-      "splits": []
+      "splits": [
+        {
+          "name": "all-files",
+          "sample_count": 27,
+          "files": [
+            {
+              "path": "pucp-dgi/MANIFEST.sha256",
+              "sha256": "edeabaa902b7981c58829b0c35e6a5787d15c1f8b59bc76ba95e92c367728055"
+            }
+          ]
+        }
+      ]
     }
   ],
   "metric_definitions": [
@@ -1061,9 +1076,9 @@
         "reproduction-agent"
       ],
       "command": "papers/bejarano-2022-perusil/data.sh DIR",
-      "exit_code": null,
+      "exit_code": 0,
       "started_at_utc": "2026-12-14T15:25:06Z",
-      "finished_at_utc": null,
+      "finished_at_utc": "2026-12-14T15:26:46Z",
       "recording": {
         "mode": "contemporaneous",
         "source_record_sha256": null,
@@ -1083,7 +1098,10 @@
       "compute": {
         "platform": "modal",
         "modal_profile": "repro-sign",
-        "modal_app_ids": [],
+        "modal_app_ids": [
+          "ap-Jyw5WtdGzSsSXAMna026DJ",
+          "ap-vkb9CcTyNiKsE56SjquUck"
+        ],
         "gpu_count": 0,
         "shared_cache": {
           "modal_volume": "huggingface-cache",
@@ -1094,7 +1112,31 @@
           }
         }
       },
-      "artifact_ids": []
+      "artifact_ids": [],
+      "terminal": {
+        "state": "succeeded",
+        "reason_code": "completed",
+        "detail": "Five AEC portal files uploaded (their SHA-256 in perusil-aec/MANIFEST.sha256 equal the local download); PUCP-DGI copied from authors-repo at the pinned commit: 27 videos (790,325,790 bytes, equal to the repository tree's sizes) and 30 SRT files. Billing showed no cost rows for the two apps when read on 2026-12-14 (well under USD 0.01 each).",
+        "failure_class": null,
+        "retry_decision": "not_needed",
+        "gate_ids": []
+      },
+      "observed": "perusil-aec/MANIFEST.sha256 SHA-256 696296840b339d272e5cc3394aa9efcf8eebf19c035deab897ba5ae73900be6b (5 files); pucp-dgi/MANIFEST.sha256 SHA-256 edeabaa902b7981c58829b0c35e6a5787d15c1f8b59bc76ba95e92c367728055 (58 files: 27 videos, 30 SRTs, SOURCE.txt)."
+    }
+  ],
+  "gates": [
+    {
+      "gate_id": "perusil-data-cloud-use",
+      "type": "data",
+      "status": "resolved",
+      "reason": "AEC's portal release and PUCP-DGI were not on the shared Volume; the queue lists CC0 1.0 for both, but the authors' repository has no licence file and the AEC link on GitHub had been removed.",
+      "evidence": [
+        "Queue dataset records: PUCP-DGI and AEC licence CC0 1.0; AEC comment: the authors sent a link to data 'that have no copyright'.",
+        "Comparison on 2026-12-14: the portal's raw AEC videos and SRT_SIGN/SRT_SENTENCE files are byte-identical to authors-repo at the pinned commit; the portal has no PUCP-DGI."
+      ],
+      "required_action": "Confirm the licence and authorize mirroring both datasets to the shared Volume.",
+      "resolved_at": "2026-12-14",
+      "resolution": "A study team member confirmed CC0 1.0 for both from the PUCP data portal and authorized mirroring the portal files to /datasets/perusil-aec and PUCP-DGI from the repository to /datasets/pucp-dgi."
     }
   ]
 }
