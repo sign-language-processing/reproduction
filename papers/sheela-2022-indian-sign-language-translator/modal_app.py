@@ -564,3 +564,66 @@ def full():
     """Spawn the pipeline and return: with `modal run --detach` it no longer depends on the local client."""
     call = pipeline.spawn()
     print("pipeline call:", call.object_id)
+
+
+@app.function(image=tf1_image, volumes={"/results": results}, cpu=8, timeout=3 * 3600)
+def evidence():
+    """Write /results/evidence.json: pip freeze of the template's Python and SHA-256 of every retained output."""
+    import hashlib
+    import json
+    import subprocess
+
+    def sha(path):
+        digest = hashlib.sha256()
+        with open(path, "rb") as handle:
+            for block in iter(lambda: handle.read(1 << 24), b""):
+                digest.update(block)
+        return digest.hexdigest()
+
+    freeze = subprocess.run(
+        [PY, "-m", "pip", "freeze"], capture_output=True, text=True, check=True
+    ).stdout
+    Path("/results/pip-freeze-tf1.txt").write_text(freeze)
+    keep = ["split.json", "bottlenecks.tar", "pip-freeze-tf1.txt"]
+    for batch, steps in ROWS:
+        out = f"cnn-b{batch}-s{steps}"
+        keep += [
+            f"{out}/{n}"
+            for n in (
+                "metrics.json",
+                "retrain.log",
+                "retrained_graph.pb",
+                "retrained_labels.txt",
+            )
+        ]
+        keep += [
+            f"{out}/predicted-frames-final_result-{p}.pkl" for p in ("train", "test")
+        ]
+        keep += [
+            f"{out}/lstm{e}/{n}"
+            for e in EPOCHS
+            for n in ("train.log", "eval.log", "result.txt")
+        ]
+    keep += sorted(
+        str(p.relative_to("/results"))
+        for p in Path("/results/tfhub").rglob("*")
+        if p.is_file()
+    )
+    hashes = {
+        name: {
+            "sha256": sha(f"/results/{name}"),
+            "size_bytes": Path(f"/results/{name}").stat().st_size,
+        }
+        for name in keep
+    }
+    Path("/results/evidence.json").write_text(json.dumps(hashes, indent=1))
+    results.commit()
+    print(
+        json.dumps(
+            {
+                k: v["sha256"][:12]
+                for k, v in hashes.items()
+                if "tfhub" in k or k.endswith("tar")
+            }
+        )
+    )

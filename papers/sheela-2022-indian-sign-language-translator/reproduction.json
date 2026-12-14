@@ -19,7 +19,7 @@
       "model_id": "claude-opus-5-5",
       "harness": "Claude Code",
       "harness_version": "2.1.337",
-      "scope": "The download job for the complete dataset archive and its execution (populate-dataset-2); the Table IV target ledger, the Table IV pipeline (modal_app.py, patches) and its preflights; execution of run full-1. Extended as the attempt proceeds.",
+      "scope": "The download job for the complete dataset archive and its execution (populate-dataset-2); the Table IV target ledger and source search; the Table IV pipeline (modal_app.py, patches) and its preflights; execution of runs full-1 and full-2; evaluation, the evidence job, and the report.",
       "evidence": [
         "Session metadata on 2026-12-08: the session's system context names the model 'Opus 5.5' with model ID 'claude-opus-5-5'.",
         "Command output on 2026-12-08: 'claude --version' printed '2.1.337 (Claude Code)'."
@@ -194,7 +194,7 @@
       "source_id": "inception-v3-hub",
       "kind": "weights",
       "url": "https://tfhub.dev/google/imagenet/inception_v3/feature_vector/1",
-      "revision_or_sha256": "TF Hub module version 1; archive hash recorded with the first run",
+      "revision_or_sha256": "TF Hub module version 1, cached as tfhub/11d9faf945d073033780fd924b2b09ff42155763: saved_model.pb SHA-256 f9cdc9e09de8e781ed11bdba9345dbaa1119d9e6cdb43cd8ce846872209331a5, variables.data-00000-of-00001 SHA-256 e45abbeed1d8ab63cbc4d272587efc5db399183d7abbd1d8e3b687bfe231c98f",
       "role": "ImageNet Inception v3 feature extractor that retrain.py loads by default."
     },
     {
@@ -208,7 +208,7 @@
   "status": {
     "pipeline": "insufficient_information",
     "numerical_agreement": "not_assessed",
-    "numerical_agreement_basis": "Not assessed: by the decision at gate islt-protocol no target is produced; values from this attempt are conditional evidence.",
+    "numerical_agreement_basis": "Not assessed: by the decision at gate islt-protocol no target is produced. The pipeline ran end to end for all five rows of Table IV; its values (CNN 59.9, 59.8, 59.9, 66.5, 70.4 against 64.6, 64.7, 64.9, 70.5, 79.8; LSTM at 100 epochs 66.58, 64.34, 66.71, 68.55, 72.37 against 82.34, 86.55, 90.13, 87.65, 94.26) are conditional evidence.",
     "preference_level": 3,
     "blocker": {
       "reason_code": "protocol_ambiguous",
@@ -246,12 +246,22 @@
       "expected_counts": "Paper Sec. III.a: 76 signs, 50 videos each (the text also says 'a total of 380 videos'), 10 persons, 5 videos per person, 70.5 GB. The archive holds 3,801 videos: 49 for 'bye', 51 for 'c' and 'nice to meet you', 50 for every other sign; 52 groups of byte-identical videos (110 files).",
       "splits": [
         {
-          "name": "all",
-          "sample_count": 3801,
+          "name": "train",
+          "sample_count": 3041,
           "files": [
             {
-              "path": "isl-jntuh-2022/MANIFEST.sha256",
-              "sha256": "685630100717a89d67f9456757da2a0b5207f80ae3fc3fe329e695ae306f94be"
+              "path": "sheela-2022-results/split.json",
+              "sha256": "b6f99c6973fbb873e2cdf1b195b764a19995af4b5f992803f14e3603e23d1b62"
+            }
+          ]
+        },
+        {
+          "name": "test",
+          "sample_count": 760,
+          "files": [
+            {
+              "path": "sheela-2022-results/split.json",
+              "sha256": "b6f99c6973fbb873e2cdf1b195b764a19995af4b5f992803f14e3603e23d1b62"
             }
           ]
         }
@@ -337,15 +347,21 @@
         "status": "not_produced",
         "reason": {
           "code": "protocol_ambiguous",
-          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. Runs pending."
+          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. The value from run full-2 is conditional evidence."
         },
-        "run_ids": [],
-        "artifact_ids": [],
+        "run_ids": [
+          "full-2"
+        ],
+        "artifact_ids": [
+          "full-2-row1-metrics",
+          "full-2-row1-retrain-log"
+        ],
         "gate_ids": [
           "islt-protocol"
         ],
         "evidence": [
-          "Gate islt-protocol, resolved 2026-12-08."
+          "Gate islt-protocol, resolved 2026-12-08.",
+          "Conditional value 59.90 against the published 64.6 (difference -4.70), on N=61,203 test frames."
         ]
       }
     },
@@ -363,15 +379,21 @@
         "status": "not_produced",
         "reason": {
           "code": "protocol_ambiguous",
-          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. Runs pending."
+          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. The value from run full-2 is conditional evidence."
         },
-        "run_ids": [],
-        "artifact_ids": [],
+        "run_ids": [
+          "full-2"
+        ],
+        "artifact_ids": [
+          "full-2-row1-metrics",
+          "full-2-row1-lstm75-eval-log"
+        ],
         "gate_ids": [
           "islt-protocol"
         ],
         "evidence": [
-          "Gate islt-protocol, resolved 2026-12-08."
+          "Gate islt-protocol, resolved 2026-12-08.",
+          "Conditional value 58.16 against the published 73.13 (difference -14.97), on 760 test videos."
         ]
       }
     },
@@ -389,15 +411,21 @@
         "status": "not_produced",
         "reason": {
           "code": "protocol_ambiguous",
-          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. Runs pending."
+          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. The value from run full-2 is conditional evidence."
         },
-        "run_ids": [],
-        "artifact_ids": [],
+        "run_ids": [
+          "full-2"
+        ],
+        "artifact_ids": [
+          "full-2-row1-metrics",
+          "full-2-row1-lstm100-eval-log"
+        ],
         "gate_ids": [
           "islt-protocol"
         ],
         "evidence": [
-          "Gate islt-protocol, resolved 2026-12-08."
+          "Gate islt-protocol, resolved 2026-12-08.",
+          "Conditional value 66.58 against the published 82.34 (difference -15.76), on 760 test videos."
         ]
       }
     },
@@ -415,15 +443,21 @@
         "status": "not_produced",
         "reason": {
           "code": "protocol_ambiguous",
-          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. Runs pending."
+          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. The value from run full-2 is conditional evidence."
         },
-        "run_ids": [],
-        "artifact_ids": [],
+        "run_ids": [
+          "full-2"
+        ],
+        "artifact_ids": [
+          "full-2-row2-metrics",
+          "full-2-row2-retrain-log"
+        ],
         "gate_ids": [
           "islt-protocol"
         ],
         "evidence": [
-          "Gate islt-protocol, resolved 2026-12-08."
+          "Gate islt-protocol, resolved 2026-12-08.",
+          "Conditional value 59.80 against the published 64.7 (difference -4.90), on N=61,203 test frames."
         ]
       }
     },
@@ -441,15 +475,21 @@
         "status": "not_produced",
         "reason": {
           "code": "protocol_ambiguous",
-          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. Runs pending."
+          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. The value from run full-2 is conditional evidence."
         },
-        "run_ids": [],
-        "artifact_ids": [],
+        "run_ids": [
+          "full-2"
+        ],
+        "artifact_ids": [
+          "full-2-row2-metrics",
+          "full-2-row2-lstm75-eval-log"
+        ],
         "gate_ids": [
           "islt-protocol"
         ],
         "evidence": [
-          "Gate islt-protocol, resolved 2026-12-08."
+          "Gate islt-protocol, resolved 2026-12-08.",
+          "Conditional value 57.24 against the published 78.89 (difference -21.65), on 760 test videos."
         ]
       }
     },
@@ -467,15 +507,21 @@
         "status": "not_produced",
         "reason": {
           "code": "protocol_ambiguous",
-          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. Runs pending."
+          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. The value from run full-2 is conditional evidence."
         },
-        "run_ids": [],
-        "artifact_ids": [],
+        "run_ids": [
+          "full-2"
+        ],
+        "artifact_ids": [
+          "full-2-row2-metrics",
+          "full-2-row2-lstm100-eval-log"
+        ],
         "gate_ids": [
           "islt-protocol"
         ],
         "evidence": [
-          "Gate islt-protocol, resolved 2026-12-08."
+          "Gate islt-protocol, resolved 2026-12-08.",
+          "Conditional value 64.34 against the published 86.55 (difference -22.21), on 760 test videos."
         ]
       }
     },
@@ -493,15 +539,21 @@
         "status": "not_produced",
         "reason": {
           "code": "protocol_ambiguous",
-          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. Runs pending."
+          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. The value from run full-2 is conditional evidence."
         },
-        "run_ids": [],
-        "artifact_ids": [],
+        "run_ids": [
+          "full-2"
+        ],
+        "artifact_ids": [
+          "full-2-row3-metrics",
+          "full-2-row3-retrain-log"
+        ],
         "gate_ids": [
           "islt-protocol"
         ],
         "evidence": [
-          "Gate islt-protocol, resolved 2026-12-08."
+          "Gate islt-protocol, resolved 2026-12-08.",
+          "Conditional value 59.90 against the published 64.9 (difference -5.00), on N=61,203 test frames."
         ]
       }
     },
@@ -519,15 +571,21 @@
         "status": "not_produced",
         "reason": {
           "code": "protocol_ambiguous",
-          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. Runs pending."
+          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. The value from run full-2 is conditional evidence."
         },
-        "run_ids": [],
-        "artifact_ids": [],
+        "run_ids": [
+          "full-2"
+        ],
+        "artifact_ids": [
+          "full-2-row3-metrics",
+          "full-2-row3-lstm75-eval-log"
+        ],
         "gate_ids": [
           "islt-protocol"
         ],
         "evidence": [
-          "Gate islt-protocol, resolved 2026-12-08."
+          "Gate islt-protocol, resolved 2026-12-08.",
+          "Conditional value 59.34 against the published 78.6 (difference -19.26), on 760 test videos."
         ]
       }
     },
@@ -545,15 +603,21 @@
         "status": "not_produced",
         "reason": {
           "code": "protocol_ambiguous",
-          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. Runs pending."
+          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. The value from run full-2 is conditional evidence."
         },
-        "run_ids": [],
-        "artifact_ids": [],
+        "run_ids": [
+          "full-2"
+        ],
+        "artifact_ids": [
+          "full-2-row3-metrics",
+          "full-2-row3-lstm100-eval-log"
+        ],
         "gate_ids": [
           "islt-protocol"
         ],
         "evidence": [
-          "Gate islt-protocol, resolved 2026-12-08."
+          "Gate islt-protocol, resolved 2026-12-08.",
+          "Conditional value 66.71 against the published 90.13 (difference -23.42), on 760 test videos."
         ]
       }
     },
@@ -571,15 +635,21 @@
         "status": "not_produced",
         "reason": {
           "code": "protocol_ambiguous",
-          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. Runs pending."
+          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. The value from run full-2 is conditional evidence."
         },
-        "run_ids": [],
-        "artifact_ids": [],
+        "run_ids": [
+          "full-2"
+        ],
+        "artifact_ids": [
+          "full-2-row4-metrics",
+          "full-2-row4-retrain-log"
+        ],
         "gate_ids": [
           "islt-protocol"
         ],
         "evidence": [
-          "Gate islt-protocol, resolved 2026-12-08."
+          "Gate islt-protocol, resolved 2026-12-08.",
+          "Conditional value 66.50 against the published 70.5 (difference -4.00), on N=61,203 test frames."
         ]
       }
     },
@@ -597,15 +667,21 @@
         "status": "not_produced",
         "reason": {
           "code": "protocol_ambiguous",
-          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. Runs pending."
+          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. The value from run full-2 is conditional evidence."
         },
-        "run_ids": [],
-        "artifact_ids": [],
+        "run_ids": [
+          "full-2"
+        ],
+        "artifact_ids": [
+          "full-2-row4-metrics",
+          "full-2-row4-lstm75-eval-log"
+        ],
         "gate_ids": [
           "islt-protocol"
         ],
         "evidence": [
-          "Gate islt-protocol, resolved 2026-12-08."
+          "Gate islt-protocol, resolved 2026-12-08.",
+          "Conditional value 67.24 against the published 75.65 (difference -8.41), on 760 test videos."
         ]
       }
     },
@@ -623,15 +699,21 @@
         "status": "not_produced",
         "reason": {
           "code": "protocol_ambiguous",
-          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. Runs pending."
+          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. The value from run full-2 is conditional evidence."
         },
-        "run_ids": [],
-        "artifact_ids": [],
+        "run_ids": [
+          "full-2"
+        ],
+        "artifact_ids": [
+          "full-2-row4-metrics",
+          "full-2-row4-lstm100-eval-log"
+        ],
         "gate_ids": [
           "islt-protocol"
         ],
         "evidence": [
-          "Gate islt-protocol, resolved 2026-12-08."
+          "Gate islt-protocol, resolved 2026-12-08.",
+          "Conditional value 68.55 against the published 87.65 (difference -19.10), on 760 test videos."
         ]
       }
     },
@@ -649,15 +731,21 @@
         "status": "not_produced",
         "reason": {
           "code": "protocol_ambiguous",
-          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. Runs pending."
+          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. The value from run full-2 is conditional evidence."
         },
-        "run_ids": [],
-        "artifact_ids": [],
+        "run_ids": [
+          "full-2"
+        ],
+        "artifact_ids": [
+          "full-2-row5-metrics",
+          "full-2-row5-retrain-log"
+        ],
         "gate_ids": [
           "islt-protocol"
         ],
         "evidence": [
-          "Gate islt-protocol, resolved 2026-12-08."
+          "Gate islt-protocol, resolved 2026-12-08.",
+          "Conditional value 70.40 against the published 79.8 (difference -9.40), on N=61,203 test frames."
         ]
       }
     },
@@ -675,15 +763,21 @@
         "status": "not_produced",
         "reason": {
           "code": "protocol_ambiguous",
-          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. Runs pending."
+          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. The value from run full-2 is conditional evidence."
         },
-        "run_ids": [],
-        "artifact_ids": [],
+        "run_ids": [
+          "full-2"
+        ],
+        "artifact_ids": [
+          "full-2-row5-metrics",
+          "full-2-row5-lstm75-eval-log"
+        ],
         "gate_ids": [
           "islt-protocol"
         ],
         "evidence": [
-          "Gate islt-protocol, resolved 2026-12-08."
+          "Gate islt-protocol, resolved 2026-12-08.",
+          "Conditional value 70.92 against the published 96.26 (difference -25.34), on 760 test videos."
         ]
       }
     },
@@ -701,15 +795,21 @@
         "status": "not_produced",
         "reason": {
           "code": "protocol_ambiguous",
-          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. Runs pending."
+          "detail": "The paper released no code and does not state the video split, what the MediaPipe step gives the CNN, or how either accuracy is computed. Decided at gate islt-protocol before any training run: values from this attempt are conditional evidence, not produced targets. The value from run full-2 is conditional evidence."
         },
-        "run_ids": [],
-        "artifact_ids": [],
+        "run_ids": [
+          "full-2"
+        ],
+        "artifact_ids": [
+          "full-2-row5-metrics",
+          "full-2-row5-lstm100-eval-log"
+        ],
         "gate_ids": [
           "islt-protocol"
         ],
         "evidence": [
-          "Gate islt-protocol, resolved 2026-12-08."
+          "Gate islt-protocol, resolved 2026-12-08.",
+          "Conditional value 72.37 against the published 94.26 (difference -21.89), on 760 test videos."
         ]
       }
     }
@@ -904,9 +1004,9 @@
         "full-dataset-agent"
       ],
       "command": ".agents/skills/reproduce-paper/scripts/modal_repro_sign.sh run --detach papers/sheela-2022-indian-sign-language-translator/modal_app.py::full",
-      "exit_code": null,
+      "exit_code": 0,
       "started_at_utc": "2026-12-10T13:36:29Z",
-      "finished_at_utc": null,
+      "finished_at_utc": "2026-12-10T19:47:31Z",
       "recording": {
         "mode": "contemporaneous",
         "source_record_sha256": null,
@@ -927,7 +1027,9 @@
       "compute": {
         "platform": "modal",
         "modal_profile": "repro-sign",
-        "modal_app_ids": [],
+        "modal_app_ids": [
+          "ap-bTivbnlwE84unChq2EAuCN"
+        ],
         "gpu_count": 1,
         "gpu": "Modal A10G (cnn and lstm steps); frames and predict steps on CPU containers",
         "shared_cache": {
@@ -938,17 +1040,565 @@
             "HF_HUB_CACHE": "/cache/huggingface/hub"
           }
         },
-        "image": "cnn/predict/lstm: nvcr.io/nvidia/tensorflow@sha256:9882254598d633bb2d6104787b5ea0bcb47b97aa56934192c28dc98ff7f6386a (TensorFlow 1.15.5, Python 3.8) plus tflearn==0.5.0, tensorflow-hub==0.12.0, scikit-learn==1.0.2, tqdm==4.66.5 and template-repo at 23419bb with patches/; frames: ghcr.io/sign-language-processing/reproduction@sha256:305b6165d306192996358ca312d9a751fa409f43063a76dc7758880a8f905291 plus simple-video-utils==0.7.4, av==18.1.1, mediapipe==0.10.18"
+        "image": "cnn/predict/lstm: nvcr.io/nvidia/tensorflow@sha256:9882254598d633bb2d6104787b5ea0bcb47b97aa56934192c28dc98ff7f6386a (TensorFlow 1.15.5, Python 3.8) plus tflearn==0.5.0, tensorflow-hub==0.12.0, scikit-learn==1.0.2, tqdm==4.66.5 and template-repo at 23419bb with patches/; frames: ghcr.io/sign-language-processing/reproduction@sha256:305b6165d306192996358ca312d9a751fa409f43063a76dc7758880a8f905291 plus simple-video-utils==0.7.4, av==18.1.1, mediapipe==0.10.18",
+        "usage": {
+          "gpu_hours": 9.804,
+          "gpu_hours_basis": "measured",
+          "cost_usd": 50.87,
+          "cost_basis": "billed",
+          "source": "modal_repro_sign.sh billing report --start 2026-12-10 --end 2026-12-15 --show-resources --json, read 2026-12-14: rows with object_id ap-bTivbnlwE84unChq2EAuCN; GPU-hours = A10G cost USD 9.706 / rate 0.99 USD/h; cost is the sum of A10G (9.706), CPU (28.722), memory (12.428) and egress (0.011)."
+        }
       },
       "source_sha256": {
         "modal_app.py": "9bb69f08b6a115e789b6857fff72f1ada43418515723cba311f9d53f60703bfc",
         "patches/01-rnn-train-epochs.patch": "823d81bed8097411c18b415abab70a970a7a8cabb2a942522eb009d57fc2f819",
         "patches/02-predict-spatial-frame-order.patch": "3607c58ce449f70d81bb8bea94390cd36f2e8cdcecdf1fcf64e5f118e5e302e3"
       },
-      "artifact_ids": []
+      "artifact_ids": [
+        "full-2-split",
+        "full-2-bottlenecks",
+        "full-2-pip-freeze-tf1",
+        "inception-v3-hub-graph",
+        "inception-v3-hub-weights",
+        "full-2-row1-metrics",
+        "full-2-row1-retrain-log",
+        "full-2-row1-cnn-graph",
+        "full-2-row1-labels",
+        "full-2-row1-predictions-train",
+        "full-2-row1-predictions-test",
+        "full-2-row1-lstm75-train-log",
+        "full-2-row1-lstm75-eval-log",
+        "full-2-row1-lstm75-predictions",
+        "full-2-row1-lstm100-train-log",
+        "full-2-row1-lstm100-eval-log",
+        "full-2-row1-lstm100-predictions",
+        "full-2-row2-metrics",
+        "full-2-row2-retrain-log",
+        "full-2-row2-cnn-graph",
+        "full-2-row2-labels",
+        "full-2-row2-predictions-train",
+        "full-2-row2-predictions-test",
+        "full-2-row2-lstm75-train-log",
+        "full-2-row2-lstm75-eval-log",
+        "full-2-row2-lstm75-predictions",
+        "full-2-row2-lstm100-train-log",
+        "full-2-row2-lstm100-eval-log",
+        "full-2-row2-lstm100-predictions",
+        "full-2-row3-metrics",
+        "full-2-row3-retrain-log",
+        "full-2-row3-cnn-graph",
+        "full-2-row3-labels",
+        "full-2-row3-predictions-train",
+        "full-2-row3-predictions-test",
+        "full-2-row3-lstm75-train-log",
+        "full-2-row3-lstm75-eval-log",
+        "full-2-row3-lstm75-predictions",
+        "full-2-row3-lstm100-train-log",
+        "full-2-row3-lstm100-eval-log",
+        "full-2-row3-lstm100-predictions",
+        "full-2-row4-metrics",
+        "full-2-row4-retrain-log",
+        "full-2-row4-cnn-graph",
+        "full-2-row4-labels",
+        "full-2-row4-predictions-train",
+        "full-2-row4-predictions-test",
+        "full-2-row4-lstm75-train-log",
+        "full-2-row4-lstm75-eval-log",
+        "full-2-row4-lstm75-predictions",
+        "full-2-row4-lstm100-train-log",
+        "full-2-row4-lstm100-eval-log",
+        "full-2-row4-lstm100-predictions",
+        "full-2-row5-metrics",
+        "full-2-row5-retrain-log",
+        "full-2-row5-cnn-graph",
+        "full-2-row5-labels",
+        "full-2-row5-predictions-train",
+        "full-2-row5-predictions-test",
+        "full-2-row5-lstm75-train-log",
+        "full-2-row5-lstm75-eval-log",
+        "full-2-row5-lstm75-predictions",
+        "full-2-row5-lstm100-train-log",
+        "full-2-row5-lstm100-eval-log",
+        "full-2-row5-lstm100-predictions"
+      ],
+      "environment": {
+        "tensorflow": "1.15.5+nv23.03",
+        "tflearn": "0.5.0",
+        "tensorflow_hub": "0.12.0",
+        "scikit_learn": "1.0.2",
+        "pip_freeze_sha256": "0ea23d5a9d9cf64b96069bdc44f78c94cc1e17b813376507047ceb2c97d23509",
+        "dataset_manifest_sha256": "685630100717a89d67f9456757da2a0b5207f80ae3fc3fe329e695ae306f94be",
+        "split_sha256": "b6f99c6973fbb873e2cdf1b195b764a19995af4b5f992803f14e3603e23d1b62",
+        "pip_freeze_note": "Captured after the run by a separate evidence job (listed in the README) from the same image definition."
+      },
+      "terminal": {
+        "state": "succeeded",
+        "reason_code": "completed",
+        "detail": "All 15 Table IV values computed. Frames for the videos full-1 had not finished, then row 1 (whose CNN step cached and archived the bottlenecks of all 611,241 training-video frames), then rows 2-5 in parallel. Billed cost USD 50.87 exceeded the declared ceiling of USD 50 by USD 0.87: the code did not enforce the ceiling, and CPU and memory for 760 predict_spatial.py containers cost about twice the estimate (noncompliance cost-ceiling-exceeded).",
+        "failure_class": null,
+        "retry_decision": "not_needed",
+        "gate_ids": []
+      },
+      "observed": "retrain.py: 611,241 training-video frames (3,041 x 201) cached; 'Final test accuracy' on N=61,203 frames in every row. rnn_train.py: 3,041 training sequences of 201 x 76, of which 609 held out for validation by train_test_split(random_state=42); rnn_eval.py on 760 test videos. Rows 1-3 (4000 steps at batch 200, 500, 1000) give the same CNN accuracy to one decimal."
     }
   ],
-  "artifacts": [],
+  "artifacts": [
+    {
+      "artifact_id": "full-2-split",
+      "kind": "split",
+      "uri": "modal://sheela-2022-results/split.json",
+      "sha256": "b6f99c6973fbb873e2cdf1b195b764a19995af4b5f992803f14e3603e23d1b62",
+      "size_bytes": 60951
+    },
+    {
+      "artifact_id": "full-2-bottlenecks",
+      "kind": "features",
+      "uri": "modal://sheela-2022-results/bottlenecks.tar",
+      "sha256": "7c4d15733413c196651351a22c8e7d4449e9c1b3407570155b124b773ae3861c",
+      "size_bytes": 14125731840
+    },
+    {
+      "artifact_id": "full-2-pip-freeze-tf1",
+      "kind": "environment",
+      "uri": "modal://sheela-2022-results/pip-freeze-tf1.txt",
+      "sha256": "0ea23d5a9d9cf64b96069bdc44f78c94cc1e17b813376507047ceb2c97d23509",
+      "size_bytes": 8065
+    },
+    {
+      "artifact_id": "inception-v3-hub-graph",
+      "kind": "weights",
+      "uri": "modal://sheela-2022-results/tfhub/11d9faf945d073033780fd924b2b09ff42155763/saved_model.pb",
+      "sha256": "f9cdc9e09de8e781ed11bdba9345dbaa1119d9e6cdb43cd8ce846872209331a5",
+      "size_bytes": 3290619
+    },
+    {
+      "artifact_id": "inception-v3-hub-weights",
+      "kind": "weights",
+      "uri": "modal://sheela-2022-results/tfhub/11d9faf945d073033780fd924b2b09ff42155763/variables/variables.data-00000-of-00001",
+      "sha256": "e45abbeed1d8ab63cbc4d272587efc5db399183d7abbd1d8e3b687bfe231c98f",
+      "size_bytes": 87211136
+    },
+    {
+      "artifact_id": "full-2-row1-metrics",
+      "kind": "metrics",
+      "uri": "modal://sheela-2022-results/cnn-b200-s4000/metrics.json",
+      "sha256": "b1641719491dd9e2482c8738c2eb9a2837f378e110a394cc024d4743acd04844",
+      "size_bytes": 134
+    },
+    {
+      "artifact_id": "full-2-row1-retrain-log",
+      "kind": "log",
+      "uri": "modal://sheela-2022-results/cnn-b200-s4000/retrain.log",
+      "sha256": "29a12e16b56373668b76188a66af1ea8b42efedd02d1798d5ec6931955715c8d",
+      "size_bytes": 1100581
+    },
+    {
+      "artifact_id": "full-2-row1-cnn-graph",
+      "kind": "checkpoint",
+      "uri": "modal://sheela-2022-results/cnn-b200-s4000/retrained_graph.pb",
+      "sha256": "1a3e8d1981c8236e5021239901e864c2b85847f53b1cf750b037adf1f13e4e12",
+      "size_bytes": 88107328
+    },
+    {
+      "artifact_id": "full-2-row1-labels",
+      "kind": "labels",
+      "uri": "modal://sheela-2022-results/cnn-b200-s4000/retrained_labels.txt",
+      "sha256": "2de68634bf9eb9ec4240b170ccb39b17316cb31254ffd0c1c8d7601a881d6c10",
+      "size_bytes": 460
+    },
+    {
+      "artifact_id": "full-2-row1-predictions-train",
+      "kind": "predictions",
+      "uri": "modal://sheela-2022-results/cnn-b200-s4000/predicted-frames-final_result-train.pkl",
+      "sha256": "1d09f2341e8350b45db07ed16a13c30653bdb159b6d9439d2b0aaa0e52522305",
+      "size_bytes": 428228192
+    },
+    {
+      "artifact_id": "full-2-row1-predictions-test",
+      "kind": "predictions",
+      "uri": "modal://sheela-2022-results/cnn-b200-s4000/predicted-frames-final_result-test.pkl",
+      "sha256": "2bb6269d0ee7622aff29fcd1c7db12cb1f7ab2b225c43480b139105121ad74f6",
+      "size_bytes": 107021345
+    },
+    {
+      "artifact_id": "full-2-row1-lstm75-train-log",
+      "kind": "log",
+      "uri": "modal://sheela-2022-results/cnn-b200-s4000/lstm75/train.log",
+      "sha256": "d6f014f2c1000766e54f429ef6c54b45ecf09ec60fc486916cb1d8890e648a23",
+      "size_bytes": 686764
+    },
+    {
+      "artifact_id": "full-2-row1-lstm75-eval-log",
+      "kind": "metrics",
+      "uri": "modal://sheela-2022-results/cnn-b200-s4000/lstm75/eval.log",
+      "sha256": "44104d670a66905d888a29dc7f6db7ac2dd172ae21dbee7023f9f722c97784d4",
+      "size_bytes": 19569
+    },
+    {
+      "artifact_id": "full-2-row1-lstm75-predictions",
+      "kind": "predictions",
+      "uri": "modal://sheela-2022-results/cnn-b200-s4000/lstm75/result.txt",
+      "sha256": "c860cc3f6b6fba06bba357f7c5ccf20badb20b794adfc9fd44acb4a5dd69e067",
+      "size_bytes": 9223
+    },
+    {
+      "artifact_id": "full-2-row1-lstm100-train-log",
+      "kind": "log",
+      "uri": "modal://sheela-2022-results/cnn-b200-s4000/lstm100/train.log",
+      "sha256": "9028beb59e4e0db28db323425cc24809f6fbfe82358a76ce8fd7f30ca8831253",
+      "size_bytes": 908670
+    },
+    {
+      "artifact_id": "full-2-row1-lstm100-eval-log",
+      "kind": "metrics",
+      "uri": "modal://sheela-2022-results/cnn-b200-s4000/lstm100/eval.log",
+      "sha256": "f77fee120229e42420ba49d463a2b9567d5f98ecc5eb6896752f7ad6559424b2",
+      "size_bytes": 19570
+    },
+    {
+      "artifact_id": "full-2-row1-lstm100-predictions",
+      "kind": "predictions",
+      "uri": "modal://sheela-2022-results/cnn-b200-s4000/lstm100/result.txt",
+      "sha256": "7810f0370156bec963bac0e74c04ca97a8bbd8858ade4de1fb42ab020a88b564",
+      "size_bytes": 9502
+    },
+    {
+      "artifact_id": "full-2-row2-metrics",
+      "kind": "metrics",
+      "uri": "modal://sheela-2022-results/cnn-b500-s4000/metrics.json",
+      "sha256": "5561c043c65256a227dad9638defcafbf9b38ed7bcf0f9adee9eb8d1d9c2bb3e",
+      "size_bytes": 135
+    },
+    {
+      "artifact_id": "full-2-row2-retrain-log",
+      "kind": "log",
+      "uri": "modal://sheela-2022-results/cnn-b500-s4000/retrain.log",
+      "sha256": "ade873b481a26fa4abd1cbf63ccaaf9dcbe994e404a5bad79a38720110683279",
+      "size_bytes": 1100252
+    },
+    {
+      "artifact_id": "full-2-row2-cnn-graph",
+      "kind": "checkpoint",
+      "uri": "modal://sheela-2022-results/cnn-b500-s4000/retrained_graph.pb",
+      "sha256": "6c73ff711b6231e7b9d233f0071177979b7e7b993aee83a37cbad9a7e69f5200",
+      "size_bytes": 88107328
+    },
+    {
+      "artifact_id": "full-2-row2-labels",
+      "kind": "labels",
+      "uri": "modal://sheela-2022-results/cnn-b500-s4000/retrained_labels.txt",
+      "sha256": "2de68634bf9eb9ec4240b170ccb39b17316cb31254ffd0c1c8d7601a881d6c10",
+      "size_bytes": 460
+    },
+    {
+      "artifact_id": "full-2-row2-predictions-train",
+      "kind": "predictions",
+      "uri": "modal://sheela-2022-results/cnn-b500-s4000/predicted-frames-final_result-train.pkl",
+      "sha256": "de2af05341e543178414e7ac5c3421c79687c0e29f48972b466142499b7dc3c1",
+      "size_bytes": 428228192
+    },
+    {
+      "artifact_id": "full-2-row2-predictions-test",
+      "kind": "predictions",
+      "uri": "modal://sheela-2022-results/cnn-b500-s4000/predicted-frames-final_result-test.pkl",
+      "sha256": "1c5598434e0f945ecbe75924a41502d65db8981b31b8bba4aaad016fdd7a4163",
+      "size_bytes": 107021345
+    },
+    {
+      "artifact_id": "full-2-row2-lstm75-train-log",
+      "kind": "log",
+      "uri": "modal://sheela-2022-results/cnn-b500-s4000/lstm75/train.log",
+      "sha256": "1a805b95d75d5f6d1d46bfbb614316f23c8ce0fa2aa20f5a6cf72a4a8fc376fb",
+      "size_bytes": 686773
+    },
+    {
+      "artifact_id": "full-2-row2-lstm75-eval-log",
+      "kind": "metrics",
+      "uri": "modal://sheela-2022-results/cnn-b500-s4000/lstm75/eval.log",
+      "sha256": "7b0fef2f558700925f171ddee04bfebaa83b4cd12c309b10446232331bd6a5ce",
+      "size_bytes": 19574
+    },
+    {
+      "artifact_id": "full-2-row2-lstm75-predictions",
+      "kind": "predictions",
+      "uri": "modal://sheela-2022-results/cnn-b500-s4000/lstm75/result.txt",
+      "sha256": "35138ba712ff0789afdb49e9b662938403375654b663fe12ad94851c6806ede3",
+      "size_bytes": 9024
+    },
+    {
+      "artifact_id": "full-2-row2-lstm100-train-log",
+      "kind": "log",
+      "uri": "modal://sheela-2022-results/cnn-b500-s4000/lstm100/train.log",
+      "sha256": "6e06f2dc8b77b736da89a19f0018c4883e65389777815e84c193f5476ddbde4a",
+      "size_bytes": 908677
+    },
+    {
+      "artifact_id": "full-2-row2-lstm100-eval-log",
+      "kind": "metrics",
+      "uri": "modal://sheela-2022-results/cnn-b500-s4000/lstm100/eval.log",
+      "sha256": "035a6c36fa9ff57d898e358a930d02e71784f1e21ade94da76b7503a4dc163de",
+      "size_bytes": 19574
+    },
+    {
+      "artifact_id": "full-2-row2-lstm100-predictions",
+      "kind": "predictions",
+      "uri": "modal://sheela-2022-results/cnn-b500-s4000/lstm100/result.txt",
+      "sha256": "db064aaeada805d665e16aa3d1ca6390ba22b478d78563474c764bbdda2de4b2",
+      "size_bytes": 9317
+    },
+    {
+      "artifact_id": "full-2-row3-metrics",
+      "kind": "metrics",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s4000/metrics.json",
+      "sha256": "31e805ba776a03df94e131f08ce0f0a604ff20e25d7fc5608cd6341d6597ff72",
+      "size_bytes": 135
+    },
+    {
+      "artifact_id": "full-2-row3-retrain-log",
+      "kind": "log",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s4000/retrain.log",
+      "sha256": "882074d8204e2b13f44d3b30a29d0a4dddf89314e62d2c9fc12ca68591008e1a",
+      "size_bytes": 1100261
+    },
+    {
+      "artifact_id": "full-2-row3-cnn-graph",
+      "kind": "checkpoint",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s4000/retrained_graph.pb",
+      "sha256": "74aab285cef8d004b65e52256a0a29a7e474dc481a66804659b42cd7f4d96b3e",
+      "size_bytes": 88107328
+    },
+    {
+      "artifact_id": "full-2-row3-labels",
+      "kind": "labels",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s4000/retrained_labels.txt",
+      "sha256": "2de68634bf9eb9ec4240b170ccb39b17316cb31254ffd0c1c8d7601a881d6c10",
+      "size_bytes": 460
+    },
+    {
+      "artifact_id": "full-2-row3-predictions-train",
+      "kind": "predictions",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s4000/predicted-frames-final_result-train.pkl",
+      "sha256": "a3e7f7378a6c8cac3b75ee1a0647b0940649ff93ad26d9b84cd064e6f3c5b181",
+      "size_bytes": 428228192
+    },
+    {
+      "artifact_id": "full-2-row3-predictions-test",
+      "kind": "predictions",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s4000/predicted-frames-final_result-test.pkl",
+      "sha256": "4f67e7318f53ec3a3fa3a8a9f4be2dcd64e484a835563e07c78df06f2421931e",
+      "size_bytes": 107021345
+    },
+    {
+      "artifact_id": "full-2-row3-lstm75-train-log",
+      "kind": "log",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s4000/lstm75/train.log",
+      "sha256": "157fa9243fa4dbd5decf36de263bbe1bb4683b8abed7f5173944ae9c982b066e",
+      "size_bytes": 686765
+    },
+    {
+      "artifact_id": "full-2-row3-lstm75-eval-log",
+      "kind": "metrics",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s4000/lstm75/eval.log",
+      "sha256": "16dc81c8aa485c00081d2aa36fcc1e48568d17f6781c96d2d9df4b4d8096169c",
+      "size_bytes": 19569
+    },
+    {
+      "artifact_id": "full-2-row3-lstm75-predictions",
+      "kind": "predictions",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s4000/lstm75/result.txt",
+      "sha256": "d25b185496564c7ce4beacefe9f534263241de88a3eee88c1c451f188b6d5b73",
+      "size_bytes": 9627
+    },
+    {
+      "artifact_id": "full-2-row3-lstm100-train-log",
+      "kind": "log",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s4000/lstm100/train.log",
+      "sha256": "ef69c50cba7b0d791f8d9a3eead0e22b669b0d3af0bdae69bfb2ac209ca08358",
+      "size_bytes": 908670
+    },
+    {
+      "artifact_id": "full-2-row3-lstm100-eval-log",
+      "kind": "metrics",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s4000/lstm100/eval.log",
+      "sha256": "875d8f54c6c9bf1f45f62dcbba0033becd9dabbbba46a6542e6532bed171d0f7",
+      "size_bytes": 19570
+    },
+    {
+      "artifact_id": "full-2-row3-lstm100-predictions",
+      "kind": "predictions",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s4000/lstm100/result.txt",
+      "sha256": "09c8287c7b66946d7c9e6c5200cc3f31104200130f320f722a15c7028df06eb1",
+      "size_bytes": 9267
+    },
+    {
+      "artifact_id": "full-2-row4-metrics",
+      "kind": "metrics",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s7000/metrics.json",
+      "sha256": "d6debc0def7940974b1d7b48c588e05c3afaca1e1f8a89a6dcb530e7c7dc8123",
+      "size_bytes": 136
+    },
+    {
+      "artifact_id": "full-2-row4-retrain-log",
+      "kind": "log",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s7000/retrain.log",
+      "sha256": "6ee77e52b9298230032cffb7558ed0d867e956369a79783ea9d7a62b6ad2f942",
+      "size_bytes": 1283862
+    },
+    {
+      "artifact_id": "full-2-row4-cnn-graph",
+      "kind": "checkpoint",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s7000/retrained_graph.pb",
+      "sha256": "6baf82e50b217c05aeb8c1615c8f06c49a4bb3fbc76467d743b48fa820ffc536",
+      "size_bytes": 88107328
+    },
+    {
+      "artifact_id": "full-2-row4-labels",
+      "kind": "labels",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s7000/retrained_labels.txt",
+      "sha256": "2de68634bf9eb9ec4240b170ccb39b17316cb31254ffd0c1c8d7601a881d6c10",
+      "size_bytes": 460
+    },
+    {
+      "artifact_id": "full-2-row4-predictions-train",
+      "kind": "predictions",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s7000/predicted-frames-final_result-train.pkl",
+      "sha256": "af5e2c12944d078f69ee610c0b0b783488325e63184b6f2b53a3b182ef49fb00",
+      "size_bytes": 428228192
+    },
+    {
+      "artifact_id": "full-2-row4-predictions-test",
+      "kind": "predictions",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s7000/predicted-frames-final_result-test.pkl",
+      "sha256": "b8021614c0525be8a8679b37920df4ea709d099588ef6173c5bcc176aec082be",
+      "size_bytes": 107021345
+    },
+    {
+      "artifact_id": "full-2-row4-lstm75-train-log",
+      "kind": "log",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s7000/lstm75/train.log",
+      "sha256": "b4cfc774123579359efa542eb5196551f085778acf1cbfe27958a2c7922b12fc",
+      "size_bytes": 686772
+    },
+    {
+      "artifact_id": "full-2-row4-lstm75-eval-log",
+      "kind": "metrics",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s7000/lstm75/eval.log",
+      "sha256": "aba32cd55850aa6e77bc15e40090ac5099430d05d035f4ac81300ea6e958d3ba",
+      "size_bytes": 19575
+    },
+    {
+      "artifact_id": "full-2-row4-lstm75-predictions",
+      "kind": "predictions",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s7000/lstm75/result.txt",
+      "sha256": "8403b961ab143d72ab57f08e8640234eb627d1a86a6613f6ec0c101ac71566dd",
+      "size_bytes": 9472
+    },
+    {
+      "artifact_id": "full-2-row4-lstm100-train-log",
+      "kind": "log",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s7000/lstm100/train.log",
+      "sha256": "e08e8e31203b124baaa6fd304e5310c345d117e292c449b2f0904dae9ff9dd4d",
+      "size_bytes": 908675
+    },
+    {
+      "artifact_id": "full-2-row4-lstm100-eval-log",
+      "kind": "metrics",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s7000/lstm100/eval.log",
+      "sha256": "4ee588bce8db2a05e009d5d907ba06a13251e277230688854033dd6e84d8b2e6",
+      "size_bytes": 19575
+    },
+    {
+      "artifact_id": "full-2-row4-lstm100-predictions",
+      "kind": "predictions",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s7000/lstm100/result.txt",
+      "sha256": "23b41425ade93d92b668a7aa203ced5e79f5e5fa62cf5642a9eeb7dbe23d2893",
+      "size_bytes": 9483
+    },
+    {
+      "artifact_id": "full-2-row5-metrics",
+      "kind": "metrics",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s10000/metrics.json",
+      "sha256": "9fbbfdf6f83a8f248ff13c86e67b0eb38ac5ee7a59838d1a6778dada21f0e198",
+      "size_bytes": 137
+    },
+    {
+      "artifact_id": "full-2-row5-retrain-log",
+      "kind": "log",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s10000/retrain.log",
+      "sha256": "38832e2a78dcf3fd552b5ceeac0707004c62924f5e7a4655d75647042a9d6fef",
+      "size_bytes": 1467470
+    },
+    {
+      "artifact_id": "full-2-row5-cnn-graph",
+      "kind": "checkpoint",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s10000/retrained_graph.pb",
+      "sha256": "b1e22eb146f9700a3d2528f6224a497f3a8468661ca12279368818338e51659d",
+      "size_bytes": 88107328
+    },
+    {
+      "artifact_id": "full-2-row5-labels",
+      "kind": "labels",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s10000/retrained_labels.txt",
+      "sha256": "2de68634bf9eb9ec4240b170ccb39b17316cb31254ffd0c1c8d7601a881d6c10",
+      "size_bytes": 460
+    },
+    {
+      "artifact_id": "full-2-row5-predictions-train",
+      "kind": "predictions",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s10000/predicted-frames-final_result-train.pkl",
+      "sha256": "2cf2e4ecdf1383c14b49606b6e4c535b8c4d909318571e07edc386f9d0e62122",
+      "size_bytes": 428228192
+    },
+    {
+      "artifact_id": "full-2-row5-predictions-test",
+      "kind": "predictions",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s10000/predicted-frames-final_result-test.pkl",
+      "sha256": "f13433e2be17f84b54fbf8fa83225f26a7f4e6119bd734c5c3dc52e98e656555",
+      "size_bytes": 107021345
+    },
+    {
+      "artifact_id": "full-2-row5-lstm75-train-log",
+      "kind": "log",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s10000/lstm75/train.log",
+      "sha256": "c0cd006c3423ce4751ae8e0175c179554f2f77b8caa4bc40b3163be7e6b531e9",
+      "size_bytes": 686770
+    },
+    {
+      "artifact_id": "full-2-row5-lstm75-eval-log",
+      "kind": "metrics",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s10000/lstm75/eval.log",
+      "sha256": "72947da9ff182834c8fdfed603d1d0c719b9a4db99f0a3582fbb4ec97cb9354b",
+      "size_bytes": 19574
+    },
+    {
+      "artifact_id": "full-2-row5-lstm75-predictions",
+      "kind": "predictions",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s10000/lstm75/result.txt",
+      "sha256": "db19f21e9b9f0097143d0217c8ba6ae01c8010b9365234750ead15697586c5fe",
+      "size_bytes": 9685
+    },
+    {
+      "artifact_id": "full-2-row5-lstm100-train-log",
+      "kind": "log",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s10000/lstm100/train.log",
+      "sha256": "7b90276346216b74756b3ee0bce5a08e2f5d28e80bb9e4bb6708520c8379f4a7",
+      "size_bytes": 908676
+    },
+    {
+      "artifact_id": "full-2-row5-lstm100-eval-log",
+      "kind": "metrics",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s10000/lstm100/eval.log",
+      "sha256": "c46923093346f2694635e51b8f9a32aa0b56bacf87e4acaa090aaac69270b060",
+      "size_bytes": 19574
+    },
+    {
+      "artifact_id": "full-2-row5-lstm100-predictions",
+      "kind": "predictions",
+      "uri": "modal://sheela-2022-results/cnn-b1000-s10000/lstm100/result.txt",
+      "sha256": "4ef61bae2952552d8ca13cabb16a63386dec80ea2c355fd435c5702c77ae6022",
+      "size_bytes": 9636
+    }
+  ],
   "gates": [
     {
       "gate_id": "isl-data-cloud-use",
@@ -1071,7 +1721,18 @@
       ]
     }
   ],
-  "noncompliance": [],
+  "noncompliance": [
+    {
+      "id": "cost-ceiling-exceeded",
+      "description": "Run full-2 cost USD 50.87 against its declared ceiling of USD 50; the pipeline had no check that stopped it at the ceiling.",
+      "requirement": "stopping-criteria.md: a run stops when it reaches a declared ceiling.",
+      "effect": "USD 0.87 above the ceiling. All 15 values were already computed when the ceiling was crossed near the end of the run.",
+      "resolution": "Recorded here. The estimate of USD 30 undercounted CPU and memory for 760 predict_spatial.py containers.",
+      "run_ids": [
+        "full-2"
+      ]
+    }
+  ],
   "contacts": [
     {
       "id": "data-access-1",
