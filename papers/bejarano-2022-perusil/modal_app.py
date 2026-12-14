@@ -72,3 +72,187 @@ def populate_pucp():
         )
     datasets.commit()
     return manifest.local("pucp-dgi")
+
+
+# ---------------------------------------------------------------------------------------------
+# Table 2 pipeline with the authors' code at COMMIT (environment from their enviroment.yml; torch
+# 1.7.1 built for CUDA 11.0 instead of 10.1 so that it runs on Ampere GPUs).
+# ---------------------------------------------------------------------------------------------
+from pathlib import Path  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+WORK = "/results/work"  # on the results Volume: os.listdir is name-sorted there, so instance IDs are reproducible
+REPO_DIR = f"{WORK}/PeruvianSignLanguage"
+CL_DIR = f"{REPO_DIR}/3.Classification/ChaLearn-2021-LAP"
+LIST5 = "PENSAR,0\nVER,1\nSENTIR,2\nDECIR,3\nHACER,4\n"  # labels of the Table 2 prediction files (guess five-sign-list)
+results = modal.Volume.from_name(
+    "perusil-2022-results", create_if_missing=True, version=2
+)
+RUN_VOLUMES = {
+    "/datasets": datasets.read_only(),
+    "/results": results,
+    "/cache/huggingface": cache,
+}
+env_image = (
+    modal.Image.debian_slim(python_version="3.9")
+    .apt_install("git", "libgl1", "libglib2.0-0", "libarchive-tools", "ffmpeg")
+    .pip_install("setuptools==59.5.0")
+    .pip_install(
+        "torch==1.7.1+cu110",
+        "torchvision==0.8.2+cu110",
+        find_links="https://download.pytorch.org/whl/torch_stable.html",
+    )
+    .pip_install(
+        "numpy==1.21.2",
+        "pandas==1.3.4",
+        "scikit-learn==1.0.1",
+        "scipy==1.7.1",
+        "pillow==8.4.0",
+        "matplotlib==3.4.3",
+        "protobuf==3.17.2",
+        "mediapipe==0.8.9",
+        "opencv-python==4.5.4.58",
+        "opencv-contrib-python==4.5.4.58",
+        "pysrt==1.1.2",
+        "scenedetect==0.5.6.1",
+        "av==8.0.3",
+        "pytorch-lightning==1.5.2",
+        "torchmetrics==0.6.0",
+        "tensorboard==2.7.0",
+        "tqdm==4.62.3",
+    )
+    .env({**CACHE_ENV, "TORCH_HOME": "/cache/huggingface/torch"})
+    .add_local_file(HERE / "prep.sh", "/app/prep.sh")
+)
+
+
+def run(cmd: str, cwd: str, log: str):
+    """Run a command, tee it to log, fail on a non-zero exit."""
+    import subprocess
+
+    print(f"$ (cd {cwd} && {cmd})", flush=True)
+    with open(log, "w") as out:
+        proc = subprocess.Popen(
+            cmd,
+            shell=True,
+            cwd=cwd,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+        )
+        for line in proc.stdout:
+            out.write(line)
+            if any(
+                k in line
+                for k in ("Error", "Traceback", "Accuracy for Test", "+ python")
+            ):
+                print(line, end="", flush=True)
+    assert proc.wait() == 0, f"exit {proc.returncode}: {cmd} (see {log})"
+
+
+@app.function(
+    image=env_image, volumes=RUN_VOLUMES, cpu=8, memory=16384, timeout=12 * 3600
+)
+def prep():
+    """Code-only checkout at COMMIT plus the mirrored data, then prep.sh. Skips if already prepared."""
+    import os
+    import shutil
+    import subprocess
+
+    done = f"{WORK}/PREP_DONE"
+    if os.path.exists(done):
+        return open(done).read()
+    shutil.rmtree(WORK, ignore_errors=True)
+    os.makedirs(WORK)
+    sh = lambda *a, cwd=WORK: subprocess.run(list(a), cwd=cwd, check=True)  # noqa: E731
+    sh("git", "clone", "--filter=blob:none", "--no-checkout", REPO, REPO_DIR)
+    sh("git", "sparse-checkout", "set", "--no-cone", "/*", "!/Data/", cwd=REPO_DIR)
+    sh("git", "checkout", COMMIT, cwd=REPO_DIR)
+    aec, pucp = f"{REPO_DIR}/Data/AEC", f"{REPO_DIR}/Data/PUCP_PSL_DGI156"
+    os.makedirs(f"{aec}/Videos", exist_ok=True)
+    portal = "/datasets/perusil-aec/portal"
+    sh(
+        "bsdtar",
+        "-xf",
+        f"{portal}/2020-2021_LSP_peru1235_videos.rar",
+        "-C",
+        aec,
+        "Videos/RawVideo",
+    )
+    sh(
+        "bsdtar",
+        "-xf",
+        f"{portal}/XXXX_LSP_peru1235_SRT.rar",
+        "-C",
+        aec,
+        "SRT/SRT_SIGN",
+    )
+    shutil.copytree("/datasets/pucp-dgi/Videos/original", f"{pucp}/Videos/original")
+    shutil.copytree("/datasets/pucp-dgi/SRT", f"{pucp}/SRT")
+    Path(f"{REPO_DIR}/Data/list5.csv").write_text(LIST5)
+    results.commit()
+    run("bash /app/prep.sh", REPO_DIR, f"{WORK}/prep.log")
+    counts = {
+        s: len(os.listdir(f"{CL_DIR}/project/data/mp4/{s}"))
+        for s in ("train", "val", "test")
+    }
+    Path(done).write_text(str(counts))
+    results.commit()
+    return str(counts)
+
+
+@app.function(
+    image=env_image,
+    volumes=RUN_VOLUMES,
+    gpu="A10G",
+    cpu=8,
+    memory=32768,
+    timeout=6 * 3600,
+)
+def train_one(
+    cnn: str, length: int, lr: str, stride: int, seed: int, tag: str = "full"
+):
+    """The authors' train.py then predict.py (arguments of their experiments.py) for one configuration and seed."""
+    import glob
+    import os
+
+    version = f"{tag}_{cnn}_l{length}_lr{lr}_s{stride}_seed{seed}"
+    out_dir = f"/results/{tag}/{version}"
+    os.makedirs(out_dir, exist_ok=True)
+    summary = f"{out_dir}/summary.csv"
+    if os.path.exists(f"{out_dir}/DONE"):
+        return open(f"{out_dir}/DONE").read()
+    common = (
+        f"--log_dir {out_dir}/log --dataset handcrop_poseflow --num_workers 4 --sequence_length {length} "
+        f"--temporal_stride {stride} --learning_rate {lr} --gradient_clip_val=1 --gpus 1 --cnn {cnn} "
+        f"--num_layers 4 --num_heads 8 --batch_size 4 --accumulate_grad_batches 8 --data_dir project/data/mp4 "
+        f"--model VTN_HCPF --num_classes 5 --seed {seed} --version {version} --csv_name {summary}"
+    )
+    run(f"python train.py {common}", CL_DIR, f"{out_dir}/train.log")
+    ckpts = sorted(
+        glob.glob(f"{out_dir}/log/VTN_HCPF/{version}/checkpoints/bestLoggedModel*.ckpt")
+    )
+    assert ckpts, "no checkpoint written"
+    run(
+        f"python predict.py {common} --checkpoint {ckpts[-1]} --submission_template data/test_labels.csv "
+        f"--out {out_dir}/predOutputs.csv --subject pucpSubject.csv",
+        CL_DIR,
+        f"{out_dir}/predict.log",
+    )
+    text = open(summary).read()
+    Path(f"{out_dir}/DONE").write_text(text)
+    results.commit()
+    return text
+
+
+@app.function(volumes={"/results": results}, timeout=24 * 3600)
+def preflight_remote():
+    """Full data preparation, then one configuration and seed end to end (rn18, length 15, lr 1e-4, stride 1, seed 11)."""
+    print(prep.remote(), flush=True)
+    return train_one.remote("rn18", 15, "1e-4", 1, 11, "preflight")
+
+
+@app.local_entrypoint()
+def preflight():
+    """Spawn preflight_remote so that `modal run --detach` does not depend on the local client."""
+    print("preflight call:", preflight_remote.spawn().object_id)
