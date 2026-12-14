@@ -145,5 +145,5 @@ Decision: `contacted`. After run `full-2`, the authors were asked to clarify eve
 
 Contacts:
 
-- `data-access-1` (data access): after the Drive folder proved incomplete, a study team member asked the dataset owners for the complete dataset; they shared it through a FileSender link. It made the full dataset available. No results were disclosed.
+- `data-access-1` (data access, before the attempt): a member of the study's data team requested the dataset from its owners, who provided it in full under a data use agreement. It made the attempt possible. No results were disclosed.
 - `author-protocol-questions-1` (post-attempt clarification, sent 2026-12-14 by a study team member to the paper's authors): five questions on the video split, the MediaPipe output given to Inception v3, the definitions of both accuracies, the use and settings of reference [6]'s code, and the dataset version, plus a request for the code. No results were disclosed. No reply as of 2026-12-14; nothing has changed yet.

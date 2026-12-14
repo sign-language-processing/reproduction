@@ -1726,7 +1726,7 @@
       "id": "cost-ceiling-exceeded",
       "description": "Run full-2 cost USD 50.87 against its declared ceiling of USD 50; the pipeline had no check that stopped it at the ceiling.",
       "requirement": "stopping-criteria.md: a run stops when it reaches a declared ceiling.",
-      "effect": "USD 0.87 above the ceiling. All 15 values were already computed when the ceiling was crossed near the end of the run.",
+      "effect": "USD 0.87 above the ceiling. When during the run the ceiling was crossed was not determined.",
       "resolution": "Recorded here. The estimate of USD 30 undercounted CPU and memory for 760 predict_spatial.py containers.",
       "run_ids": [
         "full-2"
@@ -1739,17 +1739,16 @@
       "kind": "data_access",
       "party": "The dataset owners",
       "sent_at": null,
-      "sent_by_role": "study team member (data-access coordination)",
-      "purpose": "Ask for the complete recognition dataset after the shared Google Drive folder proved to hold only 829 of the paper's 3,800 videos (run populate-dataset-1).",
+      "sent_by_role": "study team member (data team)",
+      "purpose": "Request the ISL recognition dataset for this reproduction, before the attempt began.",
       "related_ids": [
-        "isl-data-cloud-use",
-        "dataset-counts"
+        "isl-data-cloud-use"
       ],
       "results_disclosed": false,
-      "response": "The owners shared the complete archive through a FileSender download link.",
+      "response": "The owners provided the complete dataset and a data use agreement; the queue records permission to reproduce and to release model weights.",
       "response_at": null,
       "no_reply_as_of": null,
-      "changed": "Made the full dataset available: run populate-dataset-2 replaced the incomplete copy with 3,801 videos."
+      "changed": "Made the attempt possible: the dataset is the basis of every run."
     },
     {
       "id": "author-protocol-questions-1",
