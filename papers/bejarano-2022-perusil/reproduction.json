@@ -1092,6 +1092,36 @@
         "perusil-aec",
         "pucp-dgi"
       ]
+    },
+    {
+      "id": "mediapipe-version",
+      "kind": "code_deviation",
+      "description": "Keypoint extractor version.",
+      "paper_says": "Sec. 3.2.2 and 5.1.1: MediaPipe (Holistic) landmarks; the authors' environment pins mediapipe==0.8.9.",
+      "used": "mediapipe==0.10.15 with the authors' unchanged ConvertVideoToDict.py (static_image_mode=True, model_complexity=2), in a separate Python 3.9.7 environment because 0.10.15 requires protobuf 4.",
+      "basis": "Gate mediapipe-unavailable.",
+      "effect": "Unknown; landmark values differ between MediaPipe model versions, which changes pose flow and hand crops for both datasets.",
+      "status": "adopted before the runs",
+      "affects": [
+        "preprocess"
+      ],
+      "dataset_ids": [
+        "perusil-aec",
+        "pucp-dgi"
+      ]
+    },
+    {
+      "id": "torch-cuda-build",
+      "kind": "code_deviation",
+      "description": "CUDA build of the authors' PyTorch version.",
+      "paper_says": "Authors' enviroment.yml: pytorch 1.7.1 for CUDA 10.1, Python 3.9.7.",
+      "used": "torch 1.7.1+cu110 and torchvision 0.8.2+cu110 (Ampere GPUs need CUDA 11), Python 3.9.7 installed by uv in a virtualenv, because Modal's image builder no longer offers Python 3.9.",
+      "basis": "Compatibility only; same framework versions.",
+      "effect": "None expected beyond floating-point differences between CUDA builds.",
+      "status": "adopted before the runs",
+      "affects": [
+        "train"
+      ]
     }
   ],
   "noncompliance": [],
@@ -1209,6 +1239,19 @@
       "required_action": "Confirm the licence and authorize mirroring both datasets to the shared Volume.",
       "resolved_at": "2026-12-14",
       "resolution": "A study team member confirmed CC0 1.0 for both from the PUCP data portal and authorized mirroring the portal files to /datasets/perusil-aec and PUCP-DGI from the repository to /datasets/pucp-dgi."
+    },
+    {
+      "gate_id": "mediapipe-unavailable",
+      "type": "protocol",
+      "status": "resolved",
+      "reason": "The authors' keypoint step (4.Translation/FrameToKeypoint/ConvertVideoToDict.py) pins mediapipe==0.8.9 (enviroment.yml); every MediaPipe release before 0.10.15 has been deleted from PyPI. The keypoints feed the pose flow and place the hand crops, so a substitute changes the model input.",
+      "evidence": [
+        "https://pypi.org/pypi/mediapipe/0.8.9/json returns 'Not Found' (2026-12-14); the oldest release on PyPI is 0.10.15.",
+        "Image build of 2026-12-14 (app ap-sT7uBErGQdE3E4Ce2X1Zh3): 'No matching distribution found for mediapipe==0.8.9'."
+      ],
+      "required_action": "Choose: MediaPipe 0.10.15 for both datasets; the portal's July 2022 keypoints for AEC; or building MediaPipe 0.8.9 from source.",
+      "resolved_at": "2026-12-14",
+      "resolution": "A study team member chose MediaPipe 0.10.15 (same mp.solutions.holistic API and settings) for both datasets, in its own environment used only for ConvertVideoToDict.py."
     }
   ]
 }

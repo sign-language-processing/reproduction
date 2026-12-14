@@ -93,23 +93,32 @@ RUN_VOLUMES = {
     "/results": results,
     "/cache/huggingface": cache,
 }
-# Modal's image builder no longer offers Python 3.9, so the authors' Python 3.9 environment lives in a
-# virtualenv (/opt/py39) inside the official python:3.9-slim-bookworm image; Modal's runtime uses its own Python.
+# Modal's image builder no longer offers Python 3.9, so the authors' Python 3.9 environment is a virtualenv
+# (/opt/py39) on a standalone CPython 3.9.7 installed by uv; Modal's runtime uses the image's Python 3.11.
 PY39 = "/opt/py39/bin"
 env_image = (
-    modal.Image.from_registry(
-        "python@sha256:a02e9c5406c416c504d6c9a1a306ff4080c3173f1008d192f953bd20382a2d5c",
-        add_python="3.11",
-    )
+    modal.Image.debian_slim(python_version="3.11")
     .apt_install("git", "libgl1", "libglib2.0-0", "libarchive-tools", "ffmpeg")
+    .pip_install("uv==0.5.11")
     .run_commands(
-        "/usr/local/bin/python3.9 -m venv /opt/py39",
+        "uv python install 3.9.7 && uv venv --seed --python 3.9.7 /opt/py39",
         f"{PY39}/pip install --no-cache-dir setuptools==59.5.0",
         f"{PY39}/pip install --no-cache-dir torch==1.7.1+cu110 torchvision==0.8.2+cu110 "
         "-f https://download.pytorch.org/whl/torch_stable.html",
-        f"{PY39}/pip install --no-cache-dir numpy==1.21.2 pandas==1.3.4 scikit-learn==1.0.1 scipy==1.7.1 pillow==8.4.0 matplotlib==3.4.3 protobuf==3.17.2 mediapipe==0.8.9 opencv-python==4.5.4.58 opencv-contrib-python==4.5.4.58 pysrt==1.1.2 scenedetect==0.5.6.1 av==8.0.3 pytorch-lightning==1.5.2 torchmetrics==0.6.0 tensorboard==2.7.0 tqdm==4.62.3",
+        f"{PY39}/pip install --no-cache-dir numpy==1.21.2 pandas==1.3.4 scikit-learn==1.0.1 scipy==1.7.1 pillow==8.4.0 matplotlib==3.4.3 protobuf==3.17.2 opencv-python==4.5.4.58 opencv-contrib-python==4.5.4.58 pysrt==1.1.2 scenedetect==0.5.6.1 av==8.0.3 pytorch-lightning==1.5.2 torchmetrics==0.6.0 tensorboard==2.7.0 tqdm==4.62.3",
+        # MediaPipe 0.8.9 (authors' pin) is no longer on PyPI; 0.10.15 is the oldest available. It needs
+        # protobuf 4, which the authors' TensorBoard 2.7 cannot use, so it gets its own environment used
+        # only for ConvertVideoToDict.py (deviation mediapipe-version, decided at gate mediapipe-unavailable).
+        "uv venv --seed --python 3.9.7 /opt/mp && /opt/mp/bin/pip install --no-cache-dir mediapipe==0.10.15 "
+        "pandas==1.3.4",
     )
-    .env({**CACHE_ENV, "TORCH_HOME": "/cache/huggingface/torch"})
+    .env(
+        {
+            **CACHE_ENV,
+            "TORCH_HOME": "/cache/huggingface/torch",
+            "MP_PYTHON": "/opt/mp/bin/python",
+        }
+    )
     .add_local_file(HERE / "prep.sh", "/app/prep.sh")
 )
 

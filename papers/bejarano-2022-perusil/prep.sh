@@ -15,10 +15,10 @@ python 2.Segmentation/segmentPerSRT.py --rawVideoPath Data/AEC/Videos/RawVideo/ 
 python 2.Segmentation/segmentPerSRT.py --rawVideoPath Data/PUCP_PSL_DGI156/Videos/original/ \
   --srtPath Data/PUCP_PSL_DGI156/SRT/SRT_SEGMENTED_SIGN/ --outputVideoPath Data/PUCP_PSL_DGI156/Videos/SEGMENTED_SIGN/ --flgGesture 1
 
-# 2. MediaPipe Holistic keypoints, cropped clips and dict.json
-python 4.Translation/FrameToKeypoint/ConvertVideoToDict.py --inputPath Data/AEC/Videos/SEGMENTED_SIGN/ \
+# 2. MediaPipe Holistic keypoints, cropped clips and dict.json (MediaPipe 0.10.15 environment, see modal_app.py)
+"$MP_PYTHON" 4.Translation/FrameToKeypoint/ConvertVideoToDict.py --inputPath Data/AEC/Videos/SEGMENTED_SIGN/ \
   --dict_output Data/AEC/Dataset/dict/ --keypoints_output Data/AEC/Dataset/keypoints/
-python 4.Translation/FrameToKeypoint/ConvertVideoToDict.py --inputPath Data/PUCP_PSL_DGI156/Videos/SEGMENTED_SIGN/ \
+"$MP_PYTHON" 4.Translation/FrameToKeypoint/ConvertVideoToDict.py --inputPath Data/PUCP_PSL_DGI156/Videos/SEGMENTED_SIGN/ \
   --dict_output Data/PUCP_PSL_DGI156/Dataset/dict/ --keypoints_output Data/PUCP_PSL_DGI156/Dataset/keypoints/
 
 # 3. Five-sign samples (seed-52 shuffle inside DictToSample.py)
