@@ -64,7 +64,7 @@ The executed command was the native Python audit, not the Docker command: local 
 1. Which source images and augmentation procedure generated the exact 7,200 training and 2,160 test images, and do originals overlap across splits? The paper also says noisy images were removed and brightness stabilized without a reproducible rule.
 2. What corrects the VGG16 precision/recall/F1 row, and which aggregation was used?
 
-The reported 64×64 resize, division by 255, ImageNet VGG/ResNet families, Nadam optimizer, and sparse categorical cross-entropy are usable recipe details. Equation 1 instead depicts binary cross-entropy; a future implementation would follow the explicit 36-class loss text and disclose this inference. No optimizer or seed uncertainty was treated as a blocker. No authors were contacted, no restricted artifacts were published, and no third-party subset was presented as the requested experiment.
+The reported 64×64 resize, division by 255, ImageNet VGG/ResNet families, Nadam optimizer, and sparse categorical cross-entropy are usable recipe details. Equation 1 instead depicts binary cross-entropy; a future implementation would follow the explicit 36-class loss text and disclose this inference. No optimizer or seed uncertainty was treated as a blocker. The data gate remained in place after inspecting the third-party subset.
 
 ## Approximation reassessment
 
@@ -77,6 +77,18 @@ The standalone augmentation/split execution gate is resolved by the user’s aut
 ## Source follow-up (2026-11-23)
 
 Akter et al. (2023) reports augmenting 1,009 Ishara-Lipi originals to 9,360 images. This matches the total size of the proposed benchmark but does not establish the 2024 source membership, split or transforms. The publicly located 2020 mirror has 1,005 originals. The data gate remains open. [Related paper by the lead author](https://www.ijcaonline.org/archives/volume185/number13/akter-2023-ijca-922672.pdf).
+
+## Author and team contact
+
+**Decision:** `pending_human`. The authors can identify the curated Ishara-Lipi corpus and clarify Table I's VGG16 metrics. The public sample release and an unverified mirror did not establish the experiment's source images or split. Team S should coordinate any data request.
+
+Draft questions for the study's [author email template](https://docs.google.com/document/d/1sGFp4CN1c-r4TfG3TN2GlYelf0ejPdMQ_ouGpjIH3xw/edit?tab=t.uhqyw88pivx5):
+
+1. Could you identify the exact Ishara-Lipi source subset and share, if permitted, the manifest for the 7,200 training and 2,160 test images in Table I, including the augmentation procedure and any restrictions on research use? Our audit treated the linked sample release and the third-party mirror as evidence leads and did not assume either was the experimental corpus. (`exact-data`, `derived-split`)
+2. What averaging and class weighting were used for VGG16 precision, recall and F1 in Table I? We read the columns as computed over the same test set and class weights. Could you confirm the intended metric definitions and the three published entries? (`metric-consistency`)
+3. Did the 36-class experiments use sparse categorical cross-entropy as stated in the implementation text, or binary cross-entropy as displayed in Equation 1? We treated the explicit implementation text as the proposed recipe. (`guess-2`)
+
+The draft clarification questions await a study team member's decision and send.
 
 ## Guesses and deviations
 

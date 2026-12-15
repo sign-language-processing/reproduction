@@ -1228,10 +1228,6 @@
     "selected_preference": 3,
     "reason": "No implementation attributable to the target authors located. The different2020repository is not target-paper code."
   },
-  "author_contact": {
-    "contacted": false,
-    "detail": "No external author messages or access requests sent."
-  },
   "approximation_reassessment": {
     "date": "2026-10-01",
     "decision": "Do not substitute the public sample or unverified alternate2020 collection.",
@@ -1260,5 +1256,31 @@
       "requirement": "AGENTS.md requires the Reproduction Tracker export for queue-backed assignments.",
       "effect": "The two source hashes distinguish original assignment evidence from the later tracker snapshot. The snapshot confirms the final paper ID and requested table scope."
     }
-  ]
+  ],
+  "author_contact_decision": {
+    "reason_code": "pending_human",
+    "detail": "The authors can identify the curated Ishara-Lipi corpus and clarify Table I's VGG16 metrics. The public sample release and an unverified mirror did not establish the experiment's source images or split. Team S should coordinate any data request.",
+    "questions": [
+      {
+        "text": "Could you identify the exact Ishara-Lipi source subset and share, if permitted, the manifest for the 7,200 training and 2,160 test images in Table I, including the augmentation procedure and any restrictions on research use? Our audit treated the linked sample release and the third-party mirror as evidence leads and did not assume either was the experimental corpus.",
+        "related_ids": [
+          "exact-data",
+          "derived-split"
+        ]
+      },
+      {
+        "text": "What averaging and class weighting were used for VGG16 precision, recall and F1 in Table I? We read the columns as computed over the same test set and class weights. Could you confirm the intended metric definitions and the three published entries?",
+        "related_ids": [
+          "metric-consistency"
+        ]
+      },
+      {
+        "text": "Did the 36-class experiments use sparse categorical cross-entropy as stated in the implementation text, or binary cross-entropy as displayed in Equation 1? We treated the explicit implementation text as the proposed recipe.",
+        "related_ids": [
+          "guess-2"
+        ]
+      }
+    ]
+  },
+  "contacts": []
 }
