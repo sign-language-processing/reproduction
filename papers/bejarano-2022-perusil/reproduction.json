@@ -1203,9 +1203,9 @@
         "reproduction-agent"
       ],
       "command": ".agents/skills/reproduce-paper/scripts/modal_repro_sign.sh run --detach papers/bejarano-2022-perusil/modal_app.py::preflight",
-      "exit_code": null,
+      "exit_code": 1,
       "started_at_utc": "2026-12-14T15:34:09Z",
-      "finished_at_utc": null,
+      "finished_at_utc": "2026-12-14T17:07:21Z",
       "recording": {
         "mode": "contemporaneous",
         "source_record_sha256": null,
@@ -1218,6 +1218,73 @@
       },
       "stop_policy": {
         "declared_at_utc": "2026-12-14T15:34:09Z",
+        "max_wall_time_seconds": 43200,
+        "max_gpu_hours": 2.0,
+        "max_cost_usd": 10.0
+      },
+      "compute": {
+        "platform": "modal",
+        "modal_profile": "repro-sign",
+        "modal_app_ids": [
+          "ap-8e9McS8qEm9vvXi9Kll2FZ",
+          "ap-ewTfHxjrw2UPZO68BolSBM",
+          "ap-sT7uBErGQdE3E4Ce2X1Zh3",
+          "ap-0ZdlPmNZdZW83mTOcuGoqu",
+          "ap-t1ZwDGhld8oBcZ2sIf4D2K"
+        ],
+        "gpu_count": 1,
+        "gpu": "Modal A10G (train_one); prep on CPU",
+        "shared_cache": {
+          "modal_volume": "huggingface-cache",
+          "mount_path": "/cache/huggingface",
+          "environment": {
+            "HF_HOME": "/cache/huggingface",
+            "HF_HUB_CACHE": "/cache/huggingface/hub"
+          }
+        },
+        "usage": {
+          "gpu_hours": 0.0,
+          "gpu_hours_basis": "measured",
+          "cost_usd": 0.73,
+          "cost_basis": "billed",
+          "source": "modal_repro_sign.sh billing report --start 2026-12-14 --end 2026-12-16 --show-resources --json, read 2026-12-15: ap-t1ZwDGhld8oBcZ2sIf4D2K CPU 0.596 and memory 0.128; the four image-build apps under USD 0.01 together; no GPU row."
+        }
+      },
+      "artifact_ids": [],
+      "terminal": {
+        "state": "failed",
+        "reason_code": "command_failed",
+        "detail": "Four launches failed while building the image, before any function ran: Modal's builder no longer offers Python 3.9 (ap-8e9McS8qEm9vvXi9Kll2FZ); adding Modal's Python to python:3.9-slim collided with its /usr/local/bin/python (ap-ewTfHxjrw2UPZO68BolSBM); mediapipe==0.8.9 is gone from PyPI (ap-sT7uBErGQdE3E4Ce2X1Zh3, gate mediapipe-unavailable); av==8.0.3 survives only as source (ap-0ZdlPmNZdZW83mTOcuGoqu, deviation pyav-version). The fifth launch (ap-t1ZwDGhld8oBcZ2sIf4D2K) segmented both datasets (AEC 2 videos, 2,311 clips; PUCP-DGI 27 videos) and then stopped at the keypoint step: the authors' utils/video.py createFolder() uses os.mkdir and Data/AEC/Dataset did not exist, because the code-only checkout excludes Data/, where the authors' checkout had the committed readyToRun files ('FileNotFoundError: ... Data/AEC/Dataset/dict/').",
+        "failure_class": "deterministic_code",
+        "retry_decision": "resume",
+        "next_run_id": "prep-preflight-2",
+        "gate_ids": []
+      },
+      "observed": "Segmentation outputs on the results Volume are complete and are reused; prep.sh now creates Data/*/Dataset and records each finished step in .prep_steps/ (seg-aec and seg-pucp marked done by hand after checking 2 AEC and 27 PUCP-DGI clip folders and the exit of both segmentation commands in prep.log)."
+    },
+    {
+      "run_id": "prep-preflight-2",
+      "kind": "preflight",
+      "purpose": "Data preparation for Table 2 with the authors' scripts at the pinned commit (prep.sh: segmentation, MediaPipe Holistic keypoints and dict.json, five-sign samples, AEC train/val split, PUCP-DGI test set, hand-crop and pose-flow inputs), kept for the full run; then one configuration and seed end to end (rn18, length 15, lr 1e-4, stride 1, seed 11) through train.py and predict.py to measure time and check the path. Resumes prep-preflight-1 after its segmentation steps.",
+      "agent_ids": [
+        "reproduction-agent"
+      ],
+      "command": ".agents/skills/reproduce-paper/scripts/modal_repro_sign.sh run --detach papers/bejarano-2022-perusil/modal_app.py::preflight",
+      "exit_code": null,
+      "started_at_utc": "2026-12-15T08:52:47Z",
+      "finished_at_utc": null,
+      "recording": {
+        "mode": "contemporaneous",
+        "source_record_sha256": null,
+        "unknown_fields": []
+      },
+      "attempt": {
+        "group_id": "prep-preflight",
+        "number": 2,
+        "max_attempts": 3
+      },
+      "stop_policy": {
+        "declared_at_utc": "2026-12-15T08:52:47Z",
         "max_wall_time_seconds": 43200,
         "max_gpu_hours": 2.0,
         "max_cost_usd": 10.0

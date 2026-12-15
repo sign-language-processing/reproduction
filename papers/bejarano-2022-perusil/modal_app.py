@@ -167,6 +167,11 @@ def prep():
     done = f"{WORK}/PREP_DONE"
     if os.path.exists(done):
         return open(done).read()
+    if os.path.exists(
+        f"{REPO_DIR}/.prep_steps"
+    ):  # resume: prep.sh skips finished steps
+        run("bash /app/prep.sh", REPO_DIR, f"{WORK}/prep-resume.log")
+        return finish_prep(done)
     shutil.rmtree(WORK, ignore_errors=True)
     os.makedirs(WORK)
     sh = lambda *a, cwd=WORK: subprocess.run(list(a), cwd=cwd, check=True)  # noqa: E731
@@ -197,6 +202,12 @@ def prep():
     Path(f"{REPO_DIR}/Data/list5.csv").write_text(LIST5)
     results.commit()
     run("bash /app/prep.sh", REPO_DIR, f"{WORK}/prep.log")
+    return finish_prep(done)
+
+
+def finish_prep(done: str):
+    import os
+
     counts = {
         s: len(os.listdir(f"{CL_DIR}/project/data/mp4/{s}"))
         for s in ("train", "val", "test")
