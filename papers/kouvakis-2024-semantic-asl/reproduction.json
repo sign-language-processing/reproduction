@@ -4173,8 +4173,18 @@
   ],
   "contacts": [
     {
-      "kind": "none",
-      "detail": "No new author communication. Tracker mentions historical Team S RGB permission correspondence; not independently verified and not needed because Zenodo author CC BY4.0 independently establishes permission."
+      "id": "team-s-rgb-access",
+      "kind": "data_access",
+      "party": "RGB dataset authors, as reported by the Reproduction Tracker",
+      "sent_at": null,
+      "sent_by_role": "Team S data-access coordinator",
+      "purpose": "Establish RGB dataset access for the study. The tracker lists 2026-08-27 and 2026-09-03 without identifying which was the request or reply; the underlying correspondence was not available.",
+      "related_ids": [],
+      "results_disclosed": false,
+      "response": "The tracker reports that permission to reproduce using RGB was granted. The underlying reply and its date were not independently verified.",
+      "response_at": null,
+      "no_reply_as_of": null,
+      "changed": "The tracker records study access permission. This reproduction established its own permission basis through the public author-deposited Zenodo CC BY 4.0 release."
     }
   ],
   "search_history": [
@@ -4285,5 +4295,24 @@
       ],
       "resolution": "The current launcher pins the base digest for future repeats. The historical image references remain as recorded."
     }
-  ]
+  ],
+  "author_contact_decision": {
+    "reason_code": "pending_human",
+    "detail": "The authors can identify the three validation memberships and confirm training and score aggregation for Tables 1 and 2. The tracker separately reports earlier Team S correspondence on RGB data access.",
+    "questions": [
+      {
+        "text": "Which files or indices formed the validation sets for Sign Language MNIST, LEXSET and RGB in Tables 1 and 2? Were they sampled from the stated training sets, held out separately, or taken from a published split? We kept the released train/test memberships and left the historical validation memberships unspecified.",
+        "related_ids": [
+          "validation-membership"
+        ]
+      },
+      {
+        "text": "Could you confirm the classifier training configuration and when the table scores were computed? Where the paper was silent we used Adam at 0.001, batch size 64, online training accuracy in the final epoch, and final-checkpoint test accuracy.",
+        "related_ids": [
+          "defaults",
+          "metrics"
+        ]
+      }
+    ]
+  }
 }

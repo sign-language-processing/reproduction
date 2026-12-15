@@ -3,7 +3,7 @@
 **Paper ID:** `2248c0668fde8b2b3a04078ed3f27f6da9215ad2`
 
 **TL;DR:** All three recognition runs finished: 78/81 targets produced; test accuracy is MNIST 88.39%, LEXSET 97.92%, RGB 97.83%.
-**Conclusion:** RGB and LEXSET are nearly tied; strict RGB-best ranking and absolute paper scores were not reproduced. No human action is needed; three undefined validation scores remain unproduced.
+**Conclusion:** RGB and LEXSET are nearly tied; strict RGB-best ranking and absolute paper scores were not reproduced. Three historical validation scores remain unproduced. Author questions are drafted for human review.
 
 **Pipeline status:** partial
 
@@ -125,7 +125,7 @@ Data identity and permission were checked before training. [Sign Language MNIST]
 
 The authors' [RGB dataset, Zenodo 14635573](https://zenodo.org/records/14635573), is CC BY 4.0. `ASL_SemCom.zip` has MD5 `831ff816c3bb36ffc3b0c9f248cf5033` and SHA-256 `686e818063a1a81bb90fb2cbb319f8c9dc8d368650faf71351d836e508ba0582`. Direct inventory established **10,490 training and 1,800 test images**, precisely the paper's counts, with 75 test images per letter. The landing page's statement of 440 training images per class is inaccurate; it does not override the actual published archive. Both datasets were absent from their intended canonical directories and were acquired directly inside Modal through the committed, idempotent `scripts/data.sh`. Their manifests enumerate every file checksum; the datasets were then mounted read-only for training. Existing public hand images and rendered hand landmarks are processed under their public licenses, with no new human participants or identification task.
 
-[LEXSET](https://www.kaggle.com/datasets/lexset/synthetic-asl-alphabet), by Lexset, version 3 lists **Data files © Original Authors**. On 2026-10-03, project authorization confirmed attribution-based internal acquisition, Modal storage and processing. This resolves the permission gate without relabeling the public metadata or inferring broader redistribution rights. The pinned archive SHA-256 is `fee9a105ef0785ded6c795031fc0b25252263e782a13836645d06f175cd04373` (7,067,002,276 bytes). The verified 24-class subset excludes J, Z and background, giving 21,600/2,400 native train/test examples. The canonical archive audit completed: all 27,000 sample images and one auxiliary overview passed ZIP CRC, SHA-256 and decoding. The manifest SHA-256 is `de9923d8de3ae1e16dc6f4da7fd91251d26af19689a8fb1ecdb8656438698ca0` at `modal://repro-sign/datasets/synthetic-asl-alphabet/manifest.json`. The 24-letter subset has 900 training/100 test images per letter, with no exact cross-split duplicate. Actual sample dimensions are **513×512**, whereas the paper says 512×512; the declared 100×100 resize is unchanged. No dataset payload is committed or redistributed. Public metadata responses for all three sources are retained under `artifacts/` with hashes. The tracker mentions historical Team S correspondence about RGB; this attempt did not contact authors or rely on unverified correspondence, because the public Zenodo license independently permits the work.
+[LEXSET](https://www.kaggle.com/datasets/lexset/synthetic-asl-alphabet), by Lexset, version 3 lists **Data files © Original Authors**. On 2026-10-03, project authorization confirmed attribution-based internal acquisition, Modal storage and processing. This resolves the permission gate without relabeling the public metadata or inferring broader redistribution rights. The pinned archive SHA-256 is `fee9a105ef0785ded6c795031fc0b25252263e782a13836645d06f175cd04373` (7,067,002,276 bytes). The verified 24-class subset excludes J, Z and background, giving 21,600/2,400 native train/test examples. The canonical archive audit completed: all 27,000 sample images and one auxiliary overview passed ZIP CRC, SHA-256 and decoding. The manifest SHA-256 is `de9923d8de3ae1e16dc6f4da7fd91251d26af19689a8fb1ecdb8656438698ca0` at `modal://repro-sign/datasets/synthetic-asl-alphabet/manifest.json`. The 24-letter subset has 900 training/100 test images per letter, with no exact cross-split duplicate. Actual sample dimensions are **513×512**, whereas the paper says 512×512; the declared 100×100 resize is unchanged. No dataset payload is committed or redistributed. Public metadata responses for all three sources are retained under `artifacts/` with hashes.
 
 The other open issue is the validation set: section IV-A/Table 1 allocates every listed sample to training or testing, while Table 2 reports validation accuracy without defining its allocation or membership. Creating an arbitrary validation partition would not recover those three validation scores. All published train/test samples remain in their original partitions for the permitted full runs.
 
@@ -175,6 +175,19 @@ For the LEXSET path, run these commands from repository root. The acquisition is
 .agents/skills/reproduce-paper/scripts/modal_repro_sign.sh run --detach papers/kouvakis-2024-semantic-asl/scripts/modal_app.py::lexset_run --run-id lexset-full-repeat --expected-manifest-sha256 de9923d8de3ae1e16dc6f4da7fd91251d26af19689a8fb1ecdb8656438698ca0
 .agents/skills/reproduce-paper/scripts/modal_repro_sign.sh run papers/kouvakis-2024-semantic-asl/scripts/modal_app.py::evidence
 ```
+
+## Author and team contact
+
+**Decision:** `pending_human`. The authors can identify the three validation memberships and confirm training and score aggregation for Tables 1 and 2. The tracker separately reports earlier Team S correspondence on RGB data access.
+
+Draft questions for the study's [author email template](https://docs.google.com/document/d/1sGFp4CN1c-r4TfG3TN2GlYelf0ejPdMQ_ouGpjIH3xw/edit?tab=t.uhqyw88pivx5):
+
+1. Which files or indices formed the validation sets for Sign Language MNIST, LEXSET and RGB in Tables 1 and 2? Were they sampled from the stated training sets, held out separately, or taken from a published split? We kept the released train/test memberships and left the historical validation memberships unspecified. (`validation-membership`)
+2. Could you confirm the classifier training configuration and when the table scores were computed? Where the paper was silent we used Adam at 0.001, batch size 64, online training accuracy in the final epoch, and final-checkpoint test accuracy. (`defaults`, `metrics`)
+
+The draft clarification questions await a study team member's decision and send.
+
+- `team-s-rgb-access` — The tracker reports a Team S request and a permission reply about RGB access. It lists August 27 and September 3, 2026 without identifying which was the request or reply. This reproduction relied on the public Zenodo license.
 
 ## Guesses and deviations
 
