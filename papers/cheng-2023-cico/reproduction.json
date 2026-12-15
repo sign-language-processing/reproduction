@@ -10674,5 +10674,30 @@
       "detail": "Original executed stop policies unchanged. Measured function/process time excludes provisioning; conservative unknown caps remain separately charged. CHF1/USD is a planning assumption. No native artifacts pruned."
     }
   },
-  "noncompliance": []
+  "noncompliance": [],
+  "author_contact_decision": {
+    "reason_code": "pending_human",
+    "detail": "The authors can identify the original CSL-Daily frame preprocessing and clarify PHOENIX settings where the paper and released trainer differ. These questions concern input and protocol provenance. The recorded compute limits remain in effect.",
+    "questions": [
+      {
+        "text": "Which frame archive or extraction recipe produced the CSL-Daily frame sequences referenced by the released labels, including any temporal trimming, frame rate and ID mapping? We used the released label lengths for the resource estimate and did not substitute the longer MP4 representation.",
+        "related_ids": [
+          "csl-trained-compute-budget"
+        ]
+      },
+      {
+        "text": "For the published PHOENIX results, did the trainer use distinct domain-agnostic and domain-aware feature streams, and was alpha 0.9 as in the dataset-specific release command or 0.8 as stated in the paper? We used distinct pinned streams and followed the dataset-specific command.",
+        "related_ids": [
+          "phoenix-paired-feature-loader",
+          "phoenix-alpha"
+        ]
+      },
+      {
+        "text": "How were the PHOENIX I3D adaptation checkpoint and CLCL retrieval checkpoint selected for the published table? We used the final epoch-15 I3D checkpoint and followed the released CLCL trainer's highest test T2V R@1 selection with the latest checkpoint on ties.",
+        "related_ids": [
+          "adaptation-checkpoint-selection"
+        ]
+      }
+    ]
+  }
 }

@@ -2,7 +2,7 @@
 
 **Paper ID:** `18c499092df491b0eb4eed3a1c0266b67a93ae13`
 
-**Completed:** independent 15-epoch PHOENIX encoder adaptation and 200-epoch CLCL training produced T2V/V2T R@1 **69.31%/68.07%**, above published SA-COMB **55.8%/53.1%**. All six recalls exceed the baseline; both median ranks tie. No immediate human blocker.
+**Completed:** independent 15-epoch PHOENIX encoder adaptation and 200-epoch CLCL training produced T2V/V2T R@1 **69.31%/68.07%**, above published SA-COMB **55.8%/53.1%**. All six recalls exceed the baseline; both median ranks tie. Author questions are drafted for human review.
 
 **Pipeline status:** partial — **32/48** in-scope values produced (24 preserved released-checkpoint evaluations plus 8 trained PHOENIX values); 16 How2Sign/CSL training values are not produced within the recorded compute budget.
 
@@ -71,7 +71,7 @@ Two official archives were acquired through the committed `data.sh`:
 
 The exact released features occupy canonical v2 Volume `datasets`, under `cico-features/sign_features/`. Each dataset has paired `_domain_agnostic` and `_domain_aware` directories, with `h2s`, `ph` and `csl` prefixes. Pinned upstream `data_h2/test.pkl`, `data_ph/test.pkl` and `data_csl/test.pkl` define the evaluated membership. Their SHA-256 values, archive manifest and per-run coverage audits are recorded in `reproduction.json`; every selected video was checked for both feature files. That preserved evaluation path introduces no raw decoding or feature extraction; the separate training continuation below does both.
 
-How2Sign processing uses its CC BY-NC 4.0 non-commercial research terms. PHOENIX research processing follows the CC BY-NC-SA basis documented in the existing project reports and official dataset release. CSL-Daily uses the existing signed institutional research access grant documented in [the project's gloss-pretrained report](../chen-2026-gloss-pretrained/README.md) at base commit `0ff14a2`. These permissions cover the existing project processing; restricted data and predictions remain in project storage and are not redistributed. No new participants, human evaluation or author contact were involved.
+How2Sign processing uses its CC BY-NC 4.0 non-commercial research terms. PHOENIX research processing follows the CC BY-NC-SA basis documented in the existing project reports and official dataset release. CSL-Daily uses the existing signed institutional research access grant documented in [the project's gloss-pretrained report](../chen-2026-gloss-pretrained/README.md) at base commit `0ff14a2`. These permissions cover the existing project processing; restricted data and predictions remain in project storage and are not redistributed.
 
 The dataset-specific checkpoints are `H2S_sota.pth`, `ph_sota.pth` and `csl_sota.pth`. The author recipe uses alpha 0.8 for How2Sign/CSL-Daily and **0.9 for PHOENIX**, despite the paper's general implementation paragraph stating 0.8. The explicit dataset-specific command is followed. The upstream loader also uses its pinned CLIP initializer, SHA-256 `40d365715913c9da98579312b702a82c18be219cc2a73407c4526f58eba950af`, before loading the released CiCo state. No optimizer, epoch count or checkpoint selection was inferred for this evaluation-only attempt.
 
@@ -170,7 +170,7 @@ The first CPU preparation failed before native execution because remote sibling-
 
 How2Sign author labels contain31,085 train/2,348 test videos,4,988,373/376,538 native windows. Teacher plus two feature passes require15,718,195 windows, forecasting45.58GPU-hours at measured completed PHOENIX rates, before raw download/realignment, adaptation and CLCL. This exceeds the whole24GPU-hour allowance. Raw videos remain unacquired; SPOT-ALIGN features were not substituted.
 
-CSL author code consumes a separate frame-image representation. Existing raw MP4s imply2,721,567 train/185,718 test windows; author labels imply1,909,322/132,608. Four deterministic samples match released feature lengths to the shorter labels, while two decoders confirm the longer videos. One canonical annotation identity is absent and three frame counts differ. The `csl-daily-frames-512x512` parts00–09 remain an unacquired provenance lead, not an inherently unavailable dataset. Even the shorter representation forecasts17.38GPU-hours for teacher and two feature passes alone, before adaptation/CLCL, exceeding remaining capacity reserved for PHOENIX. No arbitrary temporal trimming, archive substitution, CSL training or author contact occurred.
+CSL author code consumes a separate frame-image representation. Existing raw MP4s imply2,721,567 train/185,718 test windows; author labels imply1,909,322/132,608. Four deterministic samples match released feature lengths to the shorter labels, while two decoders confirm the longer videos. One canonical annotation identity is absent and three frame counts differ. The `csl-daily-frames-512x512` parts00–09 remain an unacquired provenance lead, not an inherently unavailable dataset. Even the shorter representation forecasts17.38GPU-hours for teacher and two feature passes alone, before adaptation/CLCL, exceeding remaining capacity reserved for PHOENIX. The CSL work ended with the resource forecast and frame provenance audit.
 
 The whole continuation retained its24GPU-hour/CHF90 ceiling, including diagnostics2GPU-hours/CHF10 and CPU4hours/CHF8. Known GPU function/process time totals43,414.84seconds (12.0597hours); charging another900seconds conservatively for an earlier pre-native failure remains below24hours. Known CPU time totals2,427.52seconds; another6,000seconds conservatively charged for unknown bounded CPU attempts gives2.3410hours, below4hours. These timings exclude provisioning and are not invoices.
 
@@ -189,6 +189,18 @@ A conservative117.63GiB component forecast fits the150GiB one-month storage rese
 ```
 
 All agents identify as GPT-6 using Codex; exact model IDs and harness versions are not exposed, and these unknowns are explicit in the machine-readable evidence. `codex-training-orchestrator` planned/investigated the continuation; `cico-training-agent` implemented and executed earlier preparation, diagnostics, teacher and agnostic stages. `cico-recovery-executor` later collected earlier evidence, executed adaptation/aware/paired preflight/full CLCL and final CPU audits, and maintained this report. `cico-independent-launch-reviewer` independently reviewed native source/guards, lineage, measured preflight/recovery/runtime/storage, final closed evidence and metrics; it did not implement or run experiments. Earlier released-checkpoint executors and all 24 target objects remain unchanged. Reviews and later collection do not retroactively confer execution credit.
+
+## Author and team contact
+
+**Decision:** `pending_human`. The authors can identify the original CSL-Daily frame preprocessing and clarify PHOENIX settings where the paper and released trainer differ. These questions concern input and protocol provenance. The recorded compute limits remain in effect.
+
+Draft questions for the study's [author email template](https://docs.google.com/document/d/1sGFp4CN1c-r4TfG3TN2GlYelf0ejPdMQ_ouGpjIH3xw/edit?tab=t.uhqyw88pivx5):
+
+1. Which frame archive or extraction recipe produced the CSL-Daily frame sequences referenced by the released labels, including any temporal trimming, frame rate and ID mapping? We used the released label lengths for the resource estimate and did not substitute the longer MP4 representation. (`csl-trained-compute-budget`)
+2. For the published PHOENIX results, did the trainer use distinct domain-agnostic and domain-aware feature streams, and was alpha 0.9 as in the dataset-specific release command or 0.8 as stated in the paper? We used distinct pinned streams and followed the dataset-specific command. (`phoenix-paired-feature-loader`, `phoenix-alpha`)
+3. How were the PHOENIX I3D adaptation checkpoint and CLCL retrieval checkpoint selected for the published table? We used the final epoch-15 I3D checkpoint and followed the released CLCL trainer's highest test T2V R@1 selection with the latest checkpoint on ties. (`adaptation-checkpoint-selection`)
+
+The draft clarification questions await a study team member's decision and send.
 
 ## Guesses and deviations
 
