@@ -1270,9 +1270,9 @@
         "reproduction-agent"
       ],
       "command": ".agents/skills/reproduce-paper/scripts/modal_repro_sign.sh run --detach papers/bejarano-2022-perusil/modal_app.py::preflight",
-      "exit_code": null,
+      "exit_code": 0,
       "started_at_utc": "2026-12-15T08:52:47Z",
-      "finished_at_utc": null,
+      "finished_at_utc": "2026-12-15T09:11:26Z",
       "recording": {
         "mode": "contemporaneous",
         "source_record_sha256": null,
@@ -1288,6 +1288,70 @@
         "max_wall_time_seconds": 43200,
         "max_gpu_hours": 2.0,
         "max_cost_usd": 10.0
+      },
+      "compute": {
+        "platform": "modal",
+        "modal_profile": "repro-sign",
+        "modal_app_ids": [
+          "ap-sskCKdv4Nhtck2IRWJiAsN"
+        ],
+        "gpu_count": 1,
+        "gpu": "Modal A10G (train_one); prep on CPU",
+        "shared_cache": {
+          "modal_volume": "huggingface-cache",
+          "mount_path": "/cache/huggingface",
+          "environment": {
+            "HF_HOME": "/cache/huggingface",
+            "HF_HUB_CACHE": "/cache/huggingface/hub"
+          }
+        },
+        "usage": {
+          "gpu_hours": 0.0,
+          "gpu_hours_basis": "measured",
+          "cost_usd": 0.15,
+          "cost_basis": "billed",
+          "source": "modal_repro_sign.sh billing report --start 2026-12-15 --end 2026-12-16 --json, read 2026-12-15: rows with object_id ap-sskCKdv4Nhtck2IRWJiAsN sum to USD 0.152; no GPU row."
+        }
+      },
+      "artifact_ids": [],
+      "terminal": {
+        "state": "stopped",
+        "reason_code": "human_gate_opened",
+        "detail": "Stopped by the agent after 18 minutes, at the decision of a study team member: the authors' ConvertVideoToDict.py processed about 5 clips per minute (80 AEC clips in 15 minutes), so keypoints for all 2,311 AEC and 3,686 PUCP-DGI clips would take about 19 hours in sequence, beyond the declared 12-hour ceiling. The team member chose to run the two datasets' keypoint steps in parallel containers (glue only; each dataset numbers its instances on its own). The keypoint script cannot resume, so its partial AEC output is discarded. exit_code 0 is that of the detached launch command; the app was stopped with modal app stop.",
+        "failure_class": "budget_protocol",
+        "retry_decision": "retry",
+        "next_run_id": "prep-preflight-3",
+        "gate_ids": [
+          "keypoint-runtime"
+        ]
+      }
+    },
+    {
+      "run_id": "prep-preflight-3",
+      "kind": "preflight",
+      "purpose": "Data preparation for Table 2 with the authors' scripts at the pinned commit (prep.sh: segmentation, MediaPipe Holistic keypoints and dict.json, five-sign samples, AEC train/val split, PUCP-DGI test set, hand-crop and pose-flow inputs), kept for the full run; then one configuration and seed end to end (rn18, length 15, lr 1e-4, stride 1, seed 11) through train.py and predict.py to measure time and check the path. Resumes after the segmentation steps; the AEC and PUCP-DGI keypoint steps run in parallel containers (kp_step).",
+      "agent_ids": [
+        "reproduction-agent"
+      ],
+      "command": ".agents/skills/reproduce-paper/scripts/modal_repro_sign.sh run --detach papers/bejarano-2022-perusil/modal_app.py::preflight",
+      "exit_code": null,
+      "started_at_utc": "2026-12-15T09:12:11Z",
+      "finished_at_utc": null,
+      "recording": {
+        "mode": "contemporaneous",
+        "source_record_sha256": null,
+        "unknown_fields": []
+      },
+      "attempt": {
+        "group_id": "prep-preflight",
+        "number": 3,
+        "max_attempts": 3
+      },
+      "stop_policy": {
+        "declared_at_utc": "2026-12-15T09:12:11Z",
+        "max_wall_time_seconds": 86400,
+        "max_gpu_hours": 2.0,
+        "max_cost_usd": 20.0
       },
       "compute": {
         "platform": "modal",
@@ -1333,6 +1397,18 @@
       "required_action": "Choose: MediaPipe 0.10.15 for both datasets; the portal's July 2022 keypoints for AEC; or building MediaPipe 0.8.9 from source.",
       "resolved_at": "2026-12-14",
       "resolution": "A study team member chose MediaPipe 0.10.15 (same mp.solutions.holistic API and settings) for both datasets, in its own environment used only for ConvertVideoToDict.py."
+    },
+    {
+      "gate_id": "keypoint-runtime",
+      "type": "compute",
+      "status": "resolved",
+      "reason": "The authors' unchanged ConvertVideoToDict.py ran at about 5 clips per minute in one process; all 5,997 clips in sequence would take about 19 hours, beyond prep-preflight-2's 12-hour ceiling.",
+      "evidence": [
+        "prep-preflight-2: 80 AEC keypoint files after 15 minutes; 2,311 AEC and 3,686 PUCP-DGI segmented clips."
+      ],
+      "required_action": "Choose: parallel per-dataset keypoint containers, a longer sequential run, or restricting the keypoint step to the five signs with the authors' commented-out word filter.",
+      "resolved_at": "2026-12-15",
+      "resolution": "A study team member chose parallel per-dataset keypoint containers (no change to the authors' code), relaunched as prep-preflight-3 with a 24-hour ceiling."
     }
   ]
 }

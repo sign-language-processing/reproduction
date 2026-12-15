@@ -155,8 +155,40 @@ def run(cmd: str, cwd: str, log: str):
     assert proc.wait() == 0, f"exit {proc.returncode}: {cmd} (see {log})"
 
 
+KP_ARGS = {  # the ConvertVideoToDict.py calls of prep.sh, steps kp-aec and kp-pucp
+    "aec": "--inputPath Data/AEC/Videos/SEGMENTED_SIGN/ --dict_output Data/AEC/Dataset/dict/ "
+    "--keypoints_output Data/AEC/Dataset/keypoints/",
+    "pucp": "--inputPath Data/PUCP_PSL_DGI156/Videos/SEGMENTED_SIGN/ "
+    "--dict_output Data/PUCP_PSL_DGI156/Dataset/dict/ --keypoints_output Data/PUCP_PSL_DGI156/Dataset/keypoints/",
+}
+
+
 @app.function(
-    image=env_image, volumes=RUN_VOLUMES, cpu=8, memory=16384, timeout=12 * 3600
+    image=env_image, volumes=RUN_VOLUMES, cpu=8, memory=16384, timeout=24 * 3600
+)
+def kp_step(ds: str):
+    """One dataset's keypoint step (authors' ConvertVideoToDict.py) from a clean output state; marks kp-<ds> done."""
+    import shutil
+
+    base = {"aec": "Data/AEC", "pucp": "Data/PUCP_PSL_DGI156"}[ds]
+    for partial in (
+        "Dataset/dict",
+        "Dataset/keypoints",
+        "Videos/cropped",
+    ):  # leftovers of an interrupted run
+        shutil.rmtree(f"{REPO_DIR}/{base}/{partial}", ignore_errors=True)
+    run(
+        f"$MP_PYTHON 4.Translation/FrameToKeypoint/ConvertVideoToDict.py {KP_ARGS[ds]}",
+        REPO_DIR,
+        f"{WORK}/kp-{ds}.log",
+    )
+    Path(f"{REPO_DIR}/.prep_steps/kp-{ds}").touch()
+    results.commit()
+    return ds
+
+
+@app.function(
+    image=env_image, volumes=RUN_VOLUMES, cpu=8, memory=16384, timeout=24 * 3600
 )
 def prep():
     """Code-only checkout at COMMIT plus the mirrored data, then prep.sh. Skips if already prepared."""
@@ -170,6 +202,14 @@ def prep():
     if os.path.exists(
         f"{REPO_DIR}/.prep_steps"
     ):  # resume: prep.sh skips finished steps
+        # Keypoints per dataset in parallel containers (each dataset numbers its instances on its own).
+        todo = [
+            ds
+            for ds in KP_ARGS
+            if not os.path.exists(f"{REPO_DIR}/.prep_steps/kp-{ds}")
+        ]
+        print("keypoints:", list(kp_step.map(todo)), flush=True)
+        results.reload()
         run("bash /app/prep.sh", REPO_DIR, f"{WORK}/prep-resume.log")
         return finish_prep(done)
     shutil.rmtree(WORK, ignore_errors=True)
