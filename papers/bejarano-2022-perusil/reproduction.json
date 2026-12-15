@@ -1256,7 +1256,7 @@
         "reason_code": "command_failed",
         "detail": "Four launches failed while building the image, before any function ran: Modal's builder no longer offers Python 3.9 (ap-8e9McS8qEm9vvXi9Kll2FZ); adding Modal's Python to python:3.9-slim collided with its /usr/local/bin/python (ap-ewTfHxjrw2UPZO68BolSBM); mediapipe==0.8.9 is gone from PyPI (ap-sT7uBErGQdE3E4Ce2X1Zh3, gate mediapipe-unavailable); av==8.0.3 survives only as source (ap-0ZdlPmNZdZW83mTOcuGoqu, deviation pyav-version). The fifth launch (ap-t1ZwDGhld8oBcZ2sIf4D2K) segmented both datasets (AEC 2 videos, 2,311 clips; PUCP-DGI 27 videos) and then stopped at the keypoint step: the authors' utils/video.py createFolder() uses os.mkdir and Data/AEC/Dataset did not exist, because the code-only checkout excludes Data/, where the authors' checkout had the committed readyToRun files ('FileNotFoundError: ... Data/AEC/Dataset/dict/').",
         "failure_class": "deterministic_code",
-        "retry_decision": "resume",
+        "retry_decision": "retry",
         "next_run_id": "prep-preflight-2",
         "gate_ids": []
       },
@@ -1316,9 +1316,9 @@
       "artifact_ids": [],
       "terminal": {
         "state": "stopped",
-        "reason_code": "human_gate_opened",
-        "detail": "Stopped by the agent after 18 minutes, at the decision of a study team member: the authors' ConvertVideoToDict.py processed about 5 clips per minute (80 AEC clips in 15 minutes), so keypoints for all 2,311 AEC and 3,686 PUCP-DGI clips would take about 19 hours in sequence, beyond the declared 12-hour ceiling. The team member chose to run the two datasets' keypoint steps in parallel containers (glue only; each dataset numbers its instances on its own). The keypoint script cannot resume, so its partial AEC output is discarded. exit_code 0 is that of the detached launch command; the app was stopped with modal app stop.",
-        "failure_class": "budget_protocol",
+        "reason_code": "invalid_run",
+        "detail": "Stopped by the agent after 18 minutes because the run as planned would exceed its declared ceiling: the authors' ConvertVideoToDict.py processed about 5 clips per minute (80 AEC clips in 15 minutes), so keypoints for all 2,311 AEC and 3,686 PUCP-DGI clips would take about 19 hours in sequence, beyond the declared 12-hour ceiling. The team member chose to run the two datasets' keypoint steps in parallel containers (glue only; each dataset numbers its instances on its own). The keypoint script cannot resume, so its partial AEC output is discarded. exit_code 0 is that of the detached launch command; the app was stopped with modal app stop. Gate keypoint-runtime records the decision.",
+        "failure_class": "invalid_run",
         "retry_decision": "retry",
         "next_run_id": "prep-preflight-3",
         "gate_ids": [
