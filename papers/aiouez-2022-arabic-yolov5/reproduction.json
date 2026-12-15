@@ -6494,5 +6494,33 @@
         "yolo-recovery-proof-v2"
       ]
     }
-  ]
+  ],
+  "author_contact_decision": {
+    "reason_code": "pending_human",
+    "detail": "The authors can identify the historical Arabic-sign corpus, detector settings and Table 4 timing protocol. The released annotation set and upstream defaults leave these details unresolved.",
+    "questions": [
+      {
+        "text": "Which dataset and annotation revision, class map, and train/validation/test file lists were used for Tables 3 and 4? Our attempt retained the public augmented release's label mapping and used a seeded 80/10/10 split. Could you clarify the intended NOON and ALIF annotations?",
+        "related_ids": [
+          "split-identity",
+          "released-corpus-partition",
+          "annotation-corruption"
+        ]
+      },
+      {
+        "text": "Which detector revisions and settings generated the tables? We used upstream YOLOv5 and Detectron2 defaults where unspecified, including native validation padding for YOLOv5 and native ReLU for Faster R-CNN. Could you confirm the evaluation tensor size and Faster R-CNN activation and initialization?",
+        "related_ids": [
+          "native-published-defaults",
+          "native-validation-padding"
+        ]
+      },
+      {
+        "text": "Which Colab GPU, batch size, precision, warm-up and timing boundaries were used for Table 4? We treated the timed interval as warmed-up batch-one model forward plus postprocessing, with preprocessing and transfer timed separately.",
+        "related_ids": [
+          "historical-timing-protocol",
+          "timing-boundary"
+        ]
+      }
+    ]
+  }
 }

@@ -68,7 +68,7 @@ curl -L 'https://www.kaggle.com/api/v1/datasets/view/sabribelmadoui/arabic-sign-
 python3 .agents/skills/reproduce-paper/scripts/validate_reproduction.py papers/aiouez-2022-arabic-yolov5
 ```
 
-The continuation first acquires exact public version1 archives into the shared Modal dataset volume, hashes and inspects every image/annotation, then establishes a seeded 80/10/10 split before preflight. No author contact was made. The paper's ethics flag was investigated as existing human hand-image data; no new participants or webcam collection were introduced.
+The continuation first acquires exact public version1 archives into the shared Modal dataset volume, hashes and inspects every image/annotation, then establishes a seeded 80/10/10 split before preflight. The paper's ethics flag was investigated as existing human hand-image data; no new participants or webcam collection were introduced.
 
 GPT-6 using Codex performed this source/data investigation and report. Session instructions establish those names; exact model ID and harness version were unavailable. The tracker export is preserved with operator emails redacted and the original source hash retained. The tracker export records final paper status and the matching paper ID.
 
@@ -178,9 +178,21 @@ Each launcher verifies the canonical manifest and initial weight hash, stages th
 
 Attribution: `yolo-agent` investigated sources; `yolo-continuation-agent` acquired/prepared data and initial YOLO diagnostics; `faster-continuation-agent` executed Faster probes/preflight/full attempt; `independent-protocol-reviewer` reviewed protocol and audited cross-release labels; `continuation-orchestrator` handled permission/protocol review and report coordination; `continuation-oct3-agent` executed the retained YOLO full runs and CPU collections and finalized the report. All exposed sessions identify GPT-6 using Codex; exact model IDs and harness versions were unavailable. Root's later independent evidence review does not change executor attribution. Evidence and contribution limits are preserved in `reproduction.json.agents`.
 
-No human decision is needed to close this bounded attempt. The substantive unresolved historical question is which annotation release the authors used: the current augmented release has verified NOON→ALIF corruption. Historical test membership and GPU timing details also remain unavailable. No author contact, new human annotation, label guessing or unauthorized full restart was performed.
+The bounded execution is closed. The substantive unresolved historical question is which annotation release the authors used: the current augmented release has verified NOON→ALIF corruption. Historical test membership and GPU timing details also remain unavailable. The released label mapping was preserved and the original Faster execution window was honored.
 
 Validation: the repository reproduction validator passed on the final record; strict finite JSON, Python AST parsing, guard fixture, internal evidence references, privacy scan and `git diff --check` passed. Root independently checked all three downloaded metric/manifest/receipt hashes, epoch counts, timing IDs and common COCO statistics. Closed YOLO artifact manifests cover approximately0.281/0.779/1.687GB for small/medium/large; storage remains internal.
+
+## Author and team contact
+
+**Decision:** `pending_human`. The authors can identify the historical Arabic-sign corpus, detector settings and Table 4 timing protocol. The released annotation set and upstream defaults leave these details unresolved.
+
+Draft questions for the study's [author email template](https://docs.google.com/document/d/1sGFp4CN1c-r4TfG3TN2GlYelf0ejPdMQ_ouGpjIH3xw/edit?tab=t.uhqyw88pivx5):
+
+1. Which dataset and annotation revision, class map, and train/validation/test file lists were used for Tables 3 and 4? Our attempt retained the public augmented release's label mapping and used a seeded 80/10/10 split. Could you clarify the intended NOON and ALIF annotations? (`split-identity`, `released-corpus-partition`, `annotation-corruption`)
+2. Which detector revisions and settings generated the tables? We used upstream YOLOv5 and Detectron2 defaults where unspecified, including native validation padding for YOLOv5 and native ReLU for Faster R-CNN. Could you confirm the evaluation tensor size and Faster R-CNN activation and initialization? (`native-published-defaults`, `native-validation-padding`)
+3. Which Colab GPU, batch size, precision, warm-up and timing boundaries were used for Table 4? We treated the timed interval as warmed-up batch-one model forward plus postprocessing, with preprocessing and transfer timed separately. (`historical-timing-protocol`, `timing-boundary`)
+
+The draft clarification questions await a study team member's decision and send.
 
 ## Guesses and deviations
 
