@@ -52,7 +52,7 @@ The cited Li et al. 2019 SKNet paper links `https://github.com/implus/SKNet`, wh
 
 ## Data, execution, and repeat commands
 
-The official [LSA64 source](https://facundoq.github.io/datasets/lsa64/) identifies 3,200 videos, 64 classes, 10 nominal signer IDs, and 5 repetitions. The raw release is 1920 × 1080 at 60 fps. Its CC BY-NC-SA 4.0 terms permit academic processing and require attribution/share-alike for derived data. Only existing project-cloud data is read; this PR redistributes no video. No new participants or author contact were involved.
+The official [LSA64 source](https://facundoq.github.io/datasets/lsa64/) identifies 3,200 videos, 64 classes, 10 nominal signer IDs, and 5 repetitions. The raw release is 1920 × 1080 at 60 fps. Its CC BY-NC-SA 4.0 terms permit academic processing and require attribution/share-alike for derived data. Only existing project-cloud data is read; this PR redistributes no video. The attempt used the existing dataset.
 
 The canonical v2 `datasets` Volume contains `lsa64`, with source archive SHA256 `218197acaa188583c1f06d149750af6af0d6b2bd44a627550d55773f5eefb20e`. The audit checks 3,200 paths / 64 classes, samples one video per class, hashes it, and decodes three frames through `simple-video-utils 0.7.4`. The original audit did not create a train/test split; the later extension records an explicit seeded split.
 
@@ -70,7 +70,7 @@ The retained terminal evidence, timestamps, Modal app/function IDs, exact manife
 
 ## Historical specification limits
 
-Which architecture/configuration and input shape produced Table 4, and which keyframe/split/checkpoint protocol produced its 100% accuracy? An author-released implementation or explicit specification can resolve this. No author was contacted. This question requires evidence rather than an optimizer default; Ranger is already specified.
+Which architecture/configuration and input shape produced Table 4, and which keyframe/split/checkpoint protocol produced its 100% accuracy? An author-released implementation or explicit specification can resolve this. This question requires evidence rather than an optimizer default; Ranger is already specified.
 
 Preference level: 3. No exact author implementation was recovered. The original successful CPU audit took 26.15 seconds, verified all 3,200 file paths, and decoded 192 full-resolution frames across 64 class samples. Raw evidence: `modal://2be3c68e-skresnet-results/data-preflight-004/`, app `ap-Q5jTR7jRU1BbyHlNewufsy`, call `fc-01M3VGW17RQMT228VPF0C8Q3Y0`. GPU-hours: 0.
 
@@ -145,7 +145,7 @@ The additional ceiling is six GPU-hours / CHF 24 across the revision, separate f
 .agents/skills/reproduce-paper/scripts/modal_repro_sign.sh run --detach papers/xu-2023-skresnet-tcn/scripts/paper_sized_modal.py --mode full --run-id paper-sized-full-seed42-001
 ```
 
-The new implementation/execution/reporting agent is GPT-6 using Codex; exact model and application identifiers were not exposed. The orchestrator independently reviewed the source and preflight before full launch. Their scopes are recorded separately in `reproduction.json`. No author was contacted and no video is redistributed.
+The new implementation/execution/reporting agent is GPT-6 using Codex; exact model and application identifiers were not exposed. The orchestrator independently reviewed the source and preflight before full launch. Their scopes are recorded separately in `reproduction.json`. Only permitted run evidence is redistributed.
 
 
 ## Final result and conclusion for the parameter-sized model
@@ -168,6 +168,18 @@ Run `paper-sized-full-seed42-001`, app `ap-w8cKY5RzlyHvHHSKx7ODbY`, call `fc-01M
 All **15 closed artifact payloads (313,477,169 bytes)**, including both checkpoints, were downloaded and independently SHA-256/byte-count verified against the final wrapper manifest. The committed `artifacts/paper-sized-terminal-verification.json` records this audit. Source hashes match the reviewed prelaunch commit, the complete 20-entry validation history selects the reported checkpoint, and the dataset manifest pin matches exactly. The wrapper’s closed-log hash supersedes the earlier console snapshot embedded in native metrics. Secondary accuracy has a native raw metric but no saved per-example predictions, so no independent secondary recomputation is claimed. Large evidence remains at `modal://2be3c68e-skresnet-results/paper-sized-full-seed42-001/`.
 
 Setup diagnostics are preserved: an initial count-audit module import failure; a cancelled 29-second app after a failed per-run ledger append; and a local preflight CLI syntax failure fixed before any remote preflight-002 execution. Cancelled-app records use exit-code sentinel `-1` for an unobserved native exit, with explicit native status `null`; they do not invent a process return code. The new GPT-6/Codex agent executed and reported this revision; the root orchestrator independently reviewed the source before launch. Earlier executor attribution remains separate.
+
+## Author and team contact
+
+**Decision:** `pending_human`. The authors can identify the Table 4 architecture, LSA64 evaluation protocol and comparison-row provenance. The completed capacity-calibrated reconstruction leaves those historical details unresolved.
+
+Draft questions for the study's [author email template](https://docs.google.com/document/d/1sGFp4CN1c-r4TfG3TN2GlYelf0ejPdMQ_ouGpjIH3xw/edit?tab=t.uhqyw88pivx5):
+
+1. Could you share the exact SKResNet stage depths, widths and groups, TCN channels, kernels and dilations, and the input shape and operation-counting convention used for the Table 4 model? We approximated the missing dimensions with a grouped SK backbone and a three-block TCN sized against the published parameter count. (`architecture`, `parameter-sized-architecture`, `conditional-temporal`)
+2. Could you share the LSA64 file or signer assignments, keyframe selection and evaluation transform, and how the reported checkpoint was selected? We assumed a seeded per-class split, grayscale frame-difference peaks with uniform fill, and the earliest best validation checkpoint. (`architecture`, `conditional-keyframes`, `conditional-split-training`, `conditional-input-augmentation`)
+3. For each comparison row in Table 4, which parameter, FLOP and accuracy values were copied from another source and which were measured for this paper? We left unidentified cells unresolved. For remeasured cells, could you identify the input, checkpoint and split? (`comparison-provenance`)
+
+The draft clarification questions await a study team member's decision and send.
 
 ## Guesses and deviations
 

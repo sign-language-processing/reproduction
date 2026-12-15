@@ -2452,10 +2452,6 @@
     "Webexacttitle+code/GitHub; authorXuebinXu+SKResNet",
     "CitedLi2019officialSKNet URL404; citedBai2018TCN pinnedsource inspected"
   ],
-  "author_contact": {
-    "contacted": false,
-    "reason": "No author contact authorized."
-  },
   "conclusion_assessment": {
     "scope": "Authorized conditional architecture sized to the reported parameter budget",
     "detail": "The compact model reached 81.875% accuracy, with 12.222880M parameters and 68.347287552G counted operations. These measurements do not establish agreement with Table 4.",
@@ -3058,5 +3054,35 @@
         "paper-sized-preflight-001"
       ]
     }
-  ]
+  ],
+  "author_contact_decision": {
+    "reason_code": "pending_human",
+    "detail": "The authors can identify the Table 4 architecture, LSA64 evaluation protocol and comparison-row provenance. The completed capacity-calibrated reconstruction leaves those historical details unresolved.",
+    "questions": [
+      {
+        "text": "Could you share the exact SKResNet stage depths, widths and groups, TCN channels, kernels and dilations, and the input shape and operation-counting convention used for the Table 4 model? We approximated the missing dimensions with a grouped SK backbone and a three-block TCN sized against the published parameter count.",
+        "related_ids": [
+          "architecture",
+          "parameter-sized-architecture",
+          "conditional-temporal"
+        ]
+      },
+      {
+        "text": "Could you share the LSA64 file or signer assignments, keyframe selection and evaluation transform, and how the reported checkpoint was selected? We assumed a seeded per-class split, grayscale frame-difference peaks with uniform fill, and the earliest best validation checkpoint.",
+        "related_ids": [
+          "architecture",
+          "conditional-keyframes",
+          "conditional-split-training",
+          "conditional-input-augmentation"
+        ]
+      },
+      {
+        "text": "For each comparison row in Table 4, which parameter, FLOP and accuracy values were copied from another source and which were measured for this paper? We left unidentified cells unresolved. For remeasured cells, could you identify the input, checkpoint and split?",
+        "related_ids": [
+          "comparison-provenance"
+        ]
+      }
+    ]
+  },
+  "contacts": []
 }
