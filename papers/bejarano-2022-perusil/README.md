@@ -236,6 +236,5 @@ None.
 
 1. Which 22 AEC instances formed the validation set behind Table 2? A list of the clip names, or the train/val label CSV written by `excel.py`, would let us use the same hold-out. Our attempt used `DictToSample.py` (seed 52) and `excel.py` (random_state 42) as published, but instance numbering follows the file listing order of the machine that ran `ConvertVideoToDict.py`. (Related: `aec-holdout`)
 2. Which manual gloss changes produced the 168 PUCP-DGI test instances (Sec. 5.2.2)? The published SRT files give 147 instances of the five signs; the edited SRT files, or the list of variant glosses mapped to VER and DECIR, would settle it. (Related: `pucp-test-set`)
-3. Which MediaPipe version extracted the keypoints for Table 2? The environment file pins mediapipe 0.8.9, which is no longer installable; our attempt used 0.10.15. (Related: `mediapipe-version`)
 
 No contacts were made.
