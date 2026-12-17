@@ -173,16 +173,8 @@ Codex (GPT-6 Astra) implemented and ran the reproduction; session metadata ident
 
 ## Author and team contact
 
-**Decision:** `pending_human`. No code was found, and the architecture, training and decoding details are incomplete. The questions have not been sent.
+Decision: `contacted`. The authors were asked for the code or trained models and the three details judged most important.
 
-Draft questions, awaiting a human to send them:
+Contacts:
 
-1. Can the code or trained models be shared? (`reconstruction-protocol`)
-2. Is Table 2's channel sequence the one used, given that it differs from the cited FCN paper's? (`backbone-channels`)
-3. Which batch size, padding, normalization behaviour, precision and seed were used? (`batch-size`, `seed-and-precision`, `per-video-batchnorm-evaluation`)
-4. Which Adam settings, loss reduction and learning-rate decay epochs were used? (`optimizer-details`, `lr-milestones`)
-5. Were crops shared across frames, and how was temporal augmentation done, including for clips that became too short for CTC? (`spatial-crop`, `temporal-augmentation`, `ctc-valid-augmentation`)
-6. Which decoding, checkpoint rule, vocabulary and WER scorer were used? (`decoding`, `checkpoint-selection`, `vocabulary`, `scoring`)
-7. Which GFE loss weight, blank balancing and activation schedule were used? (`gfe-settings`)
-
-No contacts were made.
+- `author-questions-1` (post-attempt clarification, sent 2026-12-17 by a study team member to the paper's authors): a request for the original code or trained models, plus three questions: the batch size and padding of videos within a batch; the CTC decoding and how the Table 3 checkpoint was chosen; and the GFE loss weight, start epoch and alignment refresh schedule.

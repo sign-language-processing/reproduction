@@ -9573,60 +9573,29 @@
     }
   ],
   "author_contact_decision": {
-    "reason_code": "pending_human",
-    "detail": "No code was found, and the architecture, training and decoding details are incomplete. The questions have not been sent.",
-    "questions": [
-      {
-        "text": "Can the code or trained models be shared?",
-        "related_ids": [
-          "reconstruction-protocol"
-        ]
-      },
-      {
-        "text": "Is Table 2's channel sequence the one used, given that it differs from the cited FCN paper's?",
-        "related_ids": [
-          "backbone-channels"
-        ]
-      },
-      {
-        "text": "Which batch size, padding, normalization behaviour, precision and seed were used?",
-        "related_ids": [
-          "batch-size",
-          "seed-and-precision",
-          "per-video-batchnorm-evaluation"
-        ]
-      },
-      {
-        "text": "Which Adam settings, loss reduction and learning-rate decay epochs were used?",
-        "related_ids": [
-          "optimizer-details",
-          "lr-milestones"
-        ]
-      },
-      {
-        "text": "Were crops shared across frames, and how was temporal augmentation done, including for clips that became too short for CTC?",
-        "related_ids": [
-          "spatial-crop",
-          "temporal-augmentation",
-          "ctc-valid-augmentation"
-        ]
-      },
-      {
-        "text": "Which decoding, checkpoint rule, vocabulary and WER scorer were used?",
-        "related_ids": [
-          "decoding",
-          "checkpoint-selection",
-          "vocabulary",
-          "scoring"
-        ]
-      },
-      {
-        "text": "Which GFE loss weight, blank balancing and activation schedule were used?",
-        "related_ids": [
-          "gfe-settings"
-        ]
-      }
-    ]
+    "reason_code": "contacted",
+    "detail": "The authors were asked for the code or trained models and the three details judged most important: batch size and padding, decoding and checkpoint selection, and the GFE settings."
   },
-  "contacts": []
+  "contacts": [
+    {
+      "id": "author-questions-1",
+      "kind": "post_attempt_author_clarification",
+      "party": "The paper's authors, by email",
+      "sent_at": "2026-12-17",
+      "sent_by_role": "study team member",
+      "purpose": "Ask for the original code or trained models; the batch size and padding of videos within a batch; the CTC decoding (greedy or beam, beam width) and how the Table 3 checkpoint was chosen; and the GFE loss weight, start epoch and alignment refresh schedule. Answers would replace the listed guesses.",
+      "related_ids": [
+        "reconstruction-protocol",
+        "batch-size",
+        "decoding",
+        "checkpoint-selection",
+        "gfe-settings"
+      ],
+      "results_disclosed": false,
+      "response": null,
+      "response_at": null,
+      "no_reply_as_of": "2026-12-17",
+      "changed": null
+    }
+  ]
 }
