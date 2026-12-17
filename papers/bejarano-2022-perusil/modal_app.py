@@ -340,3 +340,31 @@ def preflight_remote():
 def preflight():
     """Spawn preflight_remote so that `modal run --detach` does not depend on the local client."""
     print("preflight call:", preflight_remote.spawn().object_id)
+
+
+# Table 2: cnn x sequence length x learning rate x stride, seeds of the authors' summary CSVs
+GRID = [
+    (cnn, length, lr, stride, seed)
+    for cnn in ("rn18", "rn34")
+    for length in (10, 15)
+    for lr in ("1e-4", "1e-5", "1e-6")
+    for stride in (1, 2)
+    for seed in (11, 21, 31)
+]
+
+
+@app.function(volumes={"/results": results}, timeout=24 * 3600)
+def full_remote():
+    """Every Table 2 configuration and seed; finished ones are skipped by train_one's DONE marker."""
+    assert len(GRID) == 72
+    out = list(train_one.starmap(GRID, return_exceptions=True))
+    failed = [(g, repr(o)) for g, o in zip(GRID, out) if isinstance(o, Exception)]
+    print(
+        f"{len(GRID) - len(failed)} of {len(GRID)} done; failed: {failed}", flush=True
+    )
+    return failed
+
+
+@app.local_entrypoint()
+def full():
+    print("full call:", full_remote.spawn().object_id)

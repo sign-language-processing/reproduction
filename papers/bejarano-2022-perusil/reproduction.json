@@ -1350,9 +1350,9 @@
         "reproduction-agent"
       ],
       "command": ".agents/skills/reproduce-paper/scripts/modal_repro_sign.sh run --detach papers/bejarano-2022-perusil/modal_app.py::preflight",
-      "exit_code": null,
+      "exit_code": 0,
       "started_at_utc": "2026-12-15T09:12:11Z",
-      "finished_at_utc": null,
+      "finished_at_utc": "2026-12-15T19:56:10Z",
       "recording": {
         "mode": "contemporaneous",
         "source_record_sha256": null,
@@ -1372,7 +1372,9 @@
       "compute": {
         "platform": "modal",
         "modal_profile": "repro-sign",
-        "modal_app_ids": [],
+        "modal_app_ids": [
+          "ap-vVdcZ3eNWnqfgMs4j2Mc1c"
+        ],
         "gpu_count": 1,
         "gpu": "Modal A10G (train_one); prep on CPU",
         "shared_cache": {
@@ -1382,9 +1384,75 @@
             "HF_HOME": "/cache/huggingface",
             "HF_HUB_CACHE": "/cache/huggingface/hub"
           }
+        },
+        "usage": {
+          "gpu_hours": 0.139,
+          "gpu_hours_basis": "measured",
+          "cost_usd": 13.82,
+          "cost_basis": "billed",
+          "source": "modal_repro_sign.sh billing report --start 2026-12-15 --end 2026-12-17 -r h --show-resources --json, read 2026-12-17: rows with object_id ap-vVdcZ3eNWnqfgMs4j2Mc1c sum to USD 13.822 (CPU 10.219, memory 3.463, A10G 0.137, egress 0.002); GPU-hours = A10G cost / A10G rate 0.99 USD/h."
         }
       },
-      "artifact_ids": []
+      "artifact_ids": [
+        "prep-preflight-3-summary",
+        "prep-preflight-3-predictions"
+      ],
+      "terminal": {
+        "state": "succeeded",
+        "reason_code": "completed",
+        "detail": "All prep.sh steps finished (markers seg-aec, seg-pucp, kp-aec, kp-pucp, sample-aec, sample-pucp, chalearn); the five-sign data hold 85 AEC train, 22 AEC val and 147 PUCP-DGI test instances. The keypoint containers restarted three times in all (AEC once at about 10:50 UTC; PUCP-DGI at about 11:33 and 12:30 UTC), each time redoing that dataset from the start because kp_step discards partial output; cause not determined (no error in the logs, presumably preemption). AEC keypoints finished 14:41 UTC, PUCP-DGI 19:48 UTC. train_one rn18/15/1e-4/stride 1/seed 11 then trained for 3.3 minutes (early stopping after the val accuracy peak of 0.727 at the fourth improvement) and predict.py ran on the 147 PUCP-DGI instances: BestValF1-Micro 0.7273, PUCP-DGI F1-micro 0.2381 (authors' summary CSV for this configuration and seed: 77.3 and 22.0). The values are preflight evidence only; the full run produces the targets. exit_code 0 is that of the detached launch command.",
+        "failure_class": null,
+        "retry_decision": "not_needed",
+        "gate_ids": []
+      }
+    },
+    {
+      "run_id": "full-1",
+      "kind": "full",
+      "purpose": "All 24 Table 2 configurations (cnn rn18/rn34, sequence length 10/15, learning rate 1e-4/1e-5/1e-6, stride 1/2) with seeds 11, 21 and 31: 72 runs of the authors' train.py and predict.py on the data prepared by prep-preflight-3, in parallel A10G containers (full_remote maps train_one over GRID).",
+      "agent_ids": [
+        "reproduction-agent"
+      ],
+      "command": ".agents/skills/reproduce-paper/scripts/modal_repro_sign.sh run --detach papers/bejarano-2022-perusil/modal_app.py::full",
+      "exit_code": null,
+      "started_at_utc": "2026-12-17T09:31:31Z",
+      "finished_at_utc": null,
+      "recording": {
+        "mode": "contemporaneous",
+        "source_record_sha256": null,
+        "unknown_fields": []
+      },
+      "attempt": {
+        "group_id": "full",
+        "number": 1,
+        "max_attempts": 2
+      },
+      "stop_policy": {
+        "declared_at_utc": "2026-12-17T09:31:31Z",
+        "max_wall_time_seconds": 86400,
+        "max_gpu_hours": 24.0,
+        "max_cost_usd": 60.0
+      },
+      "compute": {
+        "platform": "modal",
+        "modal_profile": "repro-sign",
+        "modal_app_ids": [
+          "ap-lWhOXmvTzYZiAibtf6Opix"
+        ],
+        "gpu_count": 1,
+        "gpu": "Modal A10G, one per train_one call",
+        "shared_cache": {
+          "modal_volume": "huggingface-cache",
+          "mount_path": "/cache/huggingface",
+          "environment": {
+            "HF_HOME": "/cache/huggingface",
+            "HF_HUB_CACHE": "/cache/huggingface/hub"
+          }
+        }
+      },
+      "artifact_ids": [],
+      "estimate": "The preflight training (rn18, lr 1e-4) used 0.139 A10G-hours and about USD 0.3 including its CPU and memory; 72 runs at 1 to 3 times that (lower learning rates may train more epochs before early stopping) give about 10 to 30 GPU-hours and USD 20 to 45; in parallel the wall time is about one to a few hours.",
+      "function_call_id": "fc-01MA1NFES1WC96YK6NRR8M07C7"
     }
   ],
   "gates": [
@@ -1425,6 +1493,22 @@
       "required_action": "Choose: parallel per-dataset keypoint containers, a longer sequential run, or restricting the keypoint step to the five signs with the authors' commented-out word filter.",
       "resolved_at": "2026-12-15",
       "resolution": "A study team member chose parallel per-dataset keypoint containers (no change to the authors' code), relaunched as prep-preflight-3 with a 24-hour ceiling."
+    }
+  ],
+  "artifacts": [
+    {
+      "artifact_id": "prep-preflight-3-summary",
+      "kind": "metrics",
+      "uri": "modal://perusil-2022-results/preflight/preflight_rn18_l15_lr1e-4_s1_seed11/summary.csv",
+      "sha256": "1145b44efc29ab54016c0b114775411731499a207356b1370f411e4a1e19c1e0",
+      "size_bytes": 535
+    },
+    {
+      "artifact_id": "prep-preflight-3-predictions",
+      "kind": "predictions",
+      "uri": "modal://perusil-2022-results/preflight/preflight_rn18_l15_lr1e-4_s1_seed11/predOutputs.csv",
+      "sha256": "3457a95feb25326073985312ed1ed1693e88ca63ccc8a5af78ce63ffdb8aa683",
+      "size_bytes": 5743
     }
   ]
 }
