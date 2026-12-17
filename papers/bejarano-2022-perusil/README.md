@@ -232,9 +232,8 @@ None.
 
 ## Author and team contact
 
-**Decision:** `pending_human`. The authors could identify the AEC hold-out and the PUCP-DGI gloss edits, and both change every target. The questions below were drafted after run `full-1` for a human to decide on and send; none of them includes a reproduced value. Draft questions:
+**Decision:** `contacted`. After run `full-1` the authors were asked which 22 AEC instances formed the Table 2 validation set and which manual gloss changes gave the 168 PUCP-DGI test instances; both change every target. No reproduced value was disclosed.
 
-1. Which 22 AEC instances formed the validation set behind Table 2? A list of the clip names, or the train/val label CSV written by `excel.py`, would let us use the same hold-out. Our attempt used `DictToSample.py` (seed 52) and `excel.py` (random_state 42) as published, but instance numbering follows the file listing order of the machine that ran `ConvertVideoToDict.py`. (Related: `aec-holdout`)
-2. Which manual gloss changes produced the 168 PUCP-DGI test instances (Sec. 5.2.2)? The published SRT files give 147 instances of the five signs; the edited SRT files, or the list of variant glosses mapped to VER and DECIR, would settle it. (Related: `pucp-test-set`)
-
-No contacts were made.
+| ID | Kind | Party | Sent | Sent by (role) | Purpose | Related IDs | Results disclosed | Response and date, or no reply as of | Changed |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `author-protocol-questions-1` | post_attempt_author_clarification | The paper's authors, by email | 2026-12-17 | study team member | Ask for the AEC validation instances behind Table 2 and the manual PUCP-DGI gloss changes (Sec. 5.2.2), and any data files that record them; answers would replace `aec-holdout` and `pucp-test-set` | `aec-holdout`, `pucp-test-set` | no | no reply as of 2026-12-17 | |
