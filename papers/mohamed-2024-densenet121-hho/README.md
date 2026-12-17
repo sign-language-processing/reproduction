@@ -172,21 +172,8 @@ The paper leaves out a lot of implementation detail, so here's everywhere I had 
 
 ## Author and team contact
 
-**Decision:** `pending_human`. Several model, split and search details are unpublished or contradictory, and only the authors can settle them. The questions have not been sent.
+Decision: `contacted`. The authors were asked for the code and the three details judged most important.
 
-Draft questions, awaiting a human to send them:
+Contacts:
 
-1. Which images form the training, validation and test splits, and which seed was used? (`split`)
-2. Which layers of each pretrained backbone were trainable? (`backbone-freezing`)
-3. Was horizontal flipping used, and was validation data augmented? (`horizontal-flip`, `validation-augmentation`)
-4. How were grayscale images turned into RGB and scaled for each backbone? (`rgb-channels`)
-5. Which learning rates were used where the paper omits them, and what is the ResNet50 dropout rate? (`learning-rate`, `resnet50-dropout`)
-6. What are the search ranges, population, iterations and fitness of the HHO search? (`hho-search`)
-7. Which epoch does Table II report, how were the metrics averaged, and are Table II or the prose accuracies correct? (`checkpoint-selection`, `metric-averaging`, `results-prose-values`)
-8. Fig. 2 gives the CNN's feature-map shapes but not its padding. Which padding did each convolution use? (`cnn-padding`)
-9. Does DenseNet121's head include the Dropout (0.3) before Flatten shown in Fig. 6? (`densenet121-head`)
-10. Does DenseNet121's last layer use sigmoid, as stated, or softmax? (`densenet121-activation`)
-11. Were the pretrained backbones fed the [0, 1] images from Algorithm 1, or each backbone's own preprocessing? (`backbone-input-preprocessing`)
-12. How were the 64x64 images turned into the 224x224 input that Fig. 4 shows for EfficientNet-B0 and B3? (`efficientnet-input-size`)
-
-No contacts were made.
+- `author-questions-1` (post-attempt clarification, sent 2026-12-17 by a study team member to the paper's authors): a request for the original code, plus three questions: how many early layers of DenseNet121 and ResNet50 were frozen, and whether the other pretrained models were fine-tuned in full; the learning rate of each model; and the HHO search ranges, number of hawks and iterations.
