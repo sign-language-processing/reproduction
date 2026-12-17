@@ -156,6 +156,17 @@ Each entry in `contacts` has exactly these fields: `id`; `kind` (`post_attempt_a
 
 Never disclose reproduced values, or their difference from the paper, to the authors: not in questions, messages, attachments or links. This keeps their answers independent of our results. Ask about the protocol, stating what this attempt assumed. Values printed in the paper may be quoted. `results_disclosed: true` records that it happened anyway; for a message sent on or after 2026-12-01, or on an unknown date, a `noncompliance` entry must name the contact in `contact_ids`.
 
+Write every author message from the study's [email template](https://docs.google.com/document/d/1sGFp4CN1c-r4TfG3TN2GlYelf0ejPdMQ_ouGpjIH3xw/edit?tab=t.uhqyw88pivx5), filled in for this paper rather than written from scratch. In its order, the message:
+
+1. introduces REPRO-SIGN and what it studies, on behalf of the collaboration;
+2. names the paper and the table, model or result being reproduced;
+3. asks in general for the experiment code, implementation details and supplementary material, even when the paper links to some code, since what was released may not be what produced the results;
+4. lists the specific questions from `author_contact_decision.questions`, each stating what this attempt assumed;
+5. says that shared code will be published with our results, with full attribution to the authors;
+6. is signed by the sender, on behalf of the collaboration, with the project coordinators named in the template.
+
+The general request for code is part of every message, so it does not need its own entry in `questions`. Do not copy the template's text or the coordinators' names into the repository; link the template instead. If the authors attach conditions to what they share, record them in the contact's `response` and ask a human before publishing anything.
+
 After a reply, fill `response`, `response_at` and `changed`. If it replaces a guess or resolves a gate, reopen the attempt. If no reply has come, move `no_reply_as_of` forward when the record is next edited.
 
 ```json
