@@ -110,12 +110,11 @@ No implementation attempts. The team made the decision from the paper alone.
 
 ## Author and team contact
 
-**Decision:** `pending_human`. The published accuracy and its confusion matrix contradict each other, and only the authors can say which is correct. The team stopped without experiments; that documented stop counts as the independent attempt. The question has not been sent.
+Decision: `contacted`. The authors were asked which of the paper's conflicting accuracies is the test result and where the test samples come from.
 
-Draft questions, awaiting a human to send them:
-
-1. Fig. 7's confusion matrix, the 97.85% accuracy said to be computed from it, and the 94.10% training and 99.25% validation accuracies do not match. Which is the correct test result, and on which data was each computed? (`target-fig7-vs-97-85`, `fig7-accuracy`)
+Contacts:
 
 - `dataset-access-correspondence` (`data_access`): The paper's authors. Sent: date not recorded, by: not recorded; see the queue's dataset record. Request access to the dataset. The sending and reply dates and the messages are not recorded here; the queue's dataset record says the authors replied (contacted_got_reply). Response (date not recorded): The authors replied; see the queue's dataset record. No reproduced values were disclosed. Changed: Nothing in this attempt, which ran no experiment.
+- `author-questions-1` (post-attempt clarification, sent 2026-12-17 by a study team member to the paper's authors): a request for the original code, plus two questions: which accuracy is the test result (Fig. 7 implies 99.97%, the text reports 97.85% from the same matrix, and Section VII reports 94.10% training and 99.25% validation), and how the 12,380 test samples in Fig. 7 were created from the 4,681 shared images and how the data were split.
 
 - **Team:** the target inconsistency was discussed in `#repro-sign-team-r`, and the team decided to mark the paper as not reproduced without experiments.

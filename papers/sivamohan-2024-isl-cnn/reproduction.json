@@ -321,17 +321,8 @@
   ],
   "noncompliance": [],
   "author_contact_decision": {
-    "reason_code": "pending_human",
-    "detail": "The published accuracy and its confusion matrix contradict each other, and only the authors can say which is correct. The team stopped without experiments; that documented stop counts as the independent attempt. The question has not been sent.",
-    "questions": [
-      {
-        "text": "Fig. 7's confusion matrix, the 97.85% accuracy said to be computed from it, and the 94.10% training and 99.25% validation accuracies do not match. Which is the correct test result, and on which data was each computed?",
-        "related_ids": [
-          "target-fig7-vs-97-85",
-          "fig7-accuracy"
-        ]
-      }
-    ]
+    "reason_code": "contacted",
+    "detail": "The authors were asked which of the paper's conflicting accuracies is the test result and how the 12,380 test samples of Fig. 7 relate to the 4,681 images they shared, and for the code."
   },
   "contacts": [
     {
@@ -347,6 +338,23 @@
       "response_at": null,
       "no_reply_as_of": null,
       "changed": "Nothing in this attempt, which ran no experiment."
+    },
+    {
+      "id": "author-questions-1",
+      "kind": "post_attempt_author_clarification",
+      "party": "The paper's authors, by email",
+      "sent_at": "2026-12-17",
+      "sent_by_role": "study team member",
+      "purpose": "Ask which number is the test accuracy (Fig. 7 implies 99.97%, the text reports 97.85% from the same matrix, and Section VII reports 94.10% training and 99.25% validation accuracy) and on which data each was computed; how the 12,380 test samples were created from the 4,681 shared images and how the data were split; and for the original code. Answers would resolve the target identity behind gate target-fig7-vs-97-85.",
+      "related_ids": [
+        "target-fig7-vs-97-85",
+        "fig7-accuracy"
+      ],
+      "results_disclosed": false,
+      "response": null,
+      "response_at": null,
+      "no_reply_as_of": "2026-12-17",
+      "changed": null
     }
   ]
 }
