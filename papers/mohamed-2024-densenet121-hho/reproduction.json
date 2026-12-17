@@ -1896,86 +1896,27 @@
     }
   ],
   "author_contact_decision": {
-    "reason_code": "pending_human",
-    "detail": "Several model, split and search details are unpublished or contradictory, and only the authors can settle them. The questions have not been sent.",
-    "questions": [
-      {
-        "text": "Which images form the training, validation and test splits, and which seed was used?",
-        "related_ids": [
-          "split"
-        ]
-      },
-      {
-        "text": "Which layers of each pretrained backbone were trainable?",
-        "related_ids": [
-          "backbone-freezing"
-        ]
-      },
-      {
-        "text": "Was horizontal flipping used, and was validation data augmented?",
-        "related_ids": [
-          "horizontal-flip",
-          "validation-augmentation"
-        ]
-      },
-      {
-        "text": "How were grayscale images turned into RGB and scaled for each backbone?",
-        "related_ids": [
-          "rgb-channels"
-        ]
-      },
-      {
-        "text": "Which learning rates were used where the paper omits them, and what is the ResNet50 dropout rate?",
-        "related_ids": [
-          "learning-rate",
-          "resnet50-dropout"
-        ]
-      },
-      {
-        "text": "What are the search ranges, population, iterations and fitness of the HHO search?",
-        "related_ids": [
-          "hho-search"
-        ]
-      },
-      {
-        "text": "Which epoch does Table II report, how were the metrics averaged, and are Table II or the prose accuracies correct?",
-        "related_ids": [
-          "checkpoint-selection",
-          "metric-averaging",
-          "results-prose-values"
-        ]
-      },
-      {
-        "text": "Fig. 2 gives the CNN's feature-map shapes but not its padding. Which padding did each convolution use?",
-        "related_ids": [
-          "cnn-padding"
-        ]
-      },
-      {
-        "text": "Does DenseNet121's head include the Dropout (0.3) before Flatten shown in Fig. 6?",
-        "related_ids": [
-          "densenet121-head"
-        ]
-      },
-      {
-        "text": "Does DenseNet121's last layer use sigmoid, as stated, or softmax?",
-        "related_ids": [
-          "densenet121-activation"
-        ]
-      },
-      {
-        "text": "Were the pretrained backbones fed the [0, 1] images from Algorithm 1, or each backbone's own preprocessing?",
-        "related_ids": [
-          "backbone-input-preprocessing"
-        ]
-      },
-      {
-        "text": "How were the 64x64 images turned into the 224x224 input that Fig. 4 shows for EfficientNet-B0 and B3?",
-        "related_ids": [
-          "efficientnet-input-size"
-        ]
-      }
-    ]
+    "reason_code": "contacted",
+    "detail": "The authors were asked for the code and the three details judged most important: backbone freezing, per-model learning rates and the HHO search settings."
   },
-  "contacts": []
+  "contacts": [
+    {
+      "id": "author-questions-1",
+      "kind": "post_attempt_author_clarification",
+      "party": "The paper's authors, by email",
+      "sent_at": "2026-12-17",
+      "sent_by_role": "study team member",
+      "purpose": "Ask for the original code; how many early layers of DenseNet121 and ResNet50 were frozen and whether EfficientNet-B0, EfficientNet-B3 and DenseNet201 were fine-tuned in full; the learning rate of each model; and the HHO search ranges, number of hawks and iterations. Answers would replace the listed guesses.",
+      "related_ids": [
+        "backbone-freezing",
+        "learning-rate",
+        "hho-search"
+      ],
+      "results_disclosed": false,
+      "response": null,
+      "response_at": null,
+      "no_reply_as_of": "2026-12-17",
+      "changed": null
+    }
+  ]
 }
