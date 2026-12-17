@@ -222,7 +222,7 @@
       "model_id": "claude-opus-5-5",
       "harness": "Claude Code",
       "harness_version": "2.1.337",
-      "scope": "Assignment ingestion, target resolution, source search and data comparison, dataset population. Extended as the attempt proceeds.",
+      "scope": "Assignment ingestion, target resolution, source search and data comparison, dataset population, Modal entry points, execution of all runs, evaluation and report.",
       "evidence": [
         "Session metadata on 2026-12-14: the session's system context names the model 'Opus 5.5' with model ID 'claude-opus-5-5'.",
         "Command output on 2026-12-08 in the same session: 'claude --version' printed '2.1.337 (Claude Code)'."
@@ -555,7 +555,22 @@
       "experiment_id": "rn18-l10-lr1e4-s1",
       "split": "AEC hold-out of 22 of the 107 instances of the 5 signs (train_test_split train_size 0.8, random_state 42, stratified, after DictToSample's seed-52 shuffle); also selects the checkpoint",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 74.24,
+        "difference": -6.060000000000002,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of BestValF1-Micro x 100 in full-1-summaries.csv: 68.18, 72.73, 81.82; sample standard deviation 6.94.",
+          "Deviation aec-holdout applies."
+        ]
+      }
     },
     {
       "target_id": "rn18-l10-lr1e4-s1-pucp",
@@ -566,7 +581,22 @@
       "experiment_id": "rn18-l10-lr1e4-s1",
       "split": "PUCP-DGI test set as published: 147 instances of the 5 signs (pensar 105, decir 13, ver 9, sentir 13, hacer 7); the authors had 168 after unpublished manual gloss edits (deviation pucp-test-set); model trained on AEC",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 17.01,
+        "difference": -3.1899999999999977,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of F1-micro x 100 in full-1-summaries.csv: 10.88, 12.93, 27.21; sample standard deviation 8.90.",
+          "Deviations aec-holdout and pucp-test-set apply."
+        ]
+      }
     },
     {
       "target_id": "rn18-l10-lr1e5-s1-aec",
@@ -577,7 +607,22 @@
       "experiment_id": "rn18-l10-lr1e5-s1",
       "split": "AEC hold-out of 22 of the 107 instances of the 5 signs (train_test_split train_size 0.8, random_state 42, stratified, after DictToSample's seed-52 shuffle); also selects the checkpoint",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 39.39,
+        "difference": -19.71,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of BestValF1-Micro x 100 in full-1-summaries.csv: 45.45, 40.91, 31.82; sample standard deviation 6.94.",
+          "Deviation aec-holdout applies."
+        ]
+      }
     },
     {
       "target_id": "rn18-l10-lr1e5-s1-pucp",
@@ -588,7 +633,22 @@
       "experiment_id": "rn18-l10-lr1e5-s1",
       "split": "PUCP-DGI test set as published: 147 instances of the 5 signs (pensar 105, decir 13, ver 9, sentir 13, hacer 7); the authors had 168 after unpublished manual gloss edits (deviation pucp-test-set); model trained on AEC",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 37.19,
+        "difference": -9.21,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of F1-micro x 100 in full-1-summaries.csv: 19.73, 32.65, 59.18; sample standard deviation 20.12.",
+          "Deviations aec-holdout and pucp-test-set apply."
+        ]
+      }
     },
     {
       "target_id": "rn18-l10-lr1e6-s1-aec",
@@ -599,7 +659,22 @@
       "experiment_id": "rn18-l10-lr1e6-s1",
       "split": "AEC hold-out of 22 of the 107 instances of the 5 signs (train_test_split train_size 0.8, random_state 42, stratified, after DictToSample's seed-52 shuffle); also selects the checkpoint",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 29.55,
+        "difference": -0.75,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of BestValF1-Micro x 100 in full-1-summaries.csv: 31.82, 31.82, 25.00; sample standard deviation 3.94.",
+          "Deviation aec-holdout applies."
+        ]
+      }
     },
     {
       "target_id": "rn18-l10-lr1e6-s1-pucp",
@@ -610,7 +685,22 @@
       "experiment_id": "rn18-l10-lr1e6-s1",
       "split": "PUCP-DGI test set as published: 147 instances of the 5 signs (pensar 105, decir 13, ver 9, sentir 13, hacer 7); the authors had 168 after unpublished manual gloss edits (deviation pucp-test-set); model trained on AEC",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 54.88,
+        "difference": 5.280000000000001,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of F1-micro x 100 in full-1-summaries.csv: 50.34, 54.42, 59.86; sample standard deviation 4.78.",
+          "Deviations aec-holdout and pucp-test-set apply."
+        ]
+      }
     },
     {
       "target_id": "rn18-l10-lr1e4-s2-aec",
@@ -621,7 +711,22 @@
       "experiment_id": "rn18-l10-lr1e4-s2",
       "split": "AEC hold-out of 22 of the 107 instances of the 5 signs (train_test_split train_size 0.8, random_state 42, stratified, after DictToSample's seed-52 shuffle); also selects the checkpoint",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 72.73,
+        "difference": -6.069999999999993,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of BestValF1-Micro x 100 in full-1-summaries.csv: 77.27, 77.27, 63.64; sample standard deviation 7.87.",
+          "Deviation aec-holdout applies."
+        ]
+      }
     },
     {
       "target_id": "rn18-l10-lr1e4-s2-pucp",
@@ -632,7 +737,22 @@
       "experiment_id": "rn18-l10-lr1e4-s2",
       "split": "PUCP-DGI test set as published: 147 instances of the 5 signs (pensar 105, decir 13, ver 9, sentir 13, hacer 7); the authors had 168 after unpublished manual gloss edits (deviation pucp-test-set); model trained on AEC",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 28.57,
+        "difference": 7.77,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of F1-micro x 100 in full-1-summaries.csv: 16.33, 19.05, 50.34; sample standard deviation 18.90.",
+          "Deviations aec-holdout and pucp-test-set apply."
+        ]
+      }
     },
     {
       "target_id": "rn18-l10-lr1e5-s2-aec",
@@ -643,7 +763,22 @@
       "experiment_id": "rn18-l10-lr1e5-s2",
       "split": "AEC hold-out of 22 of the 107 instances of the 5 signs (train_test_split train_size 0.8, random_state 42, stratified, after DictToSample's seed-52 shuffle); also selects the checkpoint",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 36.36,
+        "difference": -16.64,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of BestValF1-Micro x 100 in full-1-summaries.csv: 36.36, 40.91, 31.82; sample standard deviation 4.55.",
+          "Deviation aec-holdout applies."
+        ]
+      }
     },
     {
       "target_id": "rn18-l10-lr1e5-s2-pucp",
@@ -654,7 +789,22 @@
       "experiment_id": "rn18-l10-lr1e5-s2",
       "split": "PUCP-DGI test set as published: 147 instances of the 5 signs (pensar 105, decir 13, ver 9, sentir 13, hacer 7); the authors had 168 after unpublished manual gloss edits (deviation pucp-test-set); model trained on AEC",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 52.38,
+        "difference": 3.5800000000000054,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of F1-micro x 100 in full-1-summaries.csv: 66.67, 32.65, 57.82; sample standard deviation 17.65.",
+          "Deviations aec-holdout and pucp-test-set apply."
+        ]
+      }
     },
     {
       "target_id": "rn18-l10-lr1e6-s2-aec",
@@ -665,7 +815,22 @@
       "experiment_id": "rn18-l10-lr1e6-s2",
       "split": "AEC hold-out of 22 of the 107 instances of the 5 signs (train_test_split train_size 0.8, random_state 42, stratified, after DictToSample's seed-52 shuffle); also selects the checkpoint",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 31.06,
+        "difference": 0.759999999999998,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of BestValF1-Micro x 100 in full-1-summaries.csv: 31.82, 36.36, 25.00; sample standard deviation 5.72.",
+          "Deviation aec-holdout applies."
+        ]
+      }
     },
     {
       "target_id": "rn18-l10-lr1e6-s2-pucp",
@@ -676,7 +841,22 @@
       "experiment_id": "rn18-l10-lr1e6-s2",
       "split": "PUCP-DGI test set as published: 147 instances of the 5 signs (pensar 105, decir 13, ver 9, sentir 13, hacer 7); the authors had 168 after unpublished manual gloss edits (deviation pucp-test-set); model trained on AEC",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 56.92,
+        "difference": 5.1200000000000045,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of F1-micro x 100 in full-1-summaries.csv: 54.42, 56.46, 59.86; sample standard deviation 2.75.",
+          "Deviations aec-holdout and pucp-test-set apply."
+        ]
+      }
     },
     {
       "target_id": "rn18-l15-lr1e4-s1-aec",
@@ -687,7 +867,22 @@
       "experiment_id": "rn18-l15-lr1e4-s1",
       "split": "AEC hold-out of 22 of the 107 instances of the 5 signs (train_test_split train_size 0.8, random_state 42, stratified, after DictToSample's seed-52 shuffle); also selects the checkpoint",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 66.67,
+        "difference": -12.129999999999995,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of BestValF1-Micro x 100 in full-1-summaries.csv: 72.73, 81.82, 45.45; sample standard deviation 18.92.",
+          "Deviation aec-holdout applies."
+        ]
+      }
     },
     {
       "target_id": "rn18-l15-lr1e4-s1-pucp",
@@ -698,7 +893,22 @@
       "experiment_id": "rn18-l15-lr1e4-s1",
       "split": "PUCP-DGI test set as published: 147 instances of the 5 signs (pensar 105, decir 13, ver 9, sentir 13, hacer 7); the authors had 168 after unpublished manual gloss edits (deviation pucp-test-set); model trained on AEC",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 17.01,
+        "difference": -5.189999999999998,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of F1-micro x 100 in full-1-summaries.csv: 24.49, 17.69, 8.84; sample standard deviation 7.85.",
+          "Deviations aec-holdout and pucp-test-set apply."
+        ]
+      }
     },
     {
       "target_id": "rn18-l15-lr1e5-s1-aec",
@@ -709,7 +919,22 @@
       "experiment_id": "rn18-l15-lr1e5-s1",
       "split": "AEC hold-out of 22 of the 107 instances of the 5 signs (train_test_split train_size 0.8, random_state 42, stratified, after DictToSample's seed-52 shuffle); also selects the checkpoint",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 42.42,
+        "difference": -15.18,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of BestValF1-Micro x 100 in full-1-summaries.csv: 54.55, 40.91, 31.82; sample standard deviation 11.44.",
+          "Deviation aec-holdout applies."
+        ]
+      }
     },
     {
       "target_id": "rn18-l15-lr1e5-s1-pucp",
@@ -720,7 +945,22 @@
       "experiment_id": "rn18-l15-lr1e5-s1",
       "split": "PUCP-DGI test set as published: 147 instances of the 5 signs (pensar 105, decir 13, ver 9, sentir 13, hacer 7); the authors had 168 after unpublished manual gloss edits (deviation pucp-test-set); model trained on AEC",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 51.25,
+        "difference": 0.6499999999999986,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of F1-micro x 100 in full-1-summaries.csv: 68.03, 47.62, 38.10; sample standard deviation 15.29.",
+          "Deviations aec-holdout and pucp-test-set apply."
+        ]
+      }
     },
     {
       "target_id": "rn18-l15-lr1e6-s1-aec",
@@ -731,7 +971,22 @@
       "experiment_id": "rn18-l15-lr1e6-s1",
       "split": "AEC hold-out of 22 of the 107 instances of the 5 signs (train_test_split train_size 0.8, random_state 42, stratified, after DictToSample's seed-52 shuffle); also selects the checkpoint",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 30.3,
+        "difference": -1.5,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of BestValF1-Micro x 100 in full-1-summaries.csv: 27.27, 36.36, 27.27; sample standard deviation 5.25.",
+          "Deviation aec-holdout applies."
+        ]
+      }
     },
     {
       "target_id": "rn18-l15-lr1e6-s1-pucp",
@@ -742,7 +997,22 @@
       "experiment_id": "rn18-l15-lr1e6-s1",
       "split": "PUCP-DGI test set as published: 147 instances of the 5 signs (pensar 105, decir 13, ver 9, sentir 13, hacer 7); the authors had 168 after unpublished manual gloss edits (deviation pucp-test-set); model trained on AEC",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 43.31,
+        "difference": -6.489999999999995,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of F1-micro x 100 in full-1-summaries.csv: 32.65, 44.22, 53.06; sample standard deviation 10.23.",
+          "Deviations aec-holdout and pucp-test-set apply."
+        ]
+      }
     },
     {
       "target_id": "rn18-l15-lr1e4-s2-aec",
@@ -753,7 +1023,22 @@
       "experiment_id": "rn18-l15-lr1e4-s2",
       "split": "AEC hold-out of 22 of the 107 instances of the 5 signs (train_test_split train_size 0.8, random_state 42, stratified, after DictToSample's seed-52 shuffle); also selects the checkpoint",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 60.61,
+        "difference": -13.590000000000003,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of BestValF1-Micro x 100 in full-1-summaries.csv: 81.82, 59.09, 40.91; sample standard deviation 20.50.",
+          "Deviation aec-holdout applies."
+        ]
+      }
     },
     {
       "target_id": "rn18-l15-lr1e4-s2-pucp",
@@ -764,7 +1049,22 @@
       "experiment_id": "rn18-l15-lr1e4-s2",
       "split": "PUCP-DGI test set as published: 147 instances of the 5 signs (pensar 105, decir 13, ver 9, sentir 13, hacer 7); the authors had 168 after unpublished manual gloss edits (deviation pucp-test-set); model trained on AEC",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 17.23,
+        "difference": -12.77,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of F1-micro x 100 in full-1-summaries.csv: 22.45, 19.73, 9.52; sample standard deviation 6.81.",
+          "Deviations aec-holdout and pucp-test-set apply."
+        ]
+      }
     },
     {
       "target_id": "rn18-l15-lr1e5-s2-aec",
@@ -775,7 +1075,22 @@
       "experiment_id": "rn18-l15-lr1e5-s2",
       "split": "AEC hold-out of 22 of the 107 instances of the 5 signs (train_test_split train_size 0.8, random_state 42, stratified, after DictToSample's seed-52 shuffle); also selects the checkpoint",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 36.36,
+        "difference": -13.64,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of BestValF1-Micro x 100 in full-1-summaries.csv: 31.82, 40.91, 36.36; sample standard deviation 4.55.",
+          "Deviation aec-holdout applies."
+        ]
+      }
     },
     {
       "target_id": "rn18-l15-lr1e5-s2-pucp",
@@ -786,7 +1101,22 @@
       "experiment_id": "rn18-l15-lr1e5-s2",
       "split": "PUCP-DGI test set as published: 147 instances of the 5 signs (pensar 105, decir 13, ver 9, sentir 13, hacer 7); the authors had 168 after unpublished manual gloss edits (deviation pucp-test-set); model trained on AEC",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 41.27,
+        "difference": -9.129999999999995,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of F1-micro x 100 in full-1-summaries.csv: 21.09, 51.70, 51.02; sample standard deviation 17.48.",
+          "Deviations aec-holdout and pucp-test-set apply."
+        ]
+      }
     },
     {
       "target_id": "rn18-l15-lr1e6-s2-aec",
@@ -797,7 +1127,22 @@
       "experiment_id": "rn18-l15-lr1e6-s2",
       "split": "AEC hold-out of 22 of the 107 instances of the 5 signs (train_test_split train_size 0.8, random_state 42, stratified, after DictToSample's seed-52 shuffle); also selects the checkpoint",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 30.3,
+        "difference": -1.5,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of BestValF1-Micro x 100 in full-1-summaries.csv: 27.27, 36.36, 27.27; sample standard deviation 5.25.",
+          "Deviation aec-holdout applies."
+        ]
+      }
     },
     {
       "target_id": "rn18-l15-lr1e6-s2-pucp",
@@ -808,7 +1153,22 @@
       "experiment_id": "rn18-l15-lr1e6-s2",
       "split": "PUCP-DGI test set as published: 147 instances of the 5 signs (pensar 105, decir 13, ver 9, sentir 13, hacer 7); the authors had 168 after unpublished manual gloss edits (deviation pucp-test-set); model trained on AEC",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 43.31,
+        "difference": -7.689999999999998,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of F1-micro x 100 in full-1-summaries.csv: 29.93, 41.50, 58.50; sample standard deviation 14.37.",
+          "Deviations aec-holdout and pucp-test-set apply."
+        ]
+      }
     },
     {
       "target_id": "rn34-l10-lr1e4-s1-aec",
@@ -819,7 +1179,22 @@
       "experiment_id": "rn34-l10-lr1e4-s1",
       "split": "AEC hold-out of 22 of the 107 instances of the 5 signs (train_test_split train_size 0.8, random_state 42, stratified, after DictToSample's seed-52 shuffle); also selects the checkpoint",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 78.79,
+        "difference": -1.509999999999991,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of BestValF1-Micro x 100 in full-1-summaries.csv: 81.82, 72.73, 81.82; sample standard deviation 5.25.",
+          "Deviation aec-holdout applies."
+        ]
+      }
     },
     {
       "target_id": "rn34-l10-lr1e4-s1-pucp",
@@ -830,7 +1205,22 @@
       "experiment_id": "rn34-l10-lr1e4-s1",
       "split": "PUCP-DGI test set as published: 147 instances of the 5 signs (pensar 105, decir 13, ver 9, sentir 13, hacer 7); the authors had 168 after unpublished manual gloss edits (deviation pucp-test-set); model trained on AEC",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 28.12,
+        "difference": 0.5199999999999996,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of F1-micro x 100 in full-1-summaries.csv: 18.37, 18.37, 47.62; sample standard deviation 16.89.",
+          "Deviations aec-holdout and pucp-test-set apply."
+        ]
+      }
     },
     {
       "target_id": "rn34-l10-lr1e5-s1-aec",
@@ -841,7 +1231,22 @@
       "experiment_id": "rn34-l10-lr1e5-s1",
       "split": "AEC hold-out of 22 of the 107 instances of the 5 signs (train_test_split train_size 0.8, random_state 42, stratified, after DictToSample's seed-52 shuffle); also selects the checkpoint",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 53.03,
+        "difference": -3.0700000000000003,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of BestValF1-Micro x 100 in full-1-summaries.csv: 59.09, 59.09, 40.91; sample standard deviation 10.50.",
+          "Deviation aec-holdout applies."
+        ]
+      }
     },
     {
       "target_id": "rn34-l10-lr1e5-s1-pucp",
@@ -852,7 +1257,22 @@
       "experiment_id": "rn34-l10-lr1e5-s1",
       "split": "PUCP-DGI test set as published: 147 instances of the 5 signs (pensar 105, decir 13, ver 9, sentir 13, hacer 7); the authors had 168 after unpublished manual gloss edits (deviation pucp-test-set); model trained on AEC",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 31.29,
+        "difference": -8.61,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of F1-micro x 100 in full-1-summaries.csv: 25.17, 42.86, 25.85; sample standard deviation 10.02.",
+          "Deviations aec-holdout and pucp-test-set apply."
+        ]
+      }
     },
     {
       "target_id": "rn34-l10-lr1e6-s1-aec",
@@ -863,7 +1283,22 @@
       "experiment_id": "rn34-l10-lr1e6-s1",
       "split": "AEC hold-out of 22 of the 107 instances of the 5 signs (train_test_split train_size 0.8, random_state 42, stratified, after DictToSample's seed-52 shuffle); also selects the checkpoint",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 33.33,
+        "difference": -4.969999999999999,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of BestValF1-Micro x 100 in full-1-summaries.csv: 37.50, 37.50, 25.00; sample standard deviation 7.22.",
+          "Deviation aec-holdout applies."
+        ]
+      }
     },
     {
       "target_id": "rn34-l10-lr1e6-s1-pucp",
@@ -874,7 +1309,22 @@
       "experiment_id": "rn34-l10-lr1e6-s1",
       "split": "PUCP-DGI test set as published: 147 instances of the 5 signs (pensar 105, decir 13, ver 9, sentir 13, hacer 7); the authors had 168 after unpublished manual gloss edits (deviation pucp-test-set); model trained on AEC",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 35.6,
+        "difference": 0.8999999999999986,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of F1-micro x 100 in full-1-summaries.csv: 42.18, 52.38, 12.24; sample standard deviation 20.86.",
+          "Deviations aec-holdout and pucp-test-set apply."
+        ]
+      }
     },
     {
       "target_id": "rn34-l10-lr1e4-s2-aec",
@@ -885,7 +1335,22 @@
       "experiment_id": "rn34-l10-lr1e4-s2",
       "split": "AEC hold-out of 22 of the 107 instances of the 5 signs (train_test_split train_size 0.8, random_state 42, stratified, after DictToSample's seed-52 shuffle); also selects the checkpoint",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 71.21,
+        "difference": -2.990000000000009,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of BestValF1-Micro x 100 in full-1-summaries.csv: 86.36, 77.27, 50.00; sample standard deviation 18.92.",
+          "Deviation aec-holdout applies."
+        ]
+      }
     },
     {
       "target_id": "rn34-l10-lr1e4-s2-pucp",
@@ -896,7 +1361,22 @@
       "experiment_id": "rn34-l10-lr1e4-s2",
       "split": "PUCP-DGI test set as published: 147 instances of the 5 signs (pensar 105, decir 13, ver 9, sentir 13, hacer 7); the authors had 168 after unpublished manual gloss edits (deviation pucp-test-set); model trained on AEC",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 31.07,
+        "difference": 3.870000000000001,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of F1-micro x 100 in full-1-summaries.csv: 17.69, 25.85, 49.66; sample standard deviation 16.61.",
+          "Deviations aec-holdout and pucp-test-set apply."
+        ]
+      }
     },
     {
       "target_id": "rn34-l10-lr1e5-s2-aec",
@@ -907,7 +1387,22 @@
       "experiment_id": "rn34-l10-lr1e5-s2",
       "split": "AEC hold-out of 22 of the 107 instances of the 5 signs (train_test_split train_size 0.8, random_state 42, stratified, after DictToSample's seed-52 shuffle); also selects the checkpoint",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 44.32,
+        "difference": -13.280000000000001,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of BestValF1-Micro x 100 in full-1-summaries.csv: 54.55, 37.50, 40.91; sample standard deviation 9.02.",
+          "Deviation aec-holdout applies."
+        ]
+      }
     },
     {
       "target_id": "rn34-l10-lr1e5-s2-pucp",
@@ -918,7 +1413,22 @@
       "experiment_id": "rn34-l10-lr1e5-s2",
       "split": "PUCP-DGI test set as published: 147 instances of the 5 signs (pensar 105, decir 13, ver 9, sentir 13, hacer 7); the authors had 168 after unpublished manual gloss edits (deviation pucp-test-set); model trained on AEC",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 31.97,
+        "difference": -8.730000000000004,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of F1-micro x 100 in full-1-summaries.csv: 23.13, 46.26, 26.53; sample standard deviation 12.49.",
+          "Deviations aec-holdout and pucp-test-set apply."
+        ]
+      }
     },
     {
       "target_id": "rn34-l10-lr1e6-s2-aec",
@@ -929,7 +1439,22 @@
       "experiment_id": "rn34-l10-lr1e6-s2",
       "split": "AEC hold-out of 22 of the 107 instances of the 5 signs (train_test_split train_size 0.8, random_state 42, stratified, after DictToSample's seed-52 shuffle); also selects the checkpoint",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 35.23,
+        "difference": -3.0700000000000003,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of BestValF1-Micro x 100 in full-1-summaries.csv: 31.82, 37.50, 36.36; sample standard deviation 3.01.",
+          "Deviation aec-holdout applies."
+        ]
+      }
     },
     {
       "target_id": "rn34-l10-lr1e6-s2-pucp",
@@ -940,7 +1465,22 @@
       "experiment_id": "rn34-l10-lr1e6-s2",
       "split": "PUCP-DGI test set as published: 147 instances of the 5 signs (pensar 105, decir 13, ver 9, sentir 13, hacer 7); the authors had 168 after unpublished manual gloss edits (deviation pucp-test-set); model trained on AEC",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 43.99,
+        "difference": 7.490000000000002,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of F1-micro x 100 in full-1-summaries.csv: 44.22, 53.74, 34.01; sample standard deviation 9.87.",
+          "Deviations aec-holdout and pucp-test-set apply."
+        ]
+      }
     },
     {
       "target_id": "rn34-l15-lr1e4-s1-aec",
@@ -951,7 +1491,22 @@
       "experiment_id": "rn34-l15-lr1e4-s1",
       "split": "AEC hold-out of 22 of the 107 instances of the 5 signs (train_test_split train_size 0.8, random_state 42, stratified, after DictToSample's seed-52 shuffle); also selects the checkpoint",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 72.73,
+        "difference": -6.069999999999993,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of BestValF1-Micro x 100 in full-1-summaries.csv: 63.64, 81.82, 72.73; sample standard deviation 9.09.",
+          "Deviation aec-holdout applies."
+        ]
+      }
     },
     {
       "target_id": "rn34-l15-lr1e4-s1-pucp",
@@ -962,7 +1517,22 @@
       "experiment_id": "rn34-l15-lr1e4-s1",
       "split": "PUCP-DGI test set as published: 147 instances of the 5 signs (pensar 105, decir 13, ver 9, sentir 13, hacer 7); the authors had 168 after unpublished manual gloss edits (deviation pucp-test-set); model trained on AEC",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 37.64,
+        "difference": 10.440000000000001,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of F1-micro x 100 in full-1-summaries.csv: 29.93, 29.93, 53.06; sample standard deviation 13.35.",
+          "Deviations aec-holdout and pucp-test-set apply."
+        ]
+      }
     },
     {
       "target_id": "rn34-l15-lr1e5-s1-aec",
@@ -973,7 +1543,22 @@
       "experiment_id": "rn34-l15-lr1e5-s1",
       "split": "AEC hold-out of 22 of the 107 instances of the 5 signs (train_test_split train_size 0.8, random_state 42, stratified, after DictToSample's seed-52 shuffle); also selects the checkpoint",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 36.36,
+        "difference": -16.64,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of BestValF1-Micro x 100 in full-1-summaries.csv: 54.55, 27.27, 27.27; sample standard deviation 15.75.",
+          "Deviation aec-holdout applies."
+        ]
+      }
     },
     {
       "target_id": "rn34-l15-lr1e5-s1-pucp",
@@ -984,7 +1569,22 @@
       "experiment_id": "rn34-l15-lr1e5-s1",
       "split": "PUCP-DGI test set as published: 147 instances of the 5 signs (pensar 105, decir 13, ver 9, sentir 13, hacer 7); the authors had 168 after unpublished manual gloss edits (deviation pucp-test-set); model trained on AEC",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 56.24,
+        "difference": 4.840000000000003,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of F1-micro x 100 in full-1-summaries.csv: 61.22, 44.22, 63.27; sample standard deviation 10.46.",
+          "Deviations aec-holdout and pucp-test-set apply."
+        ]
+      }
     },
     {
       "target_id": "rn34-l15-lr1e6-s1-aec",
@@ -995,7 +1595,22 @@
       "experiment_id": "rn34-l15-lr1e6-s1",
       "split": "AEC hold-out of 22 of the 107 instances of the 5 signs (train_test_split train_size 0.8, random_state 42, stratified, after DictToSample's seed-52 shuffle); also selects the checkpoint",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 28.79,
+        "difference": -1.5100000000000016,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of BestValF1-Micro x 100 in full-1-summaries.csv: 27.27, 31.82, 27.27; sample standard deviation 2.62.",
+          "Deviation aec-holdout applies."
+        ]
+      }
     },
     {
       "target_id": "rn34-l15-lr1e6-s1-pucp",
@@ -1006,7 +1621,22 @@
       "experiment_id": "rn34-l15-lr1e6-s1",
       "split": "PUCP-DGI test set as published: 147 instances of the 5 signs (pensar 105, decir 13, ver 9, sentir 13, hacer 7); the authors had 168 after unpublished manual gloss edits (deviation pucp-test-set); model trained on AEC",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 49.43,
+        "difference": -2.969999999999999,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of F1-micro x 100 in full-1-summaries.csv: 38.10, 54.42, 55.78; sample standard deviation 9.84.",
+          "Deviations aec-holdout and pucp-test-set apply."
+        ]
+      }
     },
     {
       "target_id": "rn34-l15-lr1e4-s2-aec",
@@ -1017,7 +1647,22 @@
       "experiment_id": "rn34-l15-lr1e4-s2",
       "split": "AEC hold-out of 22 of the 107 instances of the 5 signs (train_test_split train_size 0.8, random_state 42, stratified, after DictToSample's seed-52 shuffle); also selects the checkpoint",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 75.76,
+        "difference": -0.03999999999999204,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of BestValF1-Micro x 100 in full-1-summaries.csv: 77.27, 72.73, 77.27; sample standard deviation 2.62.",
+          "Deviation aec-holdout applies."
+        ]
+      }
     },
     {
       "target_id": "rn34-l15-lr1e4-s2-pucp",
@@ -1028,7 +1673,22 @@
       "experiment_id": "rn34-l15-lr1e4-s2",
       "split": "PUCP-DGI test set as published: 147 instances of the 5 signs (pensar 105, decir 13, ver 9, sentir 13, hacer 7); the authors had 168 after unpublished manual gloss edits (deviation pucp-test-set); model trained on AEC",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 31.75,
+        "difference": 8.149999999999999,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of F1-micro x 100 in full-1-summaries.csv: 34.69, 23.81, 36.73; sample standard deviation 6.95.",
+          "Deviations aec-holdout and pucp-test-set apply."
+        ]
+      }
     },
     {
       "target_id": "rn34-l15-lr1e5-s2-aec",
@@ -1039,7 +1699,22 @@
       "experiment_id": "rn34-l15-lr1e5-s2",
       "split": "AEC hold-out of 22 of the 107 instances of the 5 signs (train_test_split train_size 0.8, random_state 42, stratified, after DictToSample's seed-52 shuffle); also selects the checkpoint",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 34.85,
+        "difference": -7.549999999999997,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of BestValF1-Micro x 100 in full-1-summaries.csv: 45.45, 27.27, 31.82; sample standard deviation 9.46.",
+          "Deviation aec-holdout applies."
+        ]
+      }
     },
     {
       "target_id": "rn34-l15-lr1e5-s2-pucp",
@@ -1050,7 +1725,22 @@
       "experiment_id": "rn34-l15-lr1e5-s2",
       "split": "PUCP-DGI test set as published: 147 instances of the 5 signs (pensar 105, decir 13, ver 9, sentir 13, hacer 7); the authors had 168 after unpublished manual gloss edits (deviation pucp-test-set); model trained on AEC",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 55.1,
+        "difference": 4.5,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of F1-micro x 100 in full-1-summaries.csv: 60.54, 44.22, 60.54; sample standard deviation 9.43.",
+          "Deviations aec-holdout and pucp-test-set apply."
+        ]
+      }
     },
     {
       "target_id": "rn34-l15-lr1e6-s2-aec",
@@ -1061,7 +1751,22 @@
       "experiment_id": "rn34-l15-lr1e6-s2",
       "split": "AEC hold-out of 22 of the 107 instances of the 5 signs (train_test_split train_size 0.8, random_state 42, stratified, after DictToSample's seed-52 shuffle); also selects the checkpoint",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 25.76,
+        "difference": -7.539999999999996,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of BestValF1-Micro x 100 in full-1-summaries.csv: 13.64, 31.82, 31.82; sample standard deviation 10.50.",
+          "Deviation aec-holdout applies."
+        ]
+      }
     },
     {
       "target_id": "rn34-l15-lr1e6-s2-pucp",
@@ -1072,7 +1777,22 @@
       "experiment_id": "rn34-l15-lr1e6-s2",
       "split": "PUCP-DGI test set as published: 147 instances of the 5 signs (pensar 105, decir 13, ver 9, sentir 13, hacer 7); the authors had 168 after unpublished manual gloss edits (deviation pucp-test-set); model trained on AEC",
       "copied_baseline": false,
-      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs."
+      "copied_baseline_evidence": "The queue records copied_scores 'no'; Table 2 holds the paper's own runs.",
+      "result": {
+        "status": "produced",
+        "reproduced_value": 44.22,
+        "difference": -5.380000000000003,
+        "run_ids": [
+          "full-1"
+        ],
+        "artifact_ids": [
+          "full-1-summaries"
+        ],
+        "evidence": [
+          "Mean over seeds 11, 21, 31 of F1-micro x 100 in full-1-summaries.csv: 36.05, 45.58, 51.02; sample standard deviation 7.58.",
+          "Deviations aec-holdout and pucp-test-set apply."
+        ]
+      }
     }
   ],
   "guesses_and_deviations": [
@@ -1151,6 +1871,23 @@
       ],
       "dataset_ids": [
         "pucp-dgi"
+      ]
+    },
+    {
+      "id": "aec-holdout",
+      "kind": "paper_deviation",
+      "description": "Which 22 AEC instances form the hold-out that is reported and selects the checkpoint.",
+      "paper_says": "Sec. 5.2.1 and the authors' code: DictToSample.py shuffles with seed 52, then excel.py calls train_test_split(train_size=0.8, random_state=42, stratify=y) on 107 instances.",
+      "used": "The same scripts and seeds, run on the results Volume, give 85 train and 22 hold-out instances. Instance IDs (IdCount) follow os.listdir order in ConvertVideoToDict.py, which is file-system dependent; the authors' order is not recorded, so the same seeds select different clips than theirs.",
+      "basis": "Authors' procedure unchanged; their instance numbering cannot be recovered from the published files.",
+      "effect": "Changes every AEC target (a different 22-clip validation set, also used for checkpoint selection) and, through the selected checkpoint and training set, every PUCP-DGI target.",
+      "status": "adopted before the runs",
+      "affects": [
+        "data",
+        "evaluate"
+      ],
+      "dataset_ids": [
+        "perusil-aec"
       ]
     }
   ],
@@ -1414,9 +2151,9 @@
         "reproduction-agent"
       ],
       "command": ".agents/skills/reproduce-paper/scripts/modal_repro_sign.sh run --detach papers/bejarano-2022-perusil/modal_app.py::full",
-      "exit_code": null,
+      "exit_code": 0,
       "started_at_utc": "2026-12-17T09:31:31Z",
-      "finished_at_utc": null,
+      "finished_at_utc": "2026-12-17T09:36:15Z",
       "recording": {
         "mode": "contemporaneous",
         "source_record_sha256": null,
@@ -1448,11 +2185,27 @@
             "HF_HOME": "/cache/huggingface",
             "HF_HUB_CACHE": "/cache/huggingface/hub"
           }
+        },
+        "usage": {
+          "gpu_hours": 3.07,
+          "gpu_hours_basis": "measured",
+          "cost_usd": 5.05,
+          "cost_basis": "billed",
+          "source": "modal_repro_sign.sh billing report --start 2026-12-17 --end 2026-12-18 -r h --show-resources --json, read 2026-12-17 about 40 minutes after the run: rows with object_id ap-lWhOXmvTzYZiAibtf6Opix sum to USD 5.047 (A10G 3.042, CPU 1.218, memory 0.787); GPU-hours = A10G cost / A10G rate 0.99 USD/h. Read soon after the run; the report can lag."
         }
       },
-      "artifact_ids": [],
+      "artifact_ids": [
+        "full-1-summaries"
+      ],
       "estimate": "The preflight training (rn18, lr 1e-4) used 0.139 A10G-hours and about USD 0.3 including its CPU and memory; 72 runs at 1 to 3 times that (lower learning rates may train more epochs before early stopping) give about 10 to 30 GPU-hours and USD 20 to 45; in parallel the wall time is about one to a few hours.",
-      "function_call_id": "fc-01MA1NFES1WC96YK6NRR8M07C7"
+      "terminal": {
+        "state": "succeeded",
+        "reason_code": "completed",
+        "detail": "Orchestrator call fc-01MA1NFES1WC96YK6NRR8M07C7 logged '72 of 72 done; failed: []'; all 72 train_one calls ran in parallel A10G containers and wrote summary.csv, predOutputs.csv and DONE under /results/full/<version>. App stopped 09:36:15 UTC. Seed 11 of rn18/15/1e-4/stride 1 repeats the preflight value exactly (BestValF1-Micro 0.72727275, F1-micro 0.2381). exit_code 0 is that of the detached launch command.",
+        "failure_class": null,
+        "retry_decision": "not_needed",
+        "gate_ids": []
+      }
     }
   ],
   "gates": [
@@ -1509,6 +2262,46 @@
       "uri": "modal://perusil-2022-results/preflight/preflight_rn18_l15_lr1e-4_s1_seed11/predOutputs.csv",
       "sha256": "3457a95feb25326073985312ed1ed1693e88ca63ccc8a5af78ce63ffdb8aa683",
       "size_bytes": 5743
+    },
+    {
+      "artifact_id": "full-1-summaries",
+      "kind": "metrics",
+      "uri": "full-1-summaries.csv",
+      "sha256": "a82d9ffc30a7a84cdefdbad7211521af76051db5d538eb3e97b29e41d53e5702",
+      "size_bytes": 18865,
+      "description": "The 72 summary.csv rows of full-1 (modal://perusil-2022-results/full/<version>/summary.csv), index column dropped. Predictions and checkpoints stay on the Volume."
     }
-  ]
+  ],
+  "status": {
+    "pipeline": "complete",
+    "numerical_agreement": "does_not_agree",
+    "numerical_agreement_basis": "All 48 targets produced by the authors' unchanged training and prediction code; a study team member classified them as produced and comparable with deviations aec-holdout and pucp-test-set recorded (2026-12-17). Under the basis 'mean within the paper's reported seed standard deviation', AEC means are below the paper in 22 of 24 cells, by 0.8 to 19.7 points, with the learning-rate 1e-5 cells 7.6 to 19.7 points below; PUCP-DGI means differ by -12.8 to +10.4 points with no consistent sign. Several AEC differences exceed both our and the paper's seed standard deviations, so the table as a whole does not agree.",
+    "preference_level": 1,
+    "blocker": null
+  },
+  "contacts": [],
+  "author_contact_decision": {
+    "reason_code": "pending_human",
+    "detail": "The authors could identify the AEC hold-out and the PUCP-DGI gloss edits, both of which change every target. Questions drafted after run full-1 for a human to decide on and send; no reproduced value is included.",
+    "questions": [
+      {
+        "text": "Which 22 AEC instances formed the validation set behind Table 2? A list of the clip names, or the train/val label CSV written by excel.py, would let us use the same hold-out. Our attempt used DictToSample.py (seed 52) and excel.py (random_state 42) as published, but instance numbering follows the file listing order of the machine that ran ConvertVideoToDict.py.",
+        "related_ids": [
+          "aec-holdout"
+        ]
+      },
+      {
+        "text": "Which manual gloss changes produced the 168 PUCP-DGI test instances (Sec. 5.2.2)? The published SRT files give 147 instances of the five signs; the edited SRT files or the list of variant glosses mapped to VER and DECIR would settle it.",
+        "related_ids": [
+          "pucp-test-set"
+        ]
+      },
+      {
+        "text": "Which MediaPipe version extracted the keypoints for Table 2? The environment file pins mediapipe 0.8.9, which is no longer installable; our attempt used 0.10.15.",
+        "related_ids": [
+          "mediapipe-version"
+        ]
+      }
+    ]
+  }
 }
